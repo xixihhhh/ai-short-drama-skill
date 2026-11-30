@@ -1,0 +1,5 @@
+Timecode List:,00:00:02.500,00:00:05.000
+Scene Number,Start Frame,Start Timecode,Start Time (seconds),End Frame,End Timecode,End Time (seconds),Length (frames),Length (timecode),Length (seconds)
+1,1,00:00:00.000,0.000,60,00:00:02.500,2.500,60,00:00:02.500,2.500
+2,61,00:00:02.500,2.500,120,00:00:05.000,5.000,60,00:00:02.500,2.500
+3,121,00:00:05.000,5.000,192,00:00:08.000,8.000,72,00:00:03.000,3.000

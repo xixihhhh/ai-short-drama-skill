@@ -246,6 +246,8 @@ metadata:
 
 参考片审阅时使用 `python3 scripts/reference_frames.py sheets` 获取包含首尾的分页时间码图；交接实媒时使用 `python3 scripts/validate_plan.py --delivery` 核实已验收源区间和剪辑时间线。示例位于 `assets/examples/edit-handoff/`。
 
+核对成片的硬切时，给 `scripts/check_export.py` 同时传入 `--scene-list` 和 `--edit-timeline`。随包的 `assets/examples/last-letter/` 含短片、分镜图、中英文 SRT 和两份对照用的时间表。
+
 
 ## 按任务范围交付
 

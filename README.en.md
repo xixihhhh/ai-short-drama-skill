@@ -202,6 +202,8 @@ These checks validate workflow, file structure, and planning constraints—not u
 
 Use the [reviewed edit handoff example](examples/edit-handoff/README.en.md) to generate paged, timecoded reference sheets and check approved cuts against local media.
 
+Check a render for missing or extra cuts with *The Last Letter*. The three-shot film includes its storyboard, detected scenes, edit timeline and editable English and Chinese captions. [Sample film and walkthrough](examples/last-letter/README.en.md)
+
 <details>
 <summary><strong>Local validation commands</strong></summary>
 

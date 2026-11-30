@@ -281,6 +281,8 @@ For final assembly, read [editing-delivery-and-release.md](references/en/editing
 
 For reference review, use `python3 scripts/reference_frames.py sheets` for paged timecodes including the first and final frames. For media handoff, use `python3 scripts/validate_plan.py --delivery` to verify approved source ranges against the edit. A runnable example is in `assets/examples/edit-handoff/`.
 
+To check hard cuts in the final render, pass both `--scene-list` and `--edit-timeline` to `scripts/check_export.py`. The bundled `assets/examples/last-letter/` includes a short film, storyboard, English and Chinese SRT files, and both timing tables.
+
 
 ## Deliver by task scope
 

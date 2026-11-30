@@ -201,6 +201,8 @@ Dramake 可按场景选择原生对白、参考音频、外部配音/TTS、画�
 
 从参考片生成全片分页时间码图、把验收区间核对到本机实媒，可直接运行[剪辑交接示例](examples/edit-handoff/README.md)。
 
+想检查成片是否多剪或漏剪，可以下载原创三镜头短片《末班信》，用场景检测结果核对剪辑表，再用配套的中英文 SRT 试改字幕。[样片、分镜图和复现步骤](examples/last-letter/README.md)
+
 <details>
 <summary><strong>本地校验命令</strong></summary>
 
