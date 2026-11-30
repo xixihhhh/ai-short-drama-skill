@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Export checks can compare a PySceneDetect scene list against the main video edit and report missing or unexpected hard cuts. The Last Letter includes an eight-second portrait film, storyboard, English and Chinese SRT files, and an editable handoff.
+
 ## 0.8.0 - 2026-11-21
 
 Delivery validation links real media to accepted source ranges and checks speed, track gaps and paired transitions. Reference sheets span the whole clip with per-cell timecodes, and tail extraction uses the final decoded frame. The skill includes the validator and a 36-second low-frame-rate example.

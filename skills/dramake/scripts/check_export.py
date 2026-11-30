@@ -40,7 +40,7 @@ def check_subtitles(path, end_ms):
     return len(blocks)
 
 
-def inspect_export(path, layout, require_audio, subtitles):
+def inspect_export(path, layout, require_audio, subtitles, scene_list=None, edit_timeline=None, cut_tolerance_ms=100):
     result = subprocess.run(
         ["ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", str(path.resolve())],
         capture_output=True, text=True, check=False,
@@ -77,9 +77,16 @@ def inspect_export(path, layout, require_audio, subtitles):
     audio = sum(s.get("codec_type") == "audio" for s in streams)
     if require_audio and not audio:
         raise ValueError("expected an audio track, found none")
-    cues = check_subtitles(subtitles, round(seconds * 1000)) if subtitles else None
+    duration_ms = round(seconds * 1000)
     report = f"{actual_layout} ({ratio}), {seconds} s, {audio} audio track(s)"
-    return f"{report}, {cues} SRT cue(s)" if cues is not None else report
+    if subtitles:
+        report += f", {check_subtitles(subtitles, duration_ms)} SRT cue(s)"
+    if scene_list or edit_timeline:
+        from scene_cuts import check_scene_cuts
+        if not (scene_list and edit_timeline):
+            raise ValueError("use --scene-list and --edit-timeline together")
+        report += ", " + check_scene_cuts(scene_list, edit_timeline, duration_ms, cut_tolerance_ms)
+    return report
 
 
 def main():
@@ -88,9 +95,13 @@ def main():
     parser.add_argument("--layout", choices=["portrait", "landscape", "square"])
     parser.add_argument("--require-audio", action="store_true")
     parser.add_argument("--srt", type=Path, help="optional UTF-8 subtitle file timed to this export")
+    parser.add_argument("--scene-list", type=Path, help="PySceneDetect list-scenes CSV from this export")
+    parser.add_argument("--edit-timeline", type=Path, help="Dramake edit-timeline.csv to compare against the scene list")
+    parser.add_argument("--cut-tolerance-ms", type=int, default=100, help="maximum cut timing difference (default: 100 ms)")
     args = parser.parse_args()
     try:
-        print(inspect_export(args.video, args.layout, args.require_audio, args.srt))
+        print(inspect_export(args.video, args.layout, args.require_audio, args.srt,
+                             args.scene_list, args.edit_timeline, args.cut_tolerance_ms))
     except (OSError, ValueError, InvalidOperation, ZeroDivisionError) as error:
         print(f"Export check failed: {error}", file=sys.stderr)
         return 1

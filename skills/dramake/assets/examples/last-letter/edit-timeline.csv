@@ -1,0 +1,4 @@
+event_id,track_type,block_id,job_id,source_uri,source_in_s,source_out_s,timeline_in_s,timeline_out_s,speed,frame_transform,transition_in,transition_out,audio_route,caption_id,title_layer_id,grade_id,accepted_range_id,provenance_note,qa_status,track_id
+E01,video,B01,J01,last-letter.mp4,0,2.5,0,2.5,1,fit,cut,cut,,,,,R01:platform,,approved,main
+E02,video,B01,J01,last-letter.mp4,2.5,5,2.5,5,1,fit,cut,cut,,,,,R01:seal,,approved,main
+E03,video,B01,J01,last-letter.mp4,5,8,5,8,1,fit,cut,cut,,,,,R01:mailbox,,approved,main

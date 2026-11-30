@@ -48,6 +48,13 @@ python3 scripts/check_export.py final.mp4 --layout portrait --require-audio --sr
 
 Supply the options required for your delivery. The command accounts for rotation and sample aspect ratio when checking display orientation, checks for an audio track, and checks that each UTF-8 SRT cue has a valid interval within the video duration. A failed check prints the reason and exits with a nonzero status. Review the audio content, burned-in captions and lip sync during playback.
 
+Pass the final render’s PySceneDetect scene CSV and the production edit timeline to the export checker for a list of missing or unexpected hard cuts. Detector hits inside planned dissolves are allowed. Try the packaged example below.
+
+```sh
+d=assets/examples/last-letter
+python3 scripts/check_export.py "$d/last-letter.mp4" --scene-list "$d/scenes.csv" --edit-timeline "$d/edit-timeline.csv"
+```
+
 ## Reviewable edit handoff
 
 Run the commands from the installed Dramake directory. The example includes encoded media and its review records:

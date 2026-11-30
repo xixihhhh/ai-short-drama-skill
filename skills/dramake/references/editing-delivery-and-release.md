@@ -48,6 +48,13 @@ python3 scripts/check_export.py final.mp4 --layout portrait --require-audio --sr
 
 按交付要求选填参数。命令按旋转标记和像素宽高比计算显示画幅，检查音轨是否存在，并核对每条 UTF-8 SRT 字幕的起止时间是否落在视频内。失败时返回非零退出码和具体错误。音轨内容、烧录字幕和口型仍需播放确认。
 
+可把成片的 PySceneDetect 场景 CSV 与制作时的剪辑表一起传给成片检查器。它会给出遗漏和多出的硬切时间，并允许溶解区间内的画面变化。随包示例可直接运行。
+
+```sh
+d=assets/examples/last-letter
+python3 scripts/check_export.py "$d/last-letter.mp4" --scene-list "$d/scenes.csv" --edit-timeline "$d/edit-timeline.csv"
+```
+
 ## 可复审的交接
 
 安装后在 Dramake 目录中运行。示例自带已编码素材与验收记录：
