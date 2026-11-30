@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 - 2026-11-30
 
 Export checks can compare a PySceneDetect scene list against the main video edit and report missing or unexpected hard cuts. The Last Letter includes an eight-second portrait film, storyboard, English and Chinese SRT files, and an editable handoff.
 
