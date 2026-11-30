@@ -28,3 +28,5 @@ python3 scripts/check_export.py "$d/last-letter.mp4" --scene-list scene-review/s
 ```
 
 Cuts can differ by up to 100 ms by default. Set `--cut-tolerance-ms` to change this. The check matches hard cuts on the main video track and allows detector hits within paired dissolves. Flashes and low-contrast cuts can affect detection, so review flagged times in the film. Open the MP4 and either SRT in HotClip or a subtitle editor to keep working with the original cue times.
+
+In OpenCut v0.3.0, choose **Captions → Import** and select an SRT to continue styling it. Its parser read all three cues from both HotClip exports and retained the start times of 0, 2.5 and 5 seconds. [OpenCut subtitle import](https://github.com/OpenCut-app/OpenCut/blob/v0.3.0/apps/web/src/components/editor/panels/assets/views/captions.tsx)

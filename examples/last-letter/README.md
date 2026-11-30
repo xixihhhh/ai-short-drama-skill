@@ -28,3 +28,5 @@ python3 scripts/check_export.py "$d/last-letter.mp4" --scene-list scene-review/s
 ```
 
 默认允许切点相差 100 毫秒，可用 `--cut-tolerance-ms` 调整。检查按主视频轨配对硬切，允许成对溶解区间内出现画面变化。闪光或低对比切换会影响检测，可按报告时间回看。把 MP4 和任一 SRT 放进 HotClip 或字幕编辑器，即可用同一组时间码继续改词。
+
+在 OpenCut v0.3.0 的 **Captions → Import** 中选择 SRT 即可接着排版。用这两个语言版本经过 HotClip 导出的文件实测，OpenCut 的解析器均读到三条字幕，起点依次为 0、2.5、5 秒。[OpenCut 字幕导入源码](https://github.com/OpenCut-app/OpenCut/blob/v0.3.0/apps/web/src/components/editor/panels/assets/views/captions.tsx)
