@@ -73,8 +73,9 @@ class CutReviewTests(unittest.TestCase):
             archive.extractall(self.tmp)
         installed = self.tmp / "dramake"
         sample = installed / "assets/examples/last-letter"
+        film = ROOT / "examples/last-letter/media/last-letter.mp4"
         for language in ("zh", "en"):
-            cmd = [sys.executable, installed / "scripts/check_export.py", sample / "last-letter.mp4",
+            cmd = [sys.executable, installed / "scripts/check_export.py", film,
                    "--layout", "portrait", "--require-audio", "--srt", sample / f"last-letter.{language}.srt",
                    "--scene-list", sample / "scenes.csv", "--edit-timeline", sample / "edit-timeline.csv"]
             run = subprocess.run(cmd, capture_output=True, text=True)

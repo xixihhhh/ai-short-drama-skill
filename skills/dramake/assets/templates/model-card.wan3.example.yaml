@@ -1,0 +1,66 @@
+# Example model card (non-secret). Copy into your project and verify against the live surface schema before submitting paid jobs.
+model_family: wan-3
+exact_model_id: verify-on-active-surface
+provider: user-selected
+surface: api-or-web-or-mcp
+checked_at: 2026-12-07
+fresh_until: 2026-12-21
+availability_state: verify-at-runtime
+schema_source: https://your-chosen-provider.example/docs/wan-3
+official_product_source: https://wan.video/
+documented_capabilities:
+  modes:
+    - t2v
+    - i2v
+    - r2v
+    - first_last_frame
+  prompt_limit_characters: null
+  duration_seconds: {min: 5, max: 30}
+  frame_rate: 24
+  resolutions: ["720p", "1080p"]
+  aspect_ratios: ["9:16", "16:9", "1:1"]
+  reference_images: verify-surface-limit
+  reference_videos: verify-surface-limit
+  reference_audio: verify-surface-limit
+  reference_video_total_seconds: null
+  reference_audio_total_seconds: null
+  first_frame: true
+  last_frame: true
+  native_dialogue_or_audio: supported-verify-surface-flag
+  edit: false
+  extend: false
+mode_compatibility:
+  reference_media_with_first_frame: mutually-exclusive-on-documented-r2v
+  reference_media_with_last_frame: mutually-exclusive-on-documented-r2v
+  input_video_plus_output_duration_max_seconds: 30
+audio_controls:
+  output_audio_switch: supported-verify-surface-flag
+  suppress_nondiegetic_music: prompt-dialogue-foley-ambience-only
+reference_bindings:
+  identity_and_wardrobe: ["Image 1 -> Character A", "Image 2 -> Character B"]
+  motion_material_and_medium: ["Video 1 -> fur/material or motion language only"]
+  character_voice: ["Audio 1 -> Character A clean stem", "Audio 2 -> Character B clean stem"]
+pricing:
+  currency: USD
+  unit: per-second-verify-before-run
+  amount: null
+  source: live-provider-pricing-page
+observations:
+  tested_at: 2026-08-25
+  dry_run_supported: verify-on-active-surface
+  task_recovery_method: poll-by-job-id-before-resubmit
+  queue_time: variable-by-surface
+  strongest_uses:
+    - 20-30s multi-beat narrative blocks that cut external hard seams
+    - reference-driven multi-speaker native dialogue scenes (Wan 3.0 / 3.0 Prime)
+    - economy and balanced 720p long-block production runs
+  known_failures:
+    - late-block identity, wardrobe, anatomy, or posture drift after ~18-22s without re-anchoring
+    - R2V and first/last-frame locking cannot be combined in one request on standard R2V routes
+    - reference video duration consumes total 30s input+output budget on documented R2V routes
+  evidence_links:
+    - benchmarks/tested-observations.en.md
+data_policy:
+  upload_visibility: verify-provider-privacy-terms
+  retention: verify-provider-retention-window
+notes: Example template only. References express control intent, not a guarantee; validate speaker/mouth binding and 12-frame contact sheets on real output.

@@ -22,15 +22,16 @@ class RepositoryTests(unittest.TestCase):
     def test_evals_are_valid_and_sufficient(self):
         data = json.loads((ROOT / "evals/evals.json").read_text(encoding="utf-8"))
         self.assertEqual(data["skill_name"], "dramake")
-        self.assertGreaterEqual(len(data["evals"]), 17)
+        self.assertGreaterEqual(len(data["evals"]), 30)
         self.assertEqual(len({item["id"] for item in data["evals"]}), len(data["evals"]))
         for item in data["evals"]:
             self.assertTrue(item.get("prompt"))
             self.assertTrue(item.get("expected_output"))
 
     def test_skill_is_concise(self):
-        lines = (ROOT / "skills/dramake/SKILL.md").read_text(encoding="utf-8").splitlines()
-        self.assertLessEqual(len(lines), 500)
+        for rel in ("skills/dramake/SKILL.md", "skills/dramake/SKILL.en.md"):
+            lines = (ROOT / rel).read_text(encoding="utf-8").splitlines()
+            self.assertLessEqual(len(lines), 500, f"{rel} has {len(lines)} lines")
 
     def test_previsualization_and_prompt_compiler_are_routed(self):
         skill = (ROOT / "skills/dramake/SKILL.md").read_text(encoding="utf-8")
@@ -175,14 +176,77 @@ class RepositoryTests(unittest.TestCase):
         for profile in ("真人剧情", "宠物/动物主角", "动画/漫剧", "品牌/产品剧情"):
             self.assertIn(profile, text)
 
-    def test_chinese_default_and_english_mirror_exist(self):
+    def test_english_default_and_chinese_readme_exist(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        english = (ROOT / "README.en.md").read_text(encoding="utf-8")
-        for phrase in ("文字", "抖音", "红果短剧", "横屏", "竖屏", "Dramake"):
+        chinese = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
+        english_alias = (ROOT / "README.en.md").read_text(encoding="utf-8")
+        for phrase in ("From Text to Final Cut", "Douyin", "Hongguo Short Drama", "Dramake", "README.zh-CN.md"):
             self.assertIn(phrase, readme)
-        for phrase in ("From Text to Final Cut", "Douyin", "Hongguo Short Drama", "Dramake"):
-            self.assertIn(phrase, english)
+        for phrase in ("文字", "抖音", "红果短剧", "横屏", "竖屏", "Dramake", "README.md"):
+            self.assertIn(phrase, chinese)
+        for phrase in ("From Text to Final Cut", "Dramake"):
+            self.assertIn(phrase, english_alias)
         self.assertTrue((ROOT / "skills/dramake/SKILL.en.md").is_file())
+
+    def test_modular_subskills_are_valid_and_concise(self):
+        expected = (
+            "dramake-en",
+            "dramake-novel-adapt",
+            "dramake-character-bible",
+            "dramake-storyboard",
+            "dramake-seedance25",
+            "dramake-wan3",
+            "dramake-minimax-h3",
+            "dramake-anti-slop-review",
+            "dramake-delivery-qa",
+        )
+        for skill_name in expected:
+            path = ROOT / "skills" / skill_name / "SKILL.md"
+            self.assertTrue(path.is_file(), f"missing {path}")
+            text = path.read_text(encoding="utf-8")
+            self.assertTrue(text.startswith(f"---\nname: {skill_name}\n"), f"bad frontmatter start in {skill_name}")
+            frontmatter = text.split("---", 2)[1]
+            self.assertIn("description:", frontmatter)
+            self.assertIn("version: 1.0.0", frontmatter)
+            self.assertLessEqual(len(text.splitlines()), 200, f"{skill_name} should stay focused and concise")
+
+    def test_ecosystem_manifests_and_mcp_bridges(self):
+        expected_skills = {
+            "dramake",
+            "dramake-en",
+            "dramake-novel-adapt",
+            "dramake-character-bible",
+            "dramake-storyboard",
+            "dramake-seedance25",
+            "dramake-wan3",
+            "dramake-minimax-h3",
+            "dramake-anti-slop-review",
+            "dramake-delivery-qa",
+        }
+        marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
+        self.assertEqual(marketplace["plugins"][0]["version"], "1.0.0")
+        listed_marketplace = {item.lstrip("./") for item in marketplace["plugins"][0]["skills"]}
+        self.assertEqual(listed_marketplace, expected_skills)
+
+        clawhub = json.loads((ROOT / ".clawhub/manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(clawhub["version"], "1.0.0")
+        self.assertTrue(clawhub.get("tags"))
+        listed_clawhub = {entry["name"] for entry in clawhub["skills"]}
+        self.assertEqual(listed_clawhub, expected_skills)
+
+        for rel in ("skills/dramake/references/mcp-bridges.md", "skills/dramake/references/en/mcp-bridges.md"):
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            for marker in ("clipforge-mcp", "hotclip-mcp", "ffmpeg-skill", "shot-manifest.json", '"schema_version": "1.0"'):
+                self.assertIn(marker, text, f"{marker} missing in {rel}")
+
+        for card_name in ("model-card.seedance25.example.yaml", "model-card.wan3.example.yaml"):
+            card_text = (ROOT / "skills/dramake/assets/templates" / card_name).read_text(encoding="utf-8")
+            for marker in ("model_family:", "exact_model_id:", "schema_source:", "fresh_until:", "task_recovery_method:"):
+                self.assertIn(marker, card_text, f"{marker} missing in {card_name}")
+
+        ci_text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        for marker in ("ffmpeg", "unittest discover", "check_bilingual.py", "validate_plan.py", "--coverage", "--spend", "package_skill.py --verify"):
+            self.assertIn(marker, ci_text, f"{marker} missing in .github/workflows/ci.yml")
 
     def test_no_removed_platform_or_acknowledgement_copy(self):
         forbidden = ("atlas" + " cloud", "third-party" + " notices", "workflow" + " landscape")
