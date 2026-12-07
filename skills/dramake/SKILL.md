@@ -4,16 +4,18 @@ description: 面向 Codex、Claude Code、WorkBuddy 和其他 Agent Skills 客�
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 0.9.0
+  version: 1.0.0
   category: video-production
-  tags: ai-video, text-to-video, short-drama, codex, claude-code, workbuddy, douyin, hongguo-drama, wan-3, seedance, minimax-h3
+  tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, wan-3, seedance, minimax-h3, kling-3-omni
 ---
 
 # Dramake
 
 把短剧制作当成一条连续生产线，而不是一堆提示词。让没有编剧、导演或剪辑经验的用户，也能从一段文字开始，在明确的验收门禁下完成故事、剧本、分镜、生成、配音、剪辑和质检；让专业用户可以从任意阶段接管。
 
-本 Skill 不绑定单一平台、网站、API 或 MCP，执行平台由用户选择。使用用户能合法访问并愿意使用的模型与执行入口；每次执行前核实当前参数、价格、素材上传与保存规则。
+本 Skill 不绑定单一平台、网站、API 或 MCP，执行平台由用户选择。使用用户能合法访问并愿意使用的模型与执行入口；每次执行前核实当前参数、价格、素材上传与保存规则。需要与 `clipforge-mcp`、`hotclip-mcp`、`ffmpeg-skill` 或统一 `shot-manifest.json` 协同执行时，查阅 [mcp-bridges.md](references/mcp-bridges.md)。
+
+新建生产目录可用 `python3 scripts/init_project.py` 按任务深度（`--scope script|pack|full`）初始化模板，默认开启 `--clean-deliverable` 将面向交付的 `deliverables/` 与内部 `qa/` 分离（并用 `--clean-script` 剥离剧本里的内部自检表与编号）；付费前可用 `python3 scripts/estimate_cost.py` 核算预期与上限费用。
 
 以 [project-state.md](references/project-state.md) 作为唯一生产状态机。提示词、接口参数和时间线都从已批准的创意状态与已检查的真实素材派生。
 
@@ -246,7 +248,7 @@ metadata:
 
 参考片审阅时使用 `python3 scripts/reference_frames.py sheets` 获取包含首尾的分页时间码图；交接实媒时使用 `python3 scripts/validate_plan.py --delivery` 核实已验收源区间和剪辑时间线。示例位于 `assets/examples/edit-handoff/`。
 
-核对成片的硬切时，给 `scripts/check_export.py` 同时传入 `--scene-list` 和 `--edit-timeline`。随包的 `assets/examples/last-letter/` 含短片、分镜图、中英文 SRT 和两份对照用的时间表。
+核对成片的硬切时，给 `scripts/check_export.py` 同时传入 `--scene-list` 和 `--edit-timeline`。需要无外部 API 依赖的本地粗剪预览、HTML 分镜板、CMX 3600 EDL、剪映草稿或 `shot-manifest.json` 时，运行 `python3 scripts/render_roughcut.py`。随包的 `assets/examples/last-letter/` 含短片、分镜图、中英文 SRT 和两份对照用的时间表。
 
 
 ## 按任务范围交付

@@ -11,10 +11,12 @@ Contributions are welcome for provider-neutral workflows, dated model observatio
 - Label claims as documented capability, dated observation, creative preference, or inference.
 - Do not describe dynamic price or model limits as permanent facts.
 - Include provider, model, date, settings, input category, inspection evidence, and failure/acceptance criteria for benchmark claims.
-- Update the default Chinese document and its English mirror in the same pull request.
+- Update English and Simplified Chinese documentation (`README.md` + `README.zh-CN.md`, `skills/dramake/SKILL.md` + `SKILL.en.md`, and all reference/template/example mirrors) in the same pull request.
 - Prefer one rule or variable per repair and add a corresponding test or evaluation case.
 
-Run:
+## Local Validation Commands
+
+Before opening a pull request, make sure all 13 production templates, unit tests, bilingual parity checks, and packaged skill verification pass:
 
 ```bash
 python3 scripts/validate_plan.py \
@@ -23,7 +25,16 @@ python3 scripts/validate_plan.py \
   --shot-plan skills/dramake/assets/templates/shot-plan.csv \
   --voice-bible skills/dramake/assets/templates/voice-bible.csv \
   --audio-continuity skills/dramake/assets/templates/audio-continuity.csv \
-  --cost skills/dramake/assets/templates/cost-plan.csv
-python3 -m unittest discover -s tests
+  --cost skills/dramake/assets/templates/cost-plan.csv \
+  --coverage skills/dramake/assets/templates/coverage-plan.csv \
+  --spend skills/dramake/assets/templates/spend-ledger.csv \
+  --jobs skills/dramake/assets/templates/generation-jobs.csv \
+  --spatial skills/dramake/assets/templates/spatial-plan.csv \
+  --story-memory skills/dramake/assets/templates/story-memory.csv \
+  --candidates skills/dramake/assets/templates/candidate-scorecard.csv \
+  --timeline skills/dramake/assets/templates/edit-timeline.csv
+
+python3 -m unittest discover -s tests -v
 python3 scripts/check_bilingual.py
+python3 scripts/package_skill.py --verify
 ```

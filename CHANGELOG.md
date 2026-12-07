@@ -1,10 +1,20 @@
 # 更新日志
 
+[English](CHANGELOG.en.md)
+
+## 1.0.0 - 2026-12-07
+
+- 仓库主文档升级为英文优先 `README.md`，同步维护完整简体中文 `README.zh-CN.md`（并保留 `README.en.md` 兼容镜像），新增 GitHub Actions CI 自动验证全部单元测试、双语同步、13 套模板校验与安装包完整性校验。
+- 新增 9 个轻量可组合模块化子 Skill（`dramake-en`、`dramake-novel-adapt`、`dramake-character-bible`、`dramake-storyboard`、`dramake-seedance25`、`dramake-wan3`、`dramake-minimax-h3`、`dramake-anti-slop-review`、`dramake-delivery-qa`），保留完整 `dramake` 主 Skill，并新增 `.claude-plugin/marketplace.json` 与 `.clawhub/manifest.json` 生态分发清单。
+- 新增 v1.0.0 本地生产与交付工具链：`init_project.py` 一键脚手架（含 `--clean-deliverable` 交付/QA 目录隔离与 `--clean-script` 内部自检表剥离）、`render_roughcut.py` 本地粗剪预览 / HTML 分镜板 / CMX 3600 EDL / 剪映草稿 / `shot-manifest.json` 导出、`estimate_cost.py` 费用核算，以及 `package_skill.py --verify` 打包校验。
+- 新增 `mcp-bridges.md` / `en/mcp-bridges.md`（连接 `clipforge-mcp`、`hotclip-mcp`、`ffmpeg-skill` 与统一 `shot-manifest.json` v1.0 契约）及两份无密钥示例模型卡（`model-card.seedance25.example.yaml`、`model-card.wan3.example.yaml`）。
+- 评估用例由 20 条扩展至 30 条，新增双语验证报告 `evals/benchmark-report.en.md`，并补充 2026-12 的 Kling 3 Omni、LTX-2.5 自托管状态、KittenTTS 2 Mini 与 Seedance 2.5 / Wan 3.0 Prime 观察记录。
+
 ## 0.9.0 - 2026-11-30
 
 成片检查可用 PySceneDetect 场景表对照主视频轨的剪辑点，报告漏剪和额外切点。《末班信》示例包含 8 秒竖屏样片、原始分镜图、中英文 SRT 和剪辑交接表。
 
-## 0.8.0 - 2026-11-21
+## 0.8.0 - 2026-11-20
 
 实媒交付校验关联已验收源区间，核对速度、轨道空洞及成对转场。参考图按全片分页并带逐格时间码，尾帧按最终解码帧提取。安装包包含校验器和 36 秒低帧率示例。
 
@@ -36,8 +46,6 @@
 - 模型路由改为运行时解析精确 model ID/schema，并补充 Wan 3、Seedance 2.5、MiniMax H3、Kling 3 Omni 与静态图像路线的正式来源。
 - 交付物改为按诊断、剧本、生产包、执行和发布逐级增加，不再为局部请求制造整套空表。
 - 新增生成 DAG、请求确认失效/任务找回规则，以及跨镜头音乐弧和声音状态字段。
-
-[English](CHANGELOG.en.md)
 
 ## 0.4.0 - 2026-08-26
 

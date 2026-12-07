@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    name: Validate Dramake templates, tests, bilingual docs & package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Check bilingual documentation and version parity
+        run: python3 scripts/check_bilingual.py
+
+      - name: Validate all 13 production templates
+        run: |
+          python3 scripts/validate_plan.py \
+            --continuity skills/dramake/assets/templates/continuity-ledger.csv \
+            --block-manifest skills/dramake/assets/templates/block-manifest.csv \
+            --shot-plan skills/dramake/assets/templates/shot-plan.csv \
+            --voice-bible skills/dramake/assets/templates/voice-bible.csv \
+            --audio-continuity skills/dramake/assets/templates/audio-continuity.csv \
+            --cost skills/dramake/assets/templates/cost-plan.csv \
+            --coverage skills/dramake/assets/templates/coverage-plan.csv \
+            --spend skills/dramake/assets/templates/spend-ledger.csv \
+            --jobs skills/dramake/assets/templates/generation-jobs.csv \
+            --spatial skills/dramake/assets/templates/spatial-plan.csv \
+            --story-memory skills/dramake/assets/templates/story-memory.csv \
+            --candidates skills/dramake/assets/templates/candidate-scorecard.csv \
+            --timeline skills/dramake/assets/templates/edit-timeline.csv
+
+      - name: Verify packaged skill archive
+        run: python3 scripts/package_skill.py --verify

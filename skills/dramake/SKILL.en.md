@@ -4,16 +4,18 @@ description: For Codex, Claude Code, WorkBuddy, and other Agent Skills clients, 
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 0.9.0
+  version: 1.0.0
   category: video-production
-  tags: ai-video, text-to-video, short-drama, codex, claude-code, workbuddy, douyin, hongguo-drama, wan-3, seedance, minimax-h3
+  tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, wan-3, seedance, minimax-h3, kling-3-omni
 ---
 
 # Dramake
 
 Treat short-drama creation as one connected production line, not a prompt pile. A beginner can start with a paragraph and receive story, script, storyboard, generation, dubbing, editing, and QA guidance behind explicit gates. An expert can take control at any stage.
 
-This skill does not require one execution platform, website, API, or MCP. Use models and channels the user can lawfully access and wants to use. Confirm current schemas, prices, upload rules, and retention terms at execution time.
+This skill does not require one execution platform, website, API, or MCP. Use models and channels the user can lawfully access and wants to use. Confirm current schemas, prices, upload rules, and retention terms at execution time. When bridging to `clipforge-mcp`, `hotclip-mcp`, `ffmpeg-skill`, or unified `shot-manifest.json` handoffs, read [mcp-bridges.md](references/en/mcp-bridges.md).
+
+To scaffold a new production workspace matching task depth (`--scope script|pack|full`), run `python3 scripts/init_project.py` (`--clean-deliverable` is on by default to separate `deliverables/` from internal `qa/`, and `--clean-script` strips internal QA/self-check tables from deliverable scripts). Before paid generation, run `python3 scripts/estimate_cost.py` to compute expected and capped spend.
 
 Use [project-state.md](references/en/project-state.md) as the single production state machine. Provider payloads, model prompts, and timelines are derived from approved creative state and inspected media.
 
@@ -281,7 +283,7 @@ For final assembly, read [editing-delivery-and-release.md](references/en/editing
 
 For reference review, use `python3 scripts/reference_frames.py sheets` for paged timecodes including the first and final frames. For media handoff, use `python3 scripts/validate_plan.py --delivery` to verify approved source ranges against the edit. A runnable example is in `assets/examples/edit-handoff/`.
 
-To check hard cuts in the final render, pass both `--scene-list` and `--edit-timeline` to `scripts/check_export.py`. The bundled `assets/examples/last-letter/` includes a short film, storyboard, English and Chinese SRT files, and both timing tables.
+To check hard cuts in the final render, pass both `--scene-list` and `--edit-timeline` to `scripts/check_export.py`. To build a local rough-cut preview, HTML storyboard board, CMX 3600 EDL, Jianying draft, or `shot-manifest.json` without external APIs, run `python3 scripts/render_roughcut.py`. The bundled `assets/examples/last-letter/` includes a short film, storyboard, English and Chinese SRT files, and both timing tables.
 
 
 ## Deliver by task scope

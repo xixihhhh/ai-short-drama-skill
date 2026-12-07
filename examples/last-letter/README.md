@@ -1,8 +1,8 @@
 # 《末班信》
 
-![雨夜站台的信封，星形火漆，清晨的邮筒](../../skills/dramake/assets/examples/last-letter/storyboard.webp)
+![雨夜站台的信封，星形火漆，清晨的邮筒](media/storyboard.webp)
 
-[下载 8 秒竖屏样片](../../skills/dramake/assets/examples/last-letter/last-letter.mp4?raw=true) · [原始分镜图](../../skills/dramake/assets/examples/last-letter/storyboard.webp?raw=true) · [中文字幕](../../skills/dramake/assets/examples/last-letter/last-letter.zh.srt?raw=true) · [英文字幕](../../skills/dramake/assets/examples/last-letter/last-letter.en.srt?raw=true) · [English](README.en.md)
+[下载 8 秒竖屏样片](media/last-letter.mp4?raw=true) · [原始分镜图](media/storyboard.webp?raw=true) · [中文字幕](../../skills/dramake/assets/examples/last-letter/last-letter.zh.srt?raw=true) · [英文字幕](../../skills/dramake/assets/examples/last-letter/last-letter.en.srt?raw=true) · [English](README.en.md)
 
 末班车走了，一枚星形火漆让人认出寄信人。三幅画面由 AI 为本示例生成。车站底噪和两声提示音由 FFmpeg 合成，字幕独立于画面，可以重写。视频为 540 × 960、24 fps，两个硬切分别在 2.500 和 5.000 秒。
 
@@ -11,9 +11,8 @@
 从仓库根目录进入安装包目录，下面的检查只需 Python 和 ffprobe。包里提供了从这支成片检测得到的场景表。
 
 ```sh
-cd skills/dramake
-d=assets/examples/last-letter
-python3 scripts/check_export.py "$d/last-letter.mp4" --layout portrait --require-audio \
+d=skills/dramake/assets/examples/last-letter
+python3 skills/dramake/scripts/check_export.py examples/last-letter/media/last-letter.mp4 --layout portrait --require-audio \
   --srt "$d/last-letter.zh.srt" --scene-list "$d/scenes.csv" --edit-timeline "$d/edit-timeline.csv"
 ```
 
@@ -22,8 +21,8 @@ python3 scripts/check_export.py "$d/last-letter.mp4" --layout portrait --require
 换成自己的成片时，用 [PySceneDetect](https://www.scenedetect.com/docs/latest/cli.html) 生成新的场景表。以下命令用 0.7.3 验证过，输出目录取一个新名字。
 
 ```sh
-scenedetect -i "$d/last-letter.mp4" -o scene-review detect-content list-scenes -f scenes.csv
-python3 scripts/check_export.py "$d/last-letter.mp4" --scene-list scene-review/scenes.csv \
+scenedetect -i examples/last-letter/media/last-letter.mp4 -o scene-review detect-content list-scenes -f scenes.csv
+python3 skills/dramake/scripts/check_export.py examples/last-letter/media/last-letter.mp4 --scene-list scene-review/scenes.csv \
   --edit-timeline "$d/edit-timeline.csv"
 ```
 

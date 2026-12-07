@@ -1,0 +1,66 @@
+# Example model card (non-secret). Copy into your project and verify against the live surface schema before submitting paid jobs.
+model_family: seedance-2.5
+exact_model_id: verify-on-active-surface
+provider: user-selected
+surface: api-or-web-or-mcp
+checked_at: 2026-12-07
+fresh_until: 2026-12-21
+availability_state: verify-at-runtime
+schema_source: https://your-chosen-provider.example/docs/seedance-2.5
+official_product_source: https://seed.bytedance.com/en/seedance
+documented_capabilities:
+  modes:
+    - t2v
+    - i2v
+    - r2v
+    - edit
+    - extend
+  prompt_limit_characters: null
+  duration_seconds: {min: 4, max: 30}
+  frame_rate: 24
+  resolutions: ["720p", "1080p"]
+  aspect_ratios: ["9:16", "16:9", "1:1"]
+  reference_images: verify-surface-limit
+  reference_videos: verify-surface-limit
+  reference_audio: verify-surface-limit
+  reference_video_total_seconds: null
+  reference_audio_total_seconds: null
+  first_frame: true
+  last_frame: true
+  native_dialogue_or_audio: supported-verify-surface-flag
+  edit: true
+  extend: true
+mode_compatibility:
+  reference_media_with_first_frame: verify-on-active-surface
+  reference_media_with_last_frame: verify-on-active-surface
+  input_video_plus_output_duration_max_seconds: null
+audio_controls:
+  output_audio_switch: verify-on-active-surface
+  suppress_nondiegetic_music: prompt-and-flag-verify
+reference_bindings:
+  identity_and_wardrobe: ["Image 1 -> Character A", "Image 2 -> Character B"]
+  motion_material_and_medium: ["Video 1 -> motion/camera or material reference only"]
+  character_voice: ["Audio 1 -> Character A clean stem", "Audio 2 -> Character B clean stem"]
+pricing:
+  currency: USD
+  unit: per-second-verify-before-run
+  amount: null
+  source: live-provider-pricing-page
+observations:
+  tested_at: null
+  dry_run_supported: verify-on-active-surface
+  task_recovery_method: poll-by-job-id-before-resubmit
+  queue_time: variable-by-surface
+  strongest_uses:
+    - high-value 15-30s native-dialogue blocks with audio-reference continuity
+    - rich multimodal image/video/audio conditioning with single-duty references
+    - surgical edit/extend repairs on otherwise accepted clips
+  known_failures:
+    - reference overload when one asset is asked to control identity, motion, and lighting simultaneously
+    - unintended non-diegetic BGM leaking into dialogue stems if not explicitly suppressed
+    - higher cost when used on ordinary coverage that does not require multimodal repair
+  evidence_links: []
+data_policy:
+  upload_visibility: verify-provider-privacy-terms
+  retention: verify-provider-retention-window
+notes: Example template only. Live surface schemas override family defaults; never embed API keys, signed URLs, or private paths.

@@ -1,10 +1,20 @@
 # Changelog
 
+[简体中文](CHANGELOG.md)
+
+## 1.0.0 - 2026-12-07
+
+- Switched the root `README.md` to English-first alongside a complete `README.zh-CN.md` (with `README.en.md` kept synced for backwards-compatible links), and added GitHub Actions CI covering unit tests, bilingual parity, all 13 template validators, and skill package verification.
+- Added 9 composable, English-first modular sub-skills (`dramake-en`, `dramake-novel-adapt`, `dramake-character-bible`, `dramake-storyboard`, `dramake-seedance25`, `dramake-wan3`, `dramake-minimax-h3`, `dramake-anti-slop-review`, `dramake-delivery-qa`) alongside the full `dramake` skill, plus `.claude-plugin/marketplace.json` and `.clawhub/manifest.json` distribution manifests.
+- Added the v1.0.0 local production and delivery toolchain: `init_project.py` workspace scaffolding (with `--clean-deliverable` separating `deliverables/` from `qa/` and `--clean-script` stripping internal QA/self-check tables), `render_roughcut.py` offline rough-cut preview / HTML storyboard / CMX 3600 EDL / Jianying draft / `shot-manifest.json` exporter, `estimate_cost.py` budgeting CLI, and `package_skill.py --verify`.
+- Added `mcp-bridges.md` / `en/mcp-bridges.md` documenting ready-to-use `clipforge-mcp`, `hotclip-mcp`, and `ffmpeg-skill` bridges plus the unified `shot-manifest.json` (`schema_version: "1.0"`) contract, and two non-secret example model cards (`model-card.seedance25.example.yaml`, `model-card.wan3.example.yaml`).
+- Expanded `evals/evals.json` from 20 to 30 cases, added `evals/benchmark-report.en.md`, and refreshed `benchmarks/tested-observations` with December 2026 notes on Kling 3 Omni, LTX-2.5 self-hosted status, KittenTTS 2 Mini, and Seedance 2.5 / Wan 3.0 Prime.
+
 ## 0.9.0 - 2026-11-30
 
 Export checks can compare a PySceneDetect scene list against the main video edit and report missing or unexpected hard cuts. The Last Letter includes an eight-second portrait film, storyboard, English and Chinese SRT files, and an editable handoff.
 
-## 0.8.0 - 2026-11-21
+## 0.8.0 - 2026-11-20
 
 Delivery validation links real media to accepted source ranges and checks speed, track gaps and paired transitions. Reference sheets span the whole clip with per-cell timecodes, and tail extraction uses the final decoded frame. The skill includes the validator and a 36-second low-frame-rate example.
 
@@ -36,8 +46,6 @@ Delivery validation links real media to accepted source ranges and checks speed,
 - Reworked routing around exact runtime model IDs and schemas, with current official sources for Wan 3, Seedance 2.5, MiniMax H3, Kling 3 Omni, and static-image routes.
 - Made deliverables scope-adaptive instead of creating a full empty production package for local requests.
 - Added generation DAG rules, confirmation invalidation/job recovery, and film-level score-arc continuity fields.
-
-[简体中文](CHANGELOG.md)
 
 ## 0.4.0 - 2026-08-26
 

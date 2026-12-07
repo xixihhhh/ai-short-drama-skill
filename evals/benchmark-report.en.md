@@ -1,0 +1,58 @@
+# Dramake v1.0.0 Validation Report
+
+[简体中文](benchmark-report.md)
+
+Date: 2026-12-07
+
+This release checks instruction coverage across 30 representative scenarios and uses GitHub Actions CI plus local deterministic tests to verify documentation structure, all 10 main/modular skills, ecosystem distribution manifests, all 13 production templates, offline rough-cut/handoff/cut-diff tooling, packaged archive integrity, and English/Chinese version parity.
+
+## Covered Scenarios (30 Cases)
+
+1. 90-second live-action family short with user-selected execution surfaces and a spend cap;
+2. 3-minute anthology episode with recurring character voices and native dialogue;
+3. Parent-block gating after wardrobe drift, flipped phone orientation, and glass penetration;
+4. Replaceable execution surfaces without platform lock-in;
+5. Repairing a static 10-second single-line talking-head shot;
+6. Non-photoreal 2D motion-comic style lock;
+7. Blocking parallel paid generation when upload/spend authorization is missing;
+8. Product label text mutation and extra fingers;
+9. Photoreal cute pet short inside a live-action setting;
+10. Beginner starting from a 300-word prose story;
+11. Rejecting unmotivated camera-move stacking;
+12. Fixing voice drift for one heroine across clips;
+13. Separating scene boundaries from seamless tail-frame continuations;
+14. Dual 9:16 Douyin and 16:9 YouTube deliverables from shared canon without blind cropping;
+15. High-density 90-second Douyin pacing rewrite without regressing into dozens of 5-second clips;
+16. Wan 3 mixed-reference multi-speaker native dialogue, music-free stems, R2V/first-last-frame exclusivity, and input-video duration budgeting;
+17. Reusable workflow for recurring/text props, reversing/veering/detachment physics vectors, and sensory impact shots;
+18. Macro causal spine, planted major reversal, and background reaction characters for a 90-second two-cat buffet comedy;
+19. Muted gag-legibility contract (blind spot, audience advantage, reaction hold, macro consequence) for a falling-salmon beat;
+20. Animated-actor hybrid performance in a photoreal world with prop physics locks and staff/cat mouth binding;
+21. Multi-character lobby chase, giant statue scale, and mirror reflection topology via `spatial-plan.csv` and reverse spatial pass;
+22. Serialized 40-chapter mystery novel adaptation using `story-memory.csv`, `valid_from/valid_to`, character knowledge, and `resume_cursor`;
+23. Paid job timeout → `unknown` recovery via `idempotency_key`, confirmation invalidation on prompt edits, and candidate lineage;
+24. Reviewed local media handoff (`--delivery`), speed-adjusted duration math, paired dissolves, `output_sha256` verification, and paged timecoded sheets;
+25. Offline export preflight (`check_export.py`) for display orientation (rotation + SAR), required audio, and UTF-8 SRT cue bounds;
+26. PySceneDetect scene-list diff against `edit-timeline.csv` (`--scene-list` + `--edit-timeline`) to flag missing or unexpected hard cuts;
+27. Scope-appropriate workspace scaffolding with `init_project.py`;
+28. Separating clean client-facing scripts from internal `qa/` checklists and self-check tables via `init_project.py --clean-deliverable` and `--clean-script`;
+29. Offline rough-cut MP4, HTML storyboard board, CMX 3600 EDL, Jianying draft, and `shot-manifest.json` generation via `render_roughcut.py`;
+30. Composable modular sub-skills (`dramake-wan3`, `dramake-anti-slop-review`, `dramake-delivery-qa`) bridged to `clipforge-mcp`, `hotclip-mcp`, and `ffmpeg-skill` via `mcp-bridges.md`.
+
+## Deterministic Checks
+
+GitHub Actions CI (`.github/workflows/ci.yml`) and the local unit test suite verify:
+
+- Synchronization and version parity across English-first `README.md`, Simplified Chinese `README.zh-CN.md`, compatible `README.en.md`, and all reference/template/example/report pairs;
+- Both `skills/dramake/SKILL.md` and `skills/dramake/SKILL.en.md` stay at or under 500 lines and route every core capability;
+- All 9 modular sub-skills (`skills/dramake-*/SKILL.md`) carry valid YAML frontmatter, version `1.0.0`, and concise instructions;
+- `.claude-plugin/marketplace.json` and `.clawhub/manifest.json` are valid JSON matching version `1.0.0` and listing all 10 skills;
+- All 13 CSV templates validate cleanly through `validate_plan.py`;
+- Unaccepted parents, sparse 20–30s blocks, overlong shots, unknown voices, missing physics/impact/comedy/speaker contracts, duplicate active `idempotency_key` rows, failed-MUST-HIT acceptances, and unauthorized spend plans are rejected;
+- Media delivery handoff, export preflight, scene-cut diff, project initialization, cost estimation, rough-cut/NLE export, and `--clean-deliverable` tests pass;
+- `package_skill.py --verify` confirms the distributable `dist/dramake.skill` archive matches the repository;
+- Removed brand copy and private credentials do not appear in public repository files.
+
+## Evidence Boundaries
+
+These checks validate instruction coverage, file synchronization, CLI tooling behavior, and planning constraints—not guaranteed output quality from any video generation model. Model capabilities, limits, and prices must be verified at execution time; candidate acceptance always requires direct media, audio, frame-step, physics, and cold-viewer evidence.

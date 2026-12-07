@@ -2,209 +2,196 @@
 
 # Dramake
 
-### 把一段文字，拍成一部能看懂、能衔接、能发布的 AI 短剧
+### Turn one piece of text into a coherent, publishable AI short drama
 
-一个面向普通创作者的导演级 Agent Skill。不会编剧、分镜、配音或剪辑，也能从点子、文案、小说或剧本开始，串起完整的 AI 短剧生产线。
+A director-level, provider-neutral Agent Skill pack for everyday creators and film teams. Start from a premise, novel, screenplay, or existing footage—with explicit story, identity, physics, audio, budget, and delivery gates.
 
-[English](README.en.md) · [快速开始](#quick-start) · [Agent 兼容](#agent-compatibility) · [工作流](#workflow) · [模型路由](#model-routing) · [文档](#docs)
+**[English](README.md) | [简体中文](README.zh-CN.md)** · [Quick start](#quick-start) · [Modular skills](#modular-skills) · [v1.0 Toolchain](#v1-toolchain) · [Model routing](#model-routing) · [Ecosystem](#ecosystem) · [Docs](#docs)
 
 <p>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v0.9.0-2563eb?style=flat-square" alt="Skill v0.9.0"></a>
-  <a href="tests/test_templates.py"><img src="https://img.shields.io/badge/tests-25%20passed-16a34a?style=flat-square" alt="25 tests passed"></a>
-  <a href="README.en.md"><img src="https://img.shields.io/badge/docs-中文%20%7C%20English-0891b2?style=flat-square" alt="Chinese and English"></a>
-  <a href="#agent-compatibility"><img src="https://img.shields.io/badge/agents-Codex%20%7C%20Claude_Code%20%7C%20WorkBuddy-f97316?style=flat-square" alt="Codex, Claude Code, and WorkBuddy"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.0.0-2563eb?style=flat-square" alt="Skill v1.0.0"></a>
+  <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/docs-English%20%7C%20简体中文-0891b2?style=flat-square" alt="English and Simplified Chinese"></a>
+  <a href="#modular-skills"><img src="https://img.shields.io/badge/agents-Codex%20%7C%20Claude_Code%20%7C%20OpenClaw%20%7C%20WorkBuddy-f97316?style=flat-square" alt="Codex, Claude Code, OpenClaw, and WorkBuddy"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111827?style=flat-square" alt="MIT License"></a>
 </p>
 
 <br>
 
-<img src="assets/dramake-cover.png" alt="Dramake 从文字、剧本、分镜到 AI 短剧成片" width="100%">
+<img src="assets/dramake-cover.png" alt="Dramake connects text, screenplay, storyboard, AI video generation, dubbing, editing, and QA" width="100%">
 
 </div>
 
-> Dramake 不是提示词合集。它把故事、角色、镜头、模型、声音、预算和质检放进同一条可追踪的生产线，让生成结果更像一部影片，而不是一堆互不相干的小视频。
+> Dramake is not a prompt pile. It puts story, character/prop canon, spatial blocking, model routing, sound, spend control, anti-slop QA, and NLE delivery into one traceable production line—so the result feels like a film instead of a pile of unrelated clips.
 
-可用于 Codex、Claude Code、WorkBuddy 及其他支持 `SKILL.md` / Agent Skills 的智能体。面向抖音、红果短剧、视频号、快手、B站、TikTok、YouTube 等渠道；支持真人短剧、独立短片、单元剧、连续剧、萌宠、拟人奇幻、漫剧、UGC 与品牌剧情。执行平台、API、MCP 和模型入口始终由用户选择。
+Built for **Codex**, **Claude Code**, **OpenClaw**, **WorkBuddy**, and any client supporting `SKILL.md` / Agent Skills. Works for Douyin, Hongguo Short Drama, TikTok, YouTube Shorts, WeChat Channels, Kuaishou, and Bilibili across live action, standalone shorts, anthology episodes, serialized drama, pets, anthropomorphic fantasy, animation/motion comics, UGC, and branded narratives. The user always chooses the execution platform, API, MCP server, and model surface.
+
+## Watch the Bundled Sample: *The Last Letter*
+
+[![The Last Letter — 3-shot portrait storyboard](examples/last-letter/media/storyboard.webp)](examples/last-letter/media/last-letter.mp4)
+
+**[Play / Download *The Last Letter* (8s, 9:16 MP4)](examples/last-letter/media/last-letter.mp4?raw=true)** · [Walkthrough](examples/last-letter/README.en.md) · [English SRT](skills/dramake/assets/examples/last-letter/last-letter.en.srt) · [Chinese SRT](skills/dramake/assets/examples/last-letter/last-letter.zh.srt) · [Edit Timeline](skills/dramake/assets/examples/last-letter/edit-timeline.csv)
+
+An 8-second, 3-shot portrait short film bundled directly inside the skill package so you can test `check_export.py`, PySceneDetect hard-cut diffing, `render_roughcut.py`, and editable subtitle handoff offline right after cloning.
 
 <a id="quick-start"></a>
 
-## 1 分钟上手
+## One-Minute Quick Start
 
-安装：
+Install the full skill (or pick any focused modular sub-skill below):
 
 ```bash
+# English entrypoint (or --skill dramake for the Chinese-default full skill)
+npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en
+
+# Or install the full bilingual director skill
 npx skills add xixihhhh/ai-short-drama-skill --skill dramake
 ```
 
-然后把故事直接交给 Agent：
+Then give your story directly to the agent:
 
 ```text
-使用 Dramake，把下面的故事做成 90 秒真人家庭短剧。
-先检查剧情是否让普通观众看得懂，再输出剧本、角色母版、分镜、
-模型与费用路线、配音方案和质检标准。抖音版 9:16，交付 720p。
-在父段通过剧情、身份、物理和声音检查前，不要生成依赖它的下一段。
+Use Dramake to turn the story below into a 90-second live-action family short.
+Check that a cold viewer can understand the story before producing the script,
+character/prop canon, spatial blocking, storyboard, model/cost route, dubbing plan,
+and QA criteria. Deliver 9:16 for Douyin at 720p. Do not generate a dependent block
+until its parent passes narrative, identity, physics, and audio review.
 ```
 
-你也可以只让它完成某一段工作：诊断故事、改剧本、做分镜、修站桩对白、统一声线、检查粗剪，或修复一个失败镜头。
+You can also enter at any single stage: novel adaptation, story diagnosis, static-dialogue repair, voice unification, rough-cut preview, scene-cut verification, or repairing one failed shot.
 
-已有样片时，可用安装包内的脚本检查画幅、音轨和字幕时间。见[成片交付检查](skills/dramake/references/editing-delivery-and-release.md)。
+<a id="modular-skills"></a>
 
-<a id="agent-compatibility"></a>
+## Modular 10-Skill Pack & Agent Compatibility
 
-## 在哪些 Agent 里使用
+Install either the all-in-one `dramake` / `dramake-en` skill or compose lightweight, single-responsibility sub-skills on demand:
 
-Dramake 采用标准 `SKILL.md + references + assets` 目录结构。核心指令不依赖某个聊天产品，但不同 Agent 的安装位置和工具权限不同。
-
-| Agent / 客户端 | 兼容方式 | 建议安装 |
+| Skill | Focus | Install |
 |---|---|---|
-| **OpenAI Codex** | 当前版本已完成格式、引用、模板和安装包验证 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake` |
-| **Claude Code** | 遵循 Agent Skills / `SKILL.md` 目录规范 | 使用 Skills 安装器，或复制到 `.claude/skills/dramake/` |
-| **WorkBuddy** | 支持本地 Skill 的版本可手动导入完整 `dramake` 目录 | 复制到用户级 Skills 目录；以当前客户端导入入口为准 |
-| **其他 Agent Skills 客户端** | 能读取 `SKILL.md` 并访问同目录 references/assets 即可 | 下载 [dramake.skill](dist/dramake.skill?raw=true) 或复制目录 |
+| [`dramake`](skills/dramake/SKILL.md) | Full director pipeline (Chinese default + `SKILL.en.md` mirror) | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake` |
+| [`dramake-en`](skills/dramake-en/SKILL.md) | English-default entrypoint for the full Dramake pipeline | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en` |
+| [`dramake-novel-adapt`](skills/dramake-novel-adapt/SKILL.md) | Novel / web-fiction IP / outline → episode beats, hooks & series memory | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-novel-adapt` |
+| [`dramake-character-bible`](skills/dramake-character-bible/SKILL.md) | Consistent character, recurring-prop, voice bibles & reference graph | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-character-bible` |
+| [`dramake-storyboard`](skills/dramake-storyboard/SKILL.md) | Dual-timescale block manifest, spatial blocking, shot plan & prompt compiler | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-storyboard` |
+| [`dramake-seedance25`](skills/dramake-seedance25/SKILL.md) | Seedance 2.5 multimodal ref, 15–30s sync-audio dialogue & edit/extend routing | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-seedance25` |
+| [`dramake-wan3`](skills/dramake-wan3/SKILL.md) | Wan 3.0 / 3.0 Prime 20–30s long block & R2V multi-speaker dialogue routing | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-wan3` |
+| [`dramake-minimax-h3`](skills/dramake-minimax-h3/SKILL.md) | MiniMax H3 / H3 Max high-motion hero inserts & first/last-frame bridges | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-minimax-h3` |
+| [`dramake-anti-slop-review`](skills/dramake-anti-slop-review/SKILL.md) | Four-gate QA: physics, continuity, comedy legibility & clean-deliverable check | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-anti-slop-review` |
+| [`dramake-delivery-qa`](skills/dramake-delivery-qa/SKILL.md) | Export preflight, scene-cut diff, rough-cut/EDL/Jianying & `shot-manifest.json` | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-delivery-qa` |
 
-兼容 Skill 不等于自动拥有视频生成能力。Agent 仍需连接用户选择的网页、API、MCP、本地模型或其他生成工具；Dramake 负责导演、路由、状态、预算与验收。
+### Install Across Agent Clients
 
-## 它和同类方案有什么不同
-
-Dramake 不是新的视频模型，也不是绑定某个网站的生成平台。它是一层“导演与制片系统”：把用户选择的模型、工具和素材组织成一条有状态、有预算、有验收标准的成片流程。
-
-| 常见同类方案 | 常见结果 | Dramake 的区别 |
+| Agent / Client | Native Distribution Manifest | How to Install |
 |---|---|---|
-| **视频提示词库** | 能写单镜头，但不维护整片状态 | 同时维护剧情、人物知识、服装、道具、动作阶段、声线和声音边界 |
-| **一键文生视频平台** | 生成快，但模型、费用与修复路径被平台决定 | 服务商中立；模型、入口、质量档和付费授权分别选择 |
-| **逐镜头批量工作流** | 五六秒一段，最后像素材拼盘 | 区分长 `generation_block` 与短 `edit_beat`，减少外缝但保持段内节奏 |
-| **只锁角色脸的连续性方案** | 脸相似，服装、手机、动作和声线仍漂移 | 长期母版 + 短期验收状态 + 每个维度唯一权威参考 |
-| **所有镜头一次并行生成** | 上游已经错了，下游继续复制错误 | 独立任务可并行；依赖剧情必须等父段真实验收后解锁 |
-| **只检查画面清晰度** | 技术漂亮，但剧情看不懂、声音像拼接 | 剧情、身份/画风、物理/连续性、声音四道独立门禁 |
-| **“高级档”直接批量付费** | 重试和成本失控 | 质量档不等于消费许可；预算、上传、候选和停止条件单独授权 |
+| **OpenAI Codex** | Standard `skills/*/SKILL.md` | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en` |
+| **Claude Code** | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | Add marketplace `xixihhhh/ai-short-drama-skill` or copy `skills/*` into `.claude/skills/` |
+| **OpenClaw / ClawHub** | [`.clawhub/manifest.json`](.clawhub/manifest.json) | Install via ClawHub manifest or copy `skills/*` into your OpenClaw skills directory |
+| **WorkBuddy & Other Clients** | Bundled [`dist/dramake.skill`](dist/dramake.skill?raw=true) | Download `dist/dramake.skill` or import the `skills/dramake` folder directly |
 
-### 一个入口，内置十二类能力
+Skill compatibility does not automatically provide a paid video backend. The agent connects to whichever website, API, MCP server, or local model you choose; Dramake provides direction, state, routing, budgeting, QA, and delivery tooling.
 
-目前只需要安装一个 `dramake` Skill。下面是它内部协同工作的能力模块，不是十二个需要分别安装的碎片 Skill。
+<a id="v1-toolchain"></a>
 
-| 内置能力 | 负责什么 | 主要产物 |
+## What's New in v1.0.0: Offline Production & Delivery Toolchain
+
+Every script below runs locally with Python 3 (plus FFmpeg/ffprobe for video inspection/rendering) and **zero required cloud API keys**:
+
+| Tool | Purpose | Example Command |
 |---|---|---|
-| **Story Doctor** | 从点子/小说/剧本中修因果、动机、铺垫、反转和节奏 | 剧情合同、节拍表、冷观众问题 |
-| **Visual Director** | 把情绪目标变成景别、调度、表演、运镜和剪辑动机 | 导演合同、分镜与镜头计划 |
-| **Continuity Keeper** | 维护父子段、轴线、动作阶段、道具、湿度、光线和场景边界 | 连续性账本、验收尾帧、转场方案 |
-| **Spatial Director** | 锁地点锚点、走位、出入口、镜面拓扑、巨物尺度和异常空间规则 | 空间图、走位状态、反向空间检查 |
-| **Series Memory** | 管理长篇来源、人物知识、时间线、揭示和跨集不可逆状态 | 系列事实账本、来源切片、恢复游标 |
-| **Identity & Style Lock** | 锁人物/动物/产品、服装拓扑、重复道具、文字图层、材质和横竖屏视觉规则 | 角色/道具圣经、画风母版、参考权威矩阵 |
-| **Voice & Audio Director** | 统一说话人、声线、口型路线、环境、音乐和 J/L cut | Voice Bible、音频连续性与混音图 |
-| **Model Router** | 在 Wan 3、Seedance、MiniMax H3 或其他模型间按能力选路 | 可替换模型卡与逐段生成路线 |
-| **Budget Guard** | 分离质量档与付费权限，计算候选、重试和上限 | 费用计划、授权模式、支出账本 |
-| **Job Orchestrator** | 管理请求指纹、幂等、轮询、取消、断点恢复和候选谱系 | 任务账本、检查点、恢复决定 |
-| **QA & Repair** | 抽帧、听音、检查剧情/物理/漂移，选择最小修复 | QA 报告、保留/后期修/编辑/重抽/重写决定 |
-| **Edit & Release** | 把验收区间装入可编辑时间线，统一媒体并完成发布前技术门 | 时间线清单、分轨、交付母版与发布检查 |
+| **`init_project.py`** | Scaffolds scope-matched templates (`script`, `pack`, `full`), separates clean `deliverables/` from internal `qa/` (`--clean-deliverable`), and strips internal QA/self-check tables from deliverable scripts (`--clean-script`) | `python3 scripts/init_project.py my-drama --scope pack --lang en --clean-deliverable` |
+| **`estimate_cost.py`** | Computes expected and capped request counts and spend from `cost-plan.csv` before any paid API call | `python3 scripts/estimate_cost.py skills/dramake/assets/templates/cost-plan.csv` |
+| **`render_roughcut.py`** | Builds an offline rough-cut preview MP4, interactive HTML storyboard review board, CMX 3600 EDL, Jianying draft (`draft_content.json`), and unified `shot-manifest.json` (`schema_version: "1.0"`) | `python3 scripts/render_roughcut.py --timeline edit-timeline.csv --out-dir dist-review/` |
+| **`validate_plan.py`** | Cross-file validator across all 13 CSV manifests plus `--delivery` local media, accepted-range, speed, paired-dissolve, and `output_sha256` verification | `python3 scripts/validate_plan.py --delivery --timeline edit-timeline.csv --jobs generation-jobs.csv --candidates candidate-scorecard.csv` |
+| **`check_export.py`** | Pre-release export gate verifying display orientation (rotation + SAR), required audio, UTF-8 SRT timing, and PySceneDetect hard-cut diff against `edit-timeline.csv` | `python3 skills/dramake/scripts/check_export.py final.mp4 --layout portrait --require-audio --srt final.en.srt --scene-list scenes.csv --edit-timeline edit-timeline.csv` |
+| **`reference_frames.py`** | Generates paged, per-cell timecoded 12-frame review sheets through the final frame and extracts exact decoded tail frames | `python3 skills/dramake/scripts/reference_frames.py sheets clip.mp4 review.jpg` |
+
+## How It Differs from Similar Tools
+
+| Common alternative | Typical result | Dramake difference |
+|---|---|---|
+| **Video prompt library** | Single-shot prompts with no film-level memory | Tracks story, character knowledge, wardrobe, props, action phase, voice, and audio boundaries |
+| **One-click text-to-video site** | Vendor picks model, price, and retry behavior | Provider-neutral; model, surface, quality tier, and spend authorization stay separate |
+| **Shot-by-shot 5s batching** | Dozens of fragments pasted into a clip pile | Separates long `generation_block` (8–30s) from short `edit_beat` (2–8s) |
+| **Face-only consistency** | Similar face while coat, phone, props, and voice drift | Long-term canon + accepted transient state + one authoritative reference per dimension |
+| **Generate everything in parallel** | A broken parent silently contaminates every child | Parallelizes independent prep only; dependent blocks unlock after inspected parent acceptance |
+| **Visual-polish-only review** | Crisp frames with unreadable plot and broken sound | Four independent gates: narrative, identity/style, physics/continuity, and audio |
+| **"Premium" as blank check** | Unbounded retries and runaway spend | Quality never implies spend permission; budgets, uploads, and retry caps require explicit approval |
 
 <a id="workflow"></a>
 
-## 从文字到成片
+## From Text to Final Cut
 
-| 阶段 | Dramake 做什么 | 通过条件 |
+| Stage | What Dramake does | Acceptance gate |
 |---|---|---|
-| **01 故事** | 从文字提取主角、欲望、阻碍、升级、铺垫与回报 | 冷观众能说清目标、行动与结果 |
-| **02 记忆与母版** | 锁角色、服装、材质、场景、道具、声线，并建立跨集事实/知识状态 | 每个维度一个权威参考；无时间线或知识冲突 |
-| **03 空间与导演设计** | 编排地点锚点、走位、导演意图、价值变化、节拍、表演和运镜 | 每个动作有可达路径；每个镜头能回答“为什么这样拍” |
-| **04 生成路由** | 按长段、对白、首尾帧、参考音频、编辑和预算选模型 | 质量档与付费授权明确分离 |
-| **05 任务执行** | 用指纹和幂等键提交、轮询、恢复、取消并保留候选谱系 | 不重复付费；所有输出可回到请求上下文 |
-| **06 证据验收** | 下载真实素材，抽帧、听音、慢放检查并盲评候选 | 父段验收后才解锁依赖段 |
-| **07 成片交付** | 将验收区间装入时间线，连续性剪辑、分轨混音、标准化和发布检查 | 画面、剧情和声音像同一部影片；技术门全部通过 |
-
-### 两个时间尺度
-
-- `generation_block`：8–30 秒的模型请求与连续性容器，减少外部硬接缝；
-- `edit_beat`：2–8 秒的信息、动作、反应、对白或切镜单位，保证段内节奏。
-
-长视频不等于站桩长镜头。20–30 秒生成段通常包含 4–6 个可观察节拍，以及有动机的内部切镜或阶段变化。
-
-## 它重点解决什么
-
-| 常见失败 | Dramake 的处理方式 |
-|---|---|
-| 剧情突然跳地点、观众看不懂 | 剧情合同、人物知识状态、场景桥与冷观众门禁 |
-| 一句话说完后站着不动 | 台词、并行动作、听者反应、微表演与退出动作共同编排 |
-| 多段像随机素材硬拼 | 验收尾部状态、轴线、动作阶段、声音边界和有动机的转场 |
-| 人脸、毛色、服装和道具漂移 | 长期母版 + 短期验收状态 + 参考权威矩阵 |
-| 印章、秤、头盔或文字跨幕变形 | 中性光多视角道具圣经 + `prop/state/text_plate` ID + 精确文字后期合成 |
-| 穿模、额外肢体、手机翻面 | `接近 → 接触 → 施力 → 响应 → 稳定结果` 物理门禁 |
-| 倒车变前进、转向/脱落没发生 | 世界/屏幕运动向量 + 可见阶段 + 稳定终态，逐帧按实际画面验收 |
-| 碰撞镜头像远处平看 | 预备、逼近、近镜头遮挡/尺度骤增、冲击落点、机位反应和可见后果 |
-| 笑点靠台词解释、猫咪只会站桩 | 主线反转、笑点可读性合同、视线信息差、动画演员式表演和反应停顿 |
-| 工作人员的台词却由猫咪开口 | 每句唯一说话者、可见嘴型主体、非说话者闭嘴状态与明确广播来源 |
-| 每段声线、底噪和音乐都不同 | Voice ID、参考音频、人工 A/B、连续环境和统一终混 |
-| 选了 Premium 就失控花钱 | 模型、执行入口、质量档、付费授权与重试上限分别记录 |
+| **01 Story** | Extracts protagonist, desire, obstacle, escalation, plant, and reversal | A cold viewer can state goal, active choice, and outcome |
+| **02 Memory & Canon** | Locks characters, wardrobes, recurring props, text plates, voices, and series facts | One authority per dimension; no timeline or knowledge conflict |
+| **03 Space & Direction** | Designs location anchors, blocking paths, directorial intention, value turn, beats, and camera | Every action has a reachable path; every shot answers "why?" |
+| **04 Capability Routing** | Verifies live schemas and routes blocks across Wan 3, Seedance 2.5, MiniMax H3, Kling 3 Omni, or local models | Quality tier and spend authorization remain separate |
+| **05 Idempotent Execution** | Submits, polls, recovers `unknown` timeouts, and logs candidate lineage with `idempotency_key` | No duplicate spend; every clip traces back to its exact request |
+| **06 Anti-Slop QA** | Inspects paged contact sheets, slow-motion physics, muted comedy legibility, and ASR/A-B audio | Dependent blocks unlock only after direct evidence acceptance |
+| **07 Rough Cut & Delivery** | Validates `--delivery`, exports rough cut / HTML board / EDL / Jianying / `shot-manifest.json`, runs `check_export.py` | Picture, story, audio, cuts, and captions pass technical and cold-viewer gates |
 
 <a id="model-routing"></a>
 
-## 模型路由，不绑定平台
+## Model Routing Without Platform Lock-In
 
-每次执行前核实当前入口的时长、参考素材、音频、编辑、分辨率、价格与保存规则。下表是测试起点，不是永久排名。
+Always verify live duration limits, reference caps, native audio switches, resolutions, prices, and retention policies on your active surface before paying. This table is a capability-first starting point, not a permanent ranking.
 
-| 模型系列 | 优先测试任务 | 主要风险 |
+| Model family | Best starting role | Key constraints & watch-outs |
 |---|---|---|
-| **Wan 3** | 20–30 秒多节拍剧情段、减少外部接缝、720p 经济/均衡档 | 后半段身份、服装、骨骼和画风漂移 |
-| **Seedance 2.5** | 高价值对白、音频/图像/视频参考、编辑、续写与修复 | 参考过载与成本 |
-| **Seedance 2.0** | 4–15 秒对白、动作、过渡和均衡镜头 | 长片需要更多外部接缝 |
-| **Seedance 2.0 Fast** | 预演、覆盖、备选与经济档测试 | 进入终片前仍需严格验收 |
-| **MiniMax H3** | 4–15 秒高运动重点镜头、首尾帧和关键音画段 | 不必把普通镜头全部做成高成本段 |
+| **Wan 3 / 3.0 Prime** | 20–30s multi-beat narrative blocks, R2V multi-speaker native dialogue, 720p/1080p economy & balanced runs | R2V vs first/last-frame exclusivity; input video consumes 30s budget; inspect late-block drift |
+| **Seedance 2.5** | High-value 15–30s multimodal dialogue, voice-reference continuity, and surgical `edit`/`extend` repairs | Assign one duty per reference to prevent overload; suppress non-diegetic BGM |
+| **Seedance 2.0 / Fast** | 4–15s balanced transitions/dialogue (`2.0`) and low-cost previews/alternates (`2.0 Fast`) | More external seams in long films; never waive final QA on Fast takes |
+| **MiniMax H3 / H3 Max** | 4–15s high-motion hero inserts, impact peaks, selective up-to-2K shots, and tight first/last-frame bridges | Concentrate on hero moments instead of ordinary coverage |
+| **Kling 3 Omni** | 5–15s element binding, internally choreographed multi-shot clips, and keyframe bridges | Live aggregator schemas vary; limit sub-shot load and verify internal cuts |
+| **LTX-2.5 (Self-Hosted)** | Local first-frame audiovisual I2V trial (LTX-2.x Community License) | Run a single-shot A/B trial and log VRAM, latency, and speaker/mouth lock before batching |
+| **KittenTTS 2 Mini (CPU)** | Zero-cloud CPU narration trials across 16 languages (French, German, Japanese, etc.) | Use int4 weights on an isolated narration stem; pick a separate model for Mandarin |
 
-其他模型也可以接入。Dramake 路由的是能力，不是品牌忠诚度。
+Starter non-secret model cards: [`model-card.wan3.example.yaml`](skills/dramake/assets/templates/model-card.wan3.example.yaml) · [`model-card.seedance25.example.yaml`](skills/dramake/assets/templates/model-card.seedance25.example.yaml).
 
-## 横屏、竖屏与多种内容
+<a id="ecosystem"></a>
 
-| 成片形式 | 内容配置 | 发布画幅 |
-|---|---|---|
-| 15–45 秒强钩子小短片 | 真人、萌宠、品牌、UGC | `9:16` 抖音 / TikTok / Shorts |
-| 45–120 秒独立短片 | 家庭、喜剧、奇幻、动作、动画 | `9:16`、`16:9`、`1:1` |
-| 1–4 分钟单元剧 | 固定角色和世界规则，每集独立解决问题 | 竖屏或横屏独立设计 |
-| 1–4 分钟连续短剧 | 维护关系、知识、伤势、道具和季线状态 | 抖音、红果短剧及其他渠道 |
+## Ecosystem Flywheel & MCP Bridges
 
-横竖双版本共享剧情、角色、道具和声线母版，但分别设计构图、景别、运动路径、字幕与封面安全区；默认不把一个版本机械裁成另一个版本。
+Dramake pairs directly with sibling open-source tools and local FFmpeg workflows via [`mcp-bridges.md`](skills/dramake/references/en/mcp-bridges.md) and the unified `shot-manifest.json` (`schema_version: "1.0"`):
 
-## 声音与配音
+- **[ClipForge (`clipforge-mcp`)](https://github.com/xixihhhh/clipforge)** — Turn Dramake's product/brand storyboards and locked product imagery into keyless stock + TTS + FFmpeg commerce shorts or rapid A/B variants.
+- **[HotClip (`hotclip-mcp`)](https://github.com/xixihhhh/hotclip)** — Feed finished Dramake episodes into local ASR transcription (SenseVoice / Paraformer / FireRedASR / Qwen3-ASR), AI highlight slicing, 9:16 reframing, and editable bilingual SRT export.
+- **`ffmpeg-skill` & NLEs** — Hand `shot-manifest.json`, CMX 3600 EDL, and Jianying drafts into local FFmpeg mastering (`-16 LUFS`, J/L cut stem mixing, dual-aspect exports), Jianying, OpenCut, or DaVinci Resolve.
 
-Dramake 可按场景选择原生对白、参考音频、外部配音/TTS、画外音或混合路线。原生对白优先解决口型和表演，角色声线用独立 Voice ID 与授权锚点维持；环境、音乐、电话声和问题音频在后期统一。
+## Examples (6 Runnable Manifests & Media Packs)
 
-随机生成的音乐不会直接裸拼成终片。同场景保留连续环境底，使用 J/L cut、对白避让和响度匹配，让闭眼听也像同一部影片。
+| Example | What it demonstrates |
+|---|---|
+| [*The Last Letter*](examples/last-letter/README.en.md) | Bundled 8s 9:16 film, storyboard, bilingual SRTs, PySceneDetect hard-cut diff & OpenCut/HotClip handoff |
+| [Reviewed Edit Handoff](examples/edit-handoff/README.en.md) | 36s local media verification (`--delivery`), `output_sha256`, paged timecoded reference sheets & tail extraction |
+| [90s Live-Action Family Drama](examples/live-action-90s/README.en.md) | Human performance, causal turns, dialogue routing & spend budgeting |
+| [90s Pet-Led Standalone](examples/standalone-90s/README.en.md) | Live-action realism, species-authentic behavior & contact physics |
+| [Anthology Episode](examples/anthology-episode/README.en.md) | Recurring cast and world rules with per-episode payoff |
+| [Serialized Drama](examples/serialized-episode/README.en.md) | Cross-episode relationship, character knowledge, prop & season state |
 
-## 可靠性门禁
-
-| 验证项 | 当前状态 |
-|---|---:|
-| 自动化仓库测试 | **25 项通过** |
-| 中英文文档对应 | **38 组通过** |
-| Skill 官方格式校验 | **通过** |
-| 完整合法生产计划 | **可通过** |
-| 错误父子依赖、稀疏长段、越界镜头、未知声线 | **会被拒绝** |
-
-验证的是工作流、文件结构和计划约束，不是对任何视频模型结果的无条件保证。模型能力与价格在执行时复核，候选质量以真实视频、音频、抽帧和冷观众结果为准。
+Manifest-only examples never pass off unreviewed model output as a finished film.
 
 <a id="docs"></a>
 
-## 文档与工具
+## Documentation & Local Validation
 
-| 入口 | 用途 |
+| Entry | Purpose |
 |---|---|
-| [主 Skill](skills/dramake/SKILL.md) · [English Skill](skills/dramake/SKILL.en.md) | 完整工作流与触发说明 |
-| [导演、镜头与节奏](skills/dramake/references/directing-camera-and-pacing.md) | 导演意图、运镜合同、内部切镜和节奏曲线 |
-| [喜剧可读性与动画化表演](skills/dramake/references/comedy-and-animated-performance.md) | 宏观反转、笑点信息差、反应停顿、拟人表演与物理边界 |
-| [角色、声线与参考锁](skills/dramake/references/identity-voice-and-reference-locks.md) · [重复道具圣经](skills/dramake/assets/templates/prop-bible.md) | 人物、服装、重复/文字道具、材质、声音与参考权威 |
-| [连续性与转场](skills/dramake/references/continuity-and-transitions.md) | 父子状态、尾帧、重新锚定与场景边界 |
-| [空间地图与走位](skills/dramake/references/spatial-blocking-and-world-state.md) · [系列记忆](skills/dramake/references/series-memory-and-source-adaptation.md) | 复杂空间、镜面/巨物、长篇来源、人物知识和跨集状态 |
-| [对白、配音与混音](skills/dramake/references/audio-and-dubbing.md) | 原生对白、参考音频、外部配音和声音连续性 |
-| [模型路由](skills/dramake/references/model-router.md) · [费用授权](skills/dramake/references/authorization-and-batch.md) | 可替换模型、预算、批量和停止条件 |
-| [物理与失败模式](skills/dramake/references/physics-and-failure-modes.md) · [QA 修复](skills/dramake/references/qa-and-repair.md) | 穿模、解剖、文字、手机方向与最小修复 |
-| [任务恢复与候选谱系](skills/dramake/references/production-operations-and-recovery.md) · [剪辑与发布](skills/dramake/references/editing-delivery-and-release.md) | 幂等、断点恢复、候选盲评、正式时间线和技术交付 |
-| [匿名实测记录](benchmarks/tested-observations.md) · [验证报告](evals/benchmark-report.md) | 已观察问题与验证边界 |
-
-从参考片生成全片分页时间码图、把验收区间核对到本机实媒，可直接运行[剪辑交接示例](examples/edit-handoff/README.md)。
-
-想检查成片是否多剪或漏剪，可以下载原创三镜头短片《末班信》，用场景检测结果核对剪辑表，再用配套的中英文 SRT 试改字幕。[样片、分镜图和复现步骤](examples/last-letter/README.md)
+| [English Skill](skills/dramake/SKILL.en.md) · [中文主 Skill](skills/dramake/SKILL.md) | Full workflow, 10 iron rules, and trigger spec |
+| [Directing, camera & pacing](skills/dramake/references/en/directing-camera-and-pacing.md) | Directorial intention, camera contracts, internal cuts & pacing curves |
+| [Comedy & animated performance](skills/dramake/references/en/comedy-and-animated-performance.md) | Macro reversal, muted gag legibility, reaction holds & hybrid acting |
+| [Identity, voice & prop locks](skills/dramake/references/en/identity-voice-and-reference-locks.md) · [Prop Bible](skills/dramake/assets/templates/en/prop-bible.md) | Character, wardrobe, recurring props, post text plates & reference authority |
+| [Spatial blocking](skills/dramake/references/en/spatial-blocking-and-world-state.md) · [Series memory](skills/dramake/references/en/series-memory-and-source-adaptation.md) | Location anchors, reflection/giant scale, long-source slicing & character knowledge |
+| [Model routing](skills/dramake/references/en/model-router.md) · [Spend authorization](skills/dramake/references/en/authorization-and-batch.md) | Runtime schema resolver, replaceable model cards, caps & stop boundaries |
+| [Physics & failure modes](skills/dramake/references/en/physics-and-failure-modes.md) · [QA & repair](skills/dramake/references/en/qa-and-repair.md) | Contact physics, motion vectors, blind candidate scoring & minimal repair |
+| [Job recovery](skills/dramake/references/en/production-operations-and-recovery.md) · [Editing & release](skills/dramake/references/en/editing-delivery-and-release.md) | Idempotency keys, timeout recovery, editable delivery & export preflight |
+| [MCP bridges & `shot-manifest.json`](skills/dramake/references/en/mcp-bridges.md) | `clipforge-mcp`, `hotclip-mcp`, `ffmpeg-skill` configs & v1.0 schema |
+| [Tested observations](benchmarks/tested-observations.en.md) · [Validation report](evals/benchmark-report.en.md) | Dated observations (through Dec 2026), 30 eval cases & evidence boundaries |
 
 <details>
-<summary><strong>本地校验命令</strong></summary>
+<summary><strong>Local validation commands (matches GitHub Actions CI)</strong></summary>
 
 ```bash
 python3 scripts/validate_plan.py \
@@ -214,38 +201,30 @@ python3 scripts/validate_plan.py \
   --voice-bible skills/dramake/assets/templates/voice-bible.csv \
   --audio-continuity skills/dramake/assets/templates/audio-continuity.csv \
   --cost skills/dramake/assets/templates/cost-plan.csv \
+  --coverage skills/dramake/assets/templates/coverage-plan.csv \
+  --spend skills/dramake/assets/templates/spend-ledger.csv \
   --jobs skills/dramake/assets/templates/generation-jobs.csv \
   --spatial skills/dramake/assets/templates/spatial-plan.csv \
   --story-memory skills/dramake/assets/templates/story-memory.csv \
   --candidates skills/dramake/assets/templates/candidate-scorecard.csv \
   --timeline skills/dramake/assets/templates/edit-timeline.csv
 
-python3 -m unittest discover -s tests
+python3 -m unittest discover -s tests -v
 python3 scripts/check_bilingual.py
+python3 scripts/package_skill.py --verify
 ```
 
 </details>
 
-## 示例
+## Install, Contribute & License
 
-| 项目 | 适合查看的能力 |
-|---|---|
-| [90 秒真人家庭短剧](examples/live-action-90s/README.md) | 真人表演、因果与对白 |
-| [90 秒宠物独立短片](examples/standalone-90s/README.md) | 写实可爱、物种动作与接触 |
-| [单元剧](examples/anthology-episode/README.md) | 固定角色与每集独立回报 |
-| [连续短剧](examples/serialized-episode/README.md) | 跨集关系、知识和道具状态 |
-
-这些示例是制作清单，不会把未验收的模型输出冒充成已完成影片。
-
-## 安装、贡献与许可
-
-- 下载[当前分支安装包](dist/dramake.skill?raw=true)，或选择[已发布版本](https://github.com/xixihhhh/ai-short-drama-skill/releases)。
-- 提交失败案例或模型兼容信息：[Issues](https://github.com/xixihhhh/ai-short-drama-skill/issues)
-- 参与改进：[贡献指南](CONTRIBUTING.md)
-- 许可证：[MIT](LICENSE)
+- Download the packaged skill from [this branch](dist/dramake.skill?raw=true) or [tagged releases](https://github.com/xixihhhh/ai-short-drama-skill/releases).
+- Report generation failures or model compatibility notes in [Issues](https://github.com/xixihhhh/ai-short-drama-skill/issues).
+- Read [Contributing](CONTRIBUTING.en.md) · [Changelog](CHANGELOG.en.md) · [Citation](CITATION.cff).
+- Licensed under [MIT](LICENSE).
 
 <div align="center">
 
-**从文字开始。用证据验收。把片段变成作品。**
+**Start from text. Accept with evidence. Turn clips into a film.**
 
 </div>

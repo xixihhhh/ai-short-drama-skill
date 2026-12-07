@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "name": "dramake",
+  "display_name": "Dramake — AI Short Drama & Film Director Skill Pack",
+  "version": "1.0.0",
+  "license": "MIT",
+  "homepage": "https://github.com/xixihhhh/ai-short-drama-skill",
+  "repository": "https://github.com/xixihhhh/ai-short-drama-skill",
+  "description": "Provider-neutral AI short drama and short film production skill pack: story diagnosis, novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, Wan 3 / Seedance 2.5 / MiniMax H3 / Kling 3 Omni routing, anti-slop QA, rough-cut/EDL/Jianying delivery, and MCP bridges.",
+  "tags": [
+    "ai-video",
+    "short-drama",
+    "short-film",
+    "text-to-video",
+    "storyboard",
+    "continuity",
+    "character-consistency",
+    "wan-3",
+    "seedance-2.5",
+    "minimax-h3",
+    "kling-3-omni",
+    "ffmpeg",
+    "jianying",
+    "edl",
+    "mcp"
+  ],
+  "skills": [
+    {
+      "name": "dramake",
+      "path": "skills/dramake/SKILL.md",
+      "language": "zh-CN",
+      "summary": "Complete Dramake director pipeline (Chinese default, with English mirror SKILL.en.md)"
+    },
+    {
+      "name": "dramake-en",
+      "path": "skills/dramake-en/SKILL.md",
+      "language": "en",
+      "summary": "English-default entrypoint for the complete Dramake director pipeline"
+    },
+    {
+      "name": "dramake-novel-adapt",
+      "path": "skills/dramake-novel-adapt/SKILL.md",
+      "language": "en",
+      "summary": "Novel, IP, or prose outline to episode beats, hooks, and series memory"
+    },
+    {
+      "name": "dramake-character-bible",
+      "path": "skills/dramake-character-bible/SKILL.md",
+      "language": "en",
+      "summary": "Consistent character, recurring-prop, voice bibles, and reference dependency graph"
+    },
+    {
+      "name": "dramake-storyboard",
+      "path": "skills/dramake-storyboard/SKILL.md",
+      "language": "en",
+      "summary": "Dual-timescale block manifest, spatial blocking, shot plan, and prompt compilation"
+    },
+    {
+      "name": "dramake-seedance25",
+      "path": "skills/dramake-seedance25/SKILL.md",
+      "language": "en",
+      "summary": "Seedance 2.5 multimodal reference, 15-30s sync-audio dialogue, and edit/extend routing"
+    },
+    {
+      "name": "dramake-wan3",
+      "path": "skills/dramake-wan3/SKILL.md",
+      "language": "en",
+      "summary": "Wan 3.0 / 3.0 Prime 20-30s long block and R2V multi-speaker dialogue routing"
+    },
+    {
+      "name": "dramake-minimax-h3",
+      "path": "skills/dramake-minimax-h3/SKILL.md",
+      "language": "en",
+      "summary": "MiniMax H3 / H3 Max high-motion hero inserts, impact shots, and first/last-frame bridges"
+    },
+    {
+      "name": "dramake-anti-slop-review",
+      "path": "skills/dramake-anti-slop-review/SKILL.md",
+      "language": "en",
+      "summary": "Four-gate anti-slop QA, physics/continuity/comedy legibility, and --clean-deliverable gate"
+    },
+    {
+      "name": "dramake-delivery-qa",
+      "path": "skills/dramake-delivery-qa/SKILL.md",
+      "language": "en",
+      "summary": "Export preflight, scene-cut diff, rough-cut preview, Jianying/EDL, and shot-manifest.json delivery"
+    }
+  ]
+}

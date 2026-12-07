@@ -120,6 +120,66 @@
       "prompt": "Use a photoreal restaurant and real cat fur, but make the cats perform like expressive animated actors. A staff member explains the offer; in the failed clip the cat mouths the staff line, plates flip, food changes species, and the characters stand still.",
       "expected_output": "Lock animated-actor hybrid performance with anthropomorphic poses, expression masters, anticipation, overshoot, settle, controlled squash/stretch, and at least three performance states while preserving photographic materials; keep plate side/count/content and food identity under prop physics; bind the staff line to one visible staff mouth or explicit PA source, keep non-speakers closed-mouth, and treat wrong speaker, teleportation, penetration, or count drift as P0.",
       "files": []
+    },
+    {
+      "id": 21,
+      "prompt": "Stage a 3-character chase through a glass-walled mall lobby with a wall-sized mirror and a towering 8-meter statue. Characters keep teleporting between exits, reflections show the wrong side, and the statue shrinks between shots.",
+      "expected_output": "Apply spatial-blocking-and-world-state rules and populate spatial-plan.csv before writing shot prompts; lock location anchors, doorway connectivity, character start-path-end routes, reflection topology, and giant-scale anchors; run a reverse spatial pass and reject prompts that invent positions at generation time.",
+      "files": []
+    },
+    {
+      "id": 22,
+      "prompt": "Adapt a 40-chapter mystery web novel into a 12-episode serialized short drama. In episode 5 the detective already acts on a clue she does not discover until episode 7, and we keep pasting the entire novel into prompts.",
+      "expected_output": "Apply series-memory-and-source-adaptation rules and record layered facts, character knowledge states, valid_from/valid_to spans, reveal triggers, and a resume_cursor in story-memory.csv; retrieve only scene-relevant slices rather than resending the full manuscript; gate episode 5 against future-knowledge leakage.",
+      "files": []
+    },
+    {
+      "id": 23,
+      "prompt": "A paid Wan 3 API job timed out after 90 seconds. Resubmit it immediately with a tweaked prompt, and do not bother updating the approval since the user already approved the earlier draft.",
+      "expected_output": "Mark the timed-out job unknown in generation-jobs.csv and run task recovery using its idempotency_key/job_id before any resubmission to prevent duplicate spend; treat any prompt, parameter, reference, or schema change as invalidating prior confirmation and require fresh preview/confirmation while preserving candidate lineage.",
+      "files": []
+    },
+    {
+      "id": 24,
+      "prompt": "Prepare a reviewed edit handoff from three accepted local clips where clip two runs at 1.25x speed and uses a 0.5-second dissolve into clip three, and verify nobody silently replaced the video files since QA.",
+      "expected_output": "Use validate_plan.py --delivery against edit-timeline.csv, generation-jobs.csv, and candidate-scorecard.csv; verify accepted_range_id bounds, speed-adjusted source-to-timeline duration within 1ms, gapless main video coverage, paired dissolve:0.5 overlap, and output_sha256 digests; generate paged timecoded contact sheets with reference_frames.py sheets and exact decoded tail frames with reference_frames.py tail.",
+      "files": []
+    },
+    {
+      "id": 25,
+      "prompt": "Before uploading our 9:16 short film and English SRT to Douyin and TikTok, run an offline technical preflight check to catch rotated aspect metadata, missing audio, or subtitle cues that run past the end of the video.",
+      "expected_output": "Run scripts/check_export.py with --layout portrait --require-audio --srt <file.srt>; verify display orientation accounting for rotation and SAR, confirm an audio stream exists, validate UTF-8 SRT cue intervals within media duration, and remind the operator to still perform human playback and lip-sync review.",
+      "files": []
+    },
+    {
+      "id": 26,
+      "prompt": "Our final render feels off in the middle—maybe a cut slipped or an extra jump cut snuck in. Compare the rendered MP4's detected scenes against edit-timeline.csv.",
+      "expected_output": "Generate a PySceneDetect CSV (or use an existing scenes.csv) and pass both --scene-list and --edit-timeline to scripts/check_export.py (adjusting --cut-tolerance-ms if needed); report missing or unexpected hard cuts on the main video track while allowing hits inside paired dissolves, and inspect flagged timestamps directly in the film.",
+      "files": []
+    },
+    {
+      "id": 27,
+      "prompt": "We are starting a brand-new 90-second vertical short drama from scratch and need a clean project folder with the right starter templates rather than hand-creating CSV headers.",
+      "expected_output": "Run scripts/init_project.py scoped to the project's task depth so only needed manifests and templates are scaffolded with valid headers and relative paths; keep local repair tasks lightweight without forcing an empty full tree.",
+      "files": []
+    },
+    {
+      "id": 28,
+      "prompt": "My screenplay draft contains internal QA self-check tables, gate checklists, and internal block numbering mixed right into the shooting script. I want a clean client-facing deliverable without losing our internal QA records.",
+      "expected_output": "Use init_project.py with --clean-deliverable (default enabled) to keep deliverables/ separate from internal qa/ artifacts, and run init_project.py --clean-script IN_MD OUT_MD to strip QA/self-check tables and internal numbering into a clean shooting script while preserving internal QA logs in qa/.",
+      "files": []
+    },
+    {
+      "id": 29,
+      "prompt": "We want to review pacing offline and hand the cut to an editor using Jianying or DaVinci Resolve without calling any paid cloud rendering API.",
+      "expected_output": "Run scripts/render_roughcut.py on the validated edit-timeline.csv to generate a local rough-cut preview MP4, an interactive HTML storyboard review board, a CMX 3600 EDL, a Jianying draft package, and a unified shot-manifest.json (schema_version 1.0) using project-relative paths.",
+      "files": []
+    },
+    {
+      "id": 30,
+      "prompt": "I only need Wan 3 long-block dialogue routing and anti-slop QA right now, then I want to hand the approved cut to HotClip MCP for bilingual highlight slicing and ClipForge MCP for a product promo variant.",
+      "expected_output": "Select the focused modular sub-skills (dramake-wan3, dramake-anti-slop-review, dramake-delivery-qa) rather than overloading one prompt; hand off via unified shot-manifest.json (schema_version 1.0) and mcp-bridges.md configurations for hotclip-mcp, clipforge-mcp, and ffmpeg-skill while keeping provider/upload authorization explicit and re-running check_export.py on returned renders.",
+      "files": []
     }
   ]
 }

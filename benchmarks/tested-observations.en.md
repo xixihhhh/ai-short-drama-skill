@@ -52,3 +52,27 @@ A technically improved cut still failed a cold-viewer test: the causal story, pr
 - Story action was broadly coherent, but collisions and other peaks stayed in distant observer coverage without a sensory peak from scale, approach, endpoint, or consequence.
 
 **Workflow change:** lock recurring/text props and post text plates before storyboarding; compile key physics into start, control input, world/screen vector, visible phases, and end state, then accept observed pixels rather than prompt intent; reserve setup—approach—impact—camera response—consequence hero coverage for selected hooks, collisions, and climaxes.
+
+## December 2026 Notes & Trial Status (Evidence Boundaries)
+
+The notes below separate **documented capability** from **local trial status**. They are not permanent model rankings and never imply unverified film-level quality.
+
+### Kling 3 Omni (Multi-shot & element binding)
+
+- **Documented capability & routing status (2026-12):** Worth testing for 5–15s internally choreographed multi-shot clips, element binding, and first/last keyframe bridges to reduce external seams. Exposed parameter subsets vary significantly across aggregators, so always inspect the live runtime schema first.
+- **Workflow change:** Enforce a strict per-sub-shot event-load budget and inspect internal cuts against directorial intention before promoting to hero scenes.
+
+### LTX-2.5 Self-Hosted Status (Local audiovisual I2V)
+
+- **Model card checked (2026-11-20, reviewed 2026-12):** The official image-to-video pipeline generates synchronized video and audio from a starting frame under the LTX-2.x Community License. Dramake does not yet claim a large-scale benchmark score for LTX-2.5; integrate it via the **single-shot A/B trial protocol**.
+- **Workflow change:** On local GPU hardware, run one dialogue-reaction trial with the exact same first frame, line, and target duration as your cloud baseline; log speaker binding, listener closed-mouth state, tail wardrobe stability, latency, and peak VRAM in the model card before batching.
+
+### KittenTTS 2 Mini (CPU local narration trials)
+
+- **Trial / verification status (2026-11/12):** Int4 weights run locally on CPU for rough-cut timing and narration trials across 16 languages including French, German, and Japanese; Mandarin projects still require a separate Chinese voice model.
+- **Workflow change:** Record the chosen built-in voice identifier in `voice-bible.csv` and place rendered WAVs on an isolated narration stem rather than baking them into ambience or score.
+
+### Seedance 2.5 & Wan 3.0 / 3.0 Prime (Long-block dialogue & repair split)
+
+- **Documented capability & production split (2026-12):** Route 20–30s multi-beat narrative blocks and reference-driven multi-speaker native dialogue to **Wan 3.0 / 3.0 Prime** first, enforcing R2V vs first/last-frame exclusivity, input-video duration budgeting, and late-block drift checks. Route high-value 15–30s multimodal dialogue, voice-reference continuity, and surgical `edit`/`extend` repairs to **Seedance 2.5** so local defects do not trigger full-block rerolls.
+- **Workflow change:** Across both routes, request clean native stems (dialogue, Foley, scene ambience only—no non-diegetic BGM), and require 12-frame paged contact sheets plus human A/B audio QA before unlocking child blocks.
