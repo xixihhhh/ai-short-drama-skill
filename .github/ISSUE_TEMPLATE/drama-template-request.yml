@@ -1,0 +1,24 @@
+name: Short-Drama Template Suggestion / 短剧模板建议
+description: Propose a new genre blueprint, pacing preset, or production template (e.g. suspense, romance, anime, brand mini-drama)
+title: "[template] "
+labels: ["enhancement", "template"]
+body:
+  - type: input
+    id: genre
+    attributes:
+      label: Genre & target format / 题材与片型
+      placeholder: "e.g. 90s vertical suspense / 2-min 2D motion comic / brand product comedy"
+    validations:
+      required: true
+  - type: textarea
+    id: structure
+    attributes:
+      label: Key dramatic beats, constraints, and QA risks / 核心节奏结构与常见踩坑
+      placeholder: "Describe the opening hook window, recurring props/continuity challenges, and failure modes unique to this genre."
+    validations:
+      required: true
+  - type: textarea
+    id: deliverables
+    attributes:
+      label: Expected outputs (bilingual README, CSV templates, or runnable pack) / 期望交付物
+      placeholder: "Story blueprint or runnable offline example?"

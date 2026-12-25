@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 580" width="1440" height="580" role="img" aria-label="Dramake — Turn one piece of text into a coherent, publishable AI short drama">
+  <defs>
+    <linearGradient id="canvasBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090C14"/>
+      <stop offset="55%" stop-color="#0E1322"/>
+      <stop offset="100%" stop-color="#140F21"/>
+    </linearGradient>
+    <radialGradient id="glowIndigo" cx="76%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowAmber" cx="22%" cy="84%" r="42%">
+      <stop offset="0%" stop-color="#F97316" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="52%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#182036"/>
+      <stop offset="100%" stop-color="#101524"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Base Frame -->
+  <rect x="0" y="0" width="1440" height="580" rx="28" fill="url(#canvasBg)"/>
+  <rect x="0" y="0" width="1440" height="580" rx="28" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1440" height="580" rx="28" fill="url(#glowIndigo)"/>
+  <rect x="0" y="0" width="1440" height="580" rx="28" fill="url(#glowAmber)"/>
+  <rect x="1.5" y="1.5" width="1437" height="577" rx="26.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="2"/>
+
+  <!-- Top Left Eyebrow Pill -->
+  <g transform="translate(64, 54)">
+    <rect x="0" y="0" width="332" height="34" rx="17" fill="#171E33" stroke="#6366F1" stroke-opacity="0.55" stroke-width="1.2"/>
+    <circle cx="20" cy="17" r="5" fill="#818CF8"/>
+    <text x="36" y="22" fill="#C7D2FE" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" letter-spacing="1.2">DRAMAKE · DIRECTOR AGENT SKILL</text>
+  </g>
+
+  <!-- Left Editorial Copy -->
+  <g transform="translate(64, 134)">
+    <text x="0" y="38" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="-1.2">Turn one piece of text</text>
+    <text x="0" y="96" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="-1.2">into a coherent</text>
+    <text x="0" y="156" fill="url(#ribbon)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="52" font-weight="800" letter-spacing="-1.2">AI short drama.</text>
+
+    <text x="0" y="206" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="19.5" font-weight="500">Provider-neutral director pipeline: story diagnosis, character &amp; prop canon,</text>
+    <text x="0" y="236" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="19.5" font-weight="500">dual-timescale blocking, model routing, anti-slop QA, and NLE handoff.</text>
+  </g>
+
+  <!-- Feature Pills Bottom Left -->
+  <g transform="translate(64, 418)" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13.5" font-weight="600">
+    <rect x="0" y="0" width="94" height="34" rx="9" fill="#151C30" stroke="#334155"/>
+    <text x="47" y="22" text-anchor="middle" fill="#E2E8F0">Wan 3</text>
+
+    <rect x="106" y="0" width="136" height="34" rx="9" fill="#151C30" stroke="#334155"/>
+    <text x="174" y="22" text-anchor="middle" fill="#E2E8F0">Seedance 2.5</text>
+
+    <rect x="254" y="0" width="128" height="34" rx="9" fill="#151C30" stroke="#334155"/>
+    <text x="318" y="22" text-anchor="middle" fill="#E2E8F0">MiniMax H3</text>
+
+    <rect x="394" y="0" width="132" height="34" rx="9" fill="#151C30" stroke="#334155"/>
+    <text x="460" y="22" text-anchor="middle" fill="#E2E8F0">Kling 3 Omni</text>
+
+    <rect x="0" y="46" width="166" height="34" rx="9" fill="#13222A" stroke="#0E7490"/>
+    <text x="83" y="68" text-anchor="middle" fill="#67E8F9">9:16 &amp; 16:9 Ready</text>
+
+    <rect x="178" y="46" width="170" height="34" rx="9" fill="#1F192E" stroke="#6D28D9"/>
+    <text x="263" y="68" text-anchor="middle" fill="#DDD6FE">Jianying · EDL · MCP</text>
+
+    <rect x="360" y="46" width="166" height="34" rx="9" fill="#14251C" stroke="#15803D"/>
+    <text x="443" y="68" text-anchor="middle" fill="#86EFAC">Zero-API Local QA</text>
+  </g>
+
+  <!-- Right Side: 5-Stage Filmstrip Architecture Panel -->
+  <g transform="translate(730, 56)">
+    <!-- Connector Ribbon Behind Cards -->
+    <path d="M22 252 C 130 220, 210 295, 326 250 C 430 212, 520 278, 636 238" fill="none" stroke="url(#ribbon)" stroke-width="10" stroke-linecap="round" opacity="0.88"/>
+    <path d="M22 252 C 130 220, 210 295, 326 250 C 430 212, 520 278, 636 238" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="10 10"/>
+
+    <!-- Card 1: Story & Canon -->
+    <g transform="translate(0, 38)">
+      <rect width="194" height="190" rx="18" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.5"/>
+      <text x="16" y="30" fill="#818CF8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">01 · STORY &amp; CANON</text>
+      <rect x="16" y="46" width="162" height="10" rx="5" fill="#334155"/>
+      <rect x="16" y="66" width="128" height="8" rx="4" fill="#263149"/>
+      <rect x="16" y="84" width="148" height="8" rx="4" fill="#263149"/>
+      <rect x="16" y="110" width="76" height="24" rx="7" fill="#1E293B" stroke="#475569"/>
+      <text x="54" y="126" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="10.5">PROP_ID</text>
+      <rect x="100" y="110" width="78" height="24" rx="7" fill="#1E293B" stroke="#475569"/>
+      <text x="139" y="126" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="10.5">VOICE_V1</text>
+      <text x="16" y="168" fill="#86EFAC" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">✓ Cold-Viewer Pass</text>
+    </g>
+
+    <!-- Card 2: Dual-Timescale Blocks -->
+    <g transform="translate(216, 12)">
+      <rect width="208" height="206" rx="18" fill="url(#cardGrad)" stroke="#4F46E5" stroke-width="1.5"/>
+      <text x="16" y="30" fill="#A5B4FC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">02 · BLOCKS &amp; BEATS</text>
+      <rect x="16" y="46" width="176" height="40" rx="10" fill="#23224A" stroke="#6366F1"/>
+      <text x="26" y="64" fill="#E0E7FF" font-family="ui-monospace, monospace" font-size="11" font-weight="700">BLOCK B01 · 20–30s</text>
+      <text x="26" y="79" fill="#A5B4FC" font-family="ui-monospace, monospace" font-size="10">4–6 edit beats · 1 route</text>
+      <rect x="16" y="98" width="54" height="28" rx="6" fill="#1E293B" stroke="#818CF8"/>
+      <text x="43" y="116" text-anchor="middle" fill="#E2E8F0" font-family="ui-monospace, monospace" font-size="10.5">SH01</text>
+      <rect x="77" y="98" width="54" height="28" rx="6" fill="#1E293B" stroke="#A855F7"/>
+      <text x="104" y="116" text-anchor="middle" fill="#E2E8F0" font-family="ui-monospace, monospace" font-size="10.5">SH02</text>
+      <rect x="138" y="98" width="54" height="28" rx="6" fill="#1E293B" stroke="#F97316"/>
+      <text x="165" y="116" text-anchor="middle" fill="#E2E8F0" font-family="ui-monospace, monospace" font-size="10.5">SH03</text>
+      <text x="16" y="156" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="11">Spatial Map + Physics</text>
+      <text x="16" y="182" fill="#86EFAC" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">✓ Parent-First Gate</text>
+    </g>
+
+    <!-- Card 3: Phone Frame 9:16 Delivery -->
+    <g transform="translate(446, 0)">
+      <rect width="204" height="456" rx="34" fill="#06080F" stroke="#384466" stroke-width="2.5"/>
+      <rect x="66" y="14" width="72" height="12" rx="6" fill="#141A2C"/>
+      <rect x="14" y="36" width="176" height="354" rx="22" fill="#11182C" stroke="#2D3856"/>
+      <!-- Safe zone guides inside phone frame -->
+      <rect x="14" y="36" width="176" height="44" rx="18" fill="#EF4444" fill-opacity="0.16"/>
+      <rect x="14" y="314" width="176" height="76" rx="16" fill="#EF4444" fill-opacity="0.16"/>
+      <rect x="160" y="80" width="30" height="234" fill="#EF4444" fill-opacity="0.12"/>
+      <!-- Play circle + visual frame -->
+      <rect x="28" y="92" width="124" height="176" rx="12" fill="#192340" stroke="#6366F1" stroke-opacity="0.6"/>
+      <circle cx="90" cy="180" r="28" fill="url(#ribbon)" opacity="0.92"/>
+      <path d="M82 167 L104 180 L82 193 Z" fill="#FFFFFF"/>
+      <text x="102" y="63" text-anchor="middle" fill="#FCA5A5" font-family="ui-monospace, monospace" font-size="10" font-weight="700">9:16 SAFE ZONE</text>
+      <rect x="28" y="280" width="148" height="24" rx="6" fill="#0B0F1B" fill-opacity="0.9"/>
+      <text x="102" y="296" text-anchor="middle" fill="#F8FAFC" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600">The star seal gave it away.</text>
+      <text x="102" y="352" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">storyboard.html</text>
+      <text x="102" y="370" text-anchor="middle" fill="#86EFAC" font-family="ui-monospace, monospace" font-size="10">00:08.00 · 24fps · AAC</text>
+      <text x="102" y="424" text-anchor="middle" fill="#A5B4FC" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">FINAL CUT + QA</text>
+    </g>
+
+    <!-- Card 4: Anti-Slop QA + Offline Handoff -->
+    <g transform="translate(0, 266)">
+      <rect width="424" height="190" rx="18" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.5"/>
+      <text x="18" y="32" fill="#FB923C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">03 · ANTI-SLOP QA &amp; UNIFIED HANDOFF</text>
+      <text x="18" y="64" fill="#E2E8F0" font-family="ui-monospace, monospace" font-size="12.5">$ python3 scripts/render_roughcut.py \</text>
+      <text x="34" y="84" fill="#93C5FD" font-family="ui-monospace, monospace" font-size="12.5">--timeline edit-timeline.csv --out-dir dist-review/</text>
+
+      <rect x="18" y="104" width="122" height="30" rx="8" fill="#14251C" stroke="#166534"/>
+      <text x="79" y="123" text-anchor="middle" fill="#86EFAC" font-family="ui-monospace, monospace" font-size="11">roughcut.mp4</text>
+
+      <rect x="150" y="104" width="122" height="30" rx="8" fill="#172038" stroke="#4F46E5"/>
+      <text x="211" y="123" text-anchor="middle" fill="#C7D2FE" font-family="ui-monospace, monospace" font-size="11">jianying/</text>
+
+      <rect x="282" y="104" width="124" height="30" rx="8" fill="#2A1D16" stroke="#C2410C"/>
+      <text x="344" y="123" text-anchor="middle" fill="#FDBA74" font-family="ui-monospace, monospace" font-size="11">edit.edl</text>
+
+      <text x="18" y="164" fill="#94A3B8" font-family="ui-monospace, monospace" font-size="11.5">shot-manifest.json v1.0  ↔  ClipForge  ↔  HotClip</text>
+    </g>
+  </g>
+</svg>

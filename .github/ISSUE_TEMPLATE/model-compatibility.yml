@@ -1,0 +1,40 @@
+name: Model Compatibility & Wishlist / 模型适配与许愿
+description: Report a dated model/surface schema difference or request a new video/TTS model card
+title: "[model] "
+labels: ["model-compatibility"]
+body:
+  - type: input
+    id: model_name
+    attributes:
+      label: Model name & version / 模型名称与版本
+      placeholder: "e.g. Wan 3.0 Prime, Seedance 2.5, MiniMax H3 Max, Kling 3 Omni, LTX-2.5"
+    validations:
+      required: true
+  - type: input
+    id: surface
+    attributes:
+      label: Execution surface & date checked / 执行入口与核实日期
+      placeholder: "Official API / Web UI / Aggregator / Self-hosted — YYYY-MM-DD"
+    validations:
+      required: true
+  - type: textarea
+    id: capabilities
+    attributes:
+      label: Mode, duration, resolution, audio & reference limits / 能力边界与参数限制
+      placeholder: |
+        - Modes: t2v / i2v / r2v / edit / extend
+        - Duration / resolution / aspect ratios:
+        - Reference image / video / audio caps & exclusivity rules:
+        - Native audio switch & BGM suppression behavior:
+    validations:
+      required: true
+  - type: input
+    id: docs_link
+    attributes:
+      label: Official docs link or test evidence / 官方文档或实测链接
+      placeholder: "https://..."
+  - type: textarea
+    id: impact
+    attributes:
+      label: Dramake route or model card affected / 涉及的路由或模型卡
+      placeholder: "e.g. dramake-wan3, model-card.wan3.example.yaml, or new model-card request"

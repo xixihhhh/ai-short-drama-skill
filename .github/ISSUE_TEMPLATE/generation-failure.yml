@@ -1,0 +1,48 @@
+name: Generation Failure Case / 生成失败案例
+description: Share a reproducible story, identity, camera, physics, audio, or join failure to improve Dramake's QA gates
+title: "[failure] "
+labels: ["failure-case"]
+body:
+  - type: input
+    id: model_surface
+    attributes:
+      label: Model / execution surface / date / settings
+      placeholder: "e.g. Wan 3.0 Prime / API / 2026-12-25 / 9:16 720p 20s R2V"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Primary failure category / 失败类别
+      options:
+        - story / cold-viewer comprehension
+        - directing / camera / pacing
+        - identity / wardrobe / prop drift
+        - voice / speaker-mouth misbinding
+        - style / medium drift
+        - physics / contact / motion vector
+        - continuity / external join
+        - audio / BGM bleed
+    validations:
+      required: true
+  - type: input
+    id: timestamps
+    attributes:
+      label: Format, duration & failure timestamps / 画幅、时长与失败时间点
+      placeholder: "9:16, 20s block; coat mutates at 00:14.2 and speaker crosses at 00:16.5"
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Sanitized prompt or manifest snippet / 脱敏提示词或清单片段
+      description: Strip API keys, signed URLs, private home paths, and unconsented personal data.
+    validations:
+      required: true
+  - type: textarea
+    id: repair
+    attributes:
+      label: Variable changed & attempted repair result / 单变量改动与修复结果
+      placeholder: "What single variable did you change and what happened?"
+    validations:
+      required: true

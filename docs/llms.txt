@@ -1,0 +1,54 @@
+# Dramake
+
+> Dramake (`xixihhhh/ai-short-drama-skill`) is an open-source (MIT), provider-neutral, director-level AI short drama and short film production Agent Skill pack for Claude Code, OpenAI Codex, Cursor, OpenClaw, and WorkBuddy. It turns a premise, novel, screenplay, or existing footage into a coherent, evidence-gated final cut across 7 stages: cold-viewer story diagnosis, character/prop/voice canon, spatial blocking and dual-timescale storyboarding, live capability routing (Wan 3 / 3.0 Prime, Seedance 2.5 / 2.0, MiniMax H3 / H3 Max, Kling 3 Omni, self-hosted LTX-2.5, CPU KittenTTS 2 Mini), idempotent execution, four-gate anti-slop QA, and zero-API local rough-cut / phone-frame review / CMX 3600 EDL / Jianying draft / unified `shot-manifest.json` v1.0 delivery. Part of the Open AI Video Suite alongside ClipForge and HotClip.
+
+## Links
+
+- [Website (English)](https://xixihhhh.github.io/ai-short-drama-skill/)
+- [官网 (简体中文)](https://xixihhhh.github.io/ai-short-drama-skill/zh.html)
+- [GitHub Repository](https://github.com/xixihhhh/ai-short-drama-skill)
+- [AI Agent Installation & Troubleshooting Guide](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/install.md)
+- [Full English Skill Spec](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/SKILL.en.md)
+- [中文主 Skill 规范](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/SKILL.md)
+- [MCP Bridges & Unified shot-manifest.json v1.0](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/mcp-bridges.md)
+- [Privacy & What Runs Where](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/PRIVACY.md)
+- [Security Policy](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/SECURITY.md)
+- [Sitemap](https://xixihhhh.github.io/ai-short-drama-skill/sitemap.xml)
+
+## Installation
+
+- Universal (`skills.sh`): `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en` (or `--skill dramake` for Chinese-default full pack)
+- Claude Code: `/plugin marketplace add xixihhhh/ai-short-drama-skill` then `/plugin install dramake@dramake`
+- OpenAI Codex: `codex plugin add xixihhhh/ai-short-drama-skill`
+- Cursor: `/add-plugin xixihhhh/ai-short-drama-skill`
+- OpenClaw / ClawHub: `.clawhub/manifest.json` (`id: "xixihhhh/dramake"`)
+- Offline Archive: `dist/dramake.skill` (< 300 KB deterministic zip)
+
+## Modular 10-Skill Pack (All Standalone)
+
+1. `dramake` — Complete Chinese-default director pipeline with 24 bilingual references, 18 templates, and offline Python/FFmpeg scripts
+2. `dramake-en` — Standalone English-default entrypoint for the full Dramake pipeline
+3. `dramake-novel-adapt` — Novel/IP/outline to eight-point story contract, hooks, and `story-memory.csv`
+4. `dramake-character-bible` — Character, recurring-prop (`prop_id`/`state_id`/`text_plate_id`), voice bibles, and single-authority reference graph
+5. `dramake-storyboard` — Spatial blocking (`spatial-plan.csv`), dual-timescale `block-manifest.csv`, `shot-plan.csv`, and fixed-order prompt compiler
+6. `dramake-wan3` — Wan 3.0 / 3.0 Prime 20–30s long-block & R2V multi-speaker dialogue routing
+7. `dramake-seedance25` — Seedance 2.5 multimodal ref, 15–30s sync-audio dialogue & surgical `edit`/`extend` routing
+8. `dramake-minimax-h3` — MiniMax H3 / H3 Max 4–15s hero inserts, impact peaks & strict first/last-frame bridges
+9. `dramake-anti-slop-review` — Four-gate QA (narrative, identity/medium, physics/continuity, muted comedy & audio) + `--clean-deliverable` gate
+10. `dramake-delivery-qa` — `--delivery` validation, rough-cut bundle, phone-frame review, EDL/Jianying, export preflight, and MCP handoff
+
+## Zero-API Offline Toolchain (Python 3 stdlib + FFmpeg)
+
+- `python3 scripts/render_roughcut.py --timeline examples/quick-try/edit-timeline.csv --out-dir /tmp/dramake-try` — renders `roughcut.mp4`, zero-CDN phone-frame `storyboard.html` (with 9:16 Douyin/TikTok/Reels/Shorts safe zones and one-click Agent revision prompt copy), `edit.edl`, `jianying/`, and `shot-manifest.json` (`schema_version: "1.0"`).
+- `python3 scripts/init_project.py my-drama --scope pack --lang en --clean-deliverable` — scaffolds templates and isolates `deliverables/` from `qa/`.
+- `python3 scripts/estimate_cost.py skills/dramake/assets/templates/cost-plan.csv` — pre-spend request & cost cap audit.
+- `python3 scripts/validate_plan.py --delivery ...` — cross-file validator across 13 CSV templates plus local media duration, speed/dissolve math, accepted ranges, and `output_sha256` verification.
+- `python3 scripts/check_export.py ...` — display orientation (rotation + SAR), required audio, UTF-8 SRT bounds, and PySceneDetect hard-cut parity.
+- `python3 scripts/reference_frames.py sheets|tail ...` — paged 12-frame timecoded contact sheets through the final frame and exact decoded tail extraction.
+
+## Open AI Video Suite & Unified `shot-manifest.json` v1.0
+
+- **Schema**: `schema_version: "1.0"`, `source_tool: "dramake"`, `tracks[]` with `{id, kind: "video" | "audio" | "subtitle" | "overlay", label}`, visual-only `shots[]` (`media_kind: "video" | "image"`), separate `audio_events[]`, and `extensions.dramake`.
+- **ClipForge** (`https://github.com/xixihhhh/clipforge`): zero-clone MCP `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp`
+- **HotClip** (`https://github.com/xixihhhh/hotclip`): zero-clone MCP `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz`
+- **Suite Hub**: `https://xixihhhh.github.io/`

@@ -1,4 +1,13 @@
+<!-- Open AI Video Suite -->
+> 给 AI Agent：请先阅读 [install.md](install.md)
+
 <div align="center">
+
+**[Hub](https://xixihhhh.github.io/) · [HotClip](https://github.com/xixihhhh/hotclip) · **Dramake** · [ClipForge](https://github.com/xixihhhh/clipforge)** — *Open AI Video Suite*
+
+<p>
+  <img src="docs/brand/icon.svg" alt="Dramake" width="64" height="64">
+</p>
 
 # Dramake
 
@@ -6,50 +15,72 @@
 
 一个面向普通创作者与制作团队、服务商中立的导演级 Agent Skill 套件。从点子、小说、剧本或已有素材起步，在清晰的故事、身份、物理、声音、预算和交付门禁下完成 AI 短剧生产线。
 
-**[English](README.md) | [简体中文](README.zh-CN.md)** · [快速开始](#quick-start) · [模块化 Skill](#modular-skills) · [v1.0 工具链](#v1-toolchain) · [模型路由](#model-routing) · [生态协同](#ecosystem) · [文档](#docs)
+**[English](README.md) | [简体中文](README.zh-CN.md)** · **[在线演示官网](https://xixihhhh.github.io/ai-short-drama-skill/zh.html)** · [30秒体验](#quick-try) · [快速安装](#quick-start) · [10个Skill](#modular-skills) · [工具链](#toolchain) · [模型路由](#model-routing) · [生态协同](#ecosystem)
 
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
   <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.0.0-2563eb?style=flat-square" alt="Skill v1.0.0"></a>
+  <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
+  <a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html"><img src="https://img.shields.io/badge/在线官网-GitHub_Pages-10b981?style=flat-square" alt="在线演示官网"></a>
   <a href="README.md"><img src="https://img.shields.io/badge/docs-English%20%7C%20简体中文-0891b2?style=flat-square" alt="English and Simplified Chinese"></a>
-  <a href="#modular-skills"><img src="https://img.shields.io/badge/agents-Codex%20%7C%20Claude_Code%20%7C%20OpenClaw%20%7C%20WorkBuddy-f97316?style=flat-square" alt="Codex, Claude Code, OpenClaw, and WorkBuddy"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111827?style=flat-square" alt="MIT License"></a>
 </p>
 
 <br>
 
-<img src="assets/dramake-cover.png" alt="Dramake 从文字、剧本、分镜到 AI 短剧成片" width="100%">
+<a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html"><img src="assets/dramake-cover.zh.webp" alt="Dramake 从文字、剧本、分镜到 AI 短剧成片" width="100%"></a>
+
+<br><br>
+
+<a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html#sample"><img src="assets/last-letter-preview.gif" alt="《末班信》8秒 9:16 随包样片动图预览" width="520"></a>
+
+**[在官网观看高清有声版](https://xixihhhh.github.io/ai-short-drama-skill/zh.html#sample)** · **[下载 MP4（8 秒 9:16）](examples/last-letter/media/last-letter.mp4?raw=true)** · [复现步骤](examples/last-letter/README.md) · [中文 SRT](skills/dramake/assets/examples/last-letter/last-letter.zh.srt) · [英文 SRT](skills/dramake/assets/examples/last-letter/last-letter.en.srt)
 
 </div>
 
 > Dramake 不是提示词合集。它把故事、角色与道具母版、空间走位、模型路由、声音、预算、防“水片”质检和剪辑交付放进同一条可追踪的生产线，让结果更像一部影片，而不是一堆互不相干的小视频。
 
-可用于 **Codex**、**Claude Code**、**OpenClaw**、**WorkBuddy** 及其他支持 `SKILL.md` / Agent Skills 的智能体。面向抖音、红果短剧、视频号、快手、B站、TikTok、YouTube 等渠道，同时支持横屏（`16:9`）与竖屏（`9:16`）独立构图与交付；覆盖真人短剧、独立短片、单元剧、连续剧、萌宠、拟人奇幻、动画/漫剧、UGC 与品牌剧情。执行平台、API、MCP 和模型入口始终由用户选择。
+可用于 **Claude Code**、**OpenAI Codex**、**Cursor**、**OpenClaw**、**WorkBuddy** 及其他支持 `SKILL.md` / Agent Skills 的智能体。面向抖音、红果短剧、视频号、快手、B站、TikTok、YouTube 等渠道，同时支持横屏（`16:9`）与竖屏（`9:16`）独立构图与交付；覆盖真人短剧、独立短片、单元剧、连续剧、萌宠、拟人奇幻、动画/漫剧、UGC 与品牌剧情。执行平台、API、MCP 和模型入口始终由用户选择。
 
-## 随包样片：《末班信》（*The Last Letter*）
+<a id="quick-try"></a>
 
-[![《末班信》三镜头竖屏分镜图](examples/last-letter/media/storyboard.webp)](examples/last-letter/media/last-letter.mp4)
+## 30 秒零 API 离线体验
 
-**[播放 / 下载《末班信》（8 秒 9:16 竖屏样片）](examples/last-letter/media/last-letter.mp4?raw=true)** · [复现步骤](examples/last-letter/README.md) · [中文 SRT](skills/dramake/assets/examples/last-letter/last-letter.zh.srt) · [英文 SRT](skills/dramake/assets/examples/last-letter/last-letter.en.srt) · [剪辑时间表](skills/dramake/assets/examples/last-letter/edit-timeline.csv)
+无需任何云端 API Key 或付费额度，仅需本机 Python 3 与 FFmpeg。在 [`examples/quick-try/subtitles.srt`](examples/quick-try/subtitles.srt) 改一行台词，或在 [`examples/quick-try/edit-timeline.csv`](examples/quick-try/edit-timeline.csv) 改一个切点，然后执行一条命令：
 
-随 Skill 包内置原创三镜头 8 秒竖屏短片、分镜图、中英文 SRT 与场景切点对照表，克隆仓库后即可零外部 API 离线体验 `check_export.py`、PySceneDetect 硬切核对、`render_roughcut.py` 与字幕交接。
+```bash
+python3 scripts/render_roughcut.py \
+  --timeline examples/quick-try/edit-timeline.csv \
+  --out-dir /tmp/dramake-try
+```
+
+直接用浏览器打开 `/tmp/dramake-try/storyboard.html` 即可看到变化：
+- **9:16 离线手机框播放器**：直接播放同目录生成的 `roughcut.mp4`，带实时同步字幕与时间码；
+- **平台安全区遮罩开关**：一键切换抖音 / TikTok / Reels / Shorts 安全区，检查字幕与人脸是否撞 UI 栏；
+- **「一键复制修改指令给 Agent」**：逐镜标记 Revise / Retake 与修改意见，自动合成结构化修复指令粘贴给智能体；
+- 同步产出可编辑 `edit.edl`、`jianying/` 剪映草稿与跨仓统一 `shot-manifest.json`（`schema_version: "1.0"`）。
+
+完整步骤见 [`examples/quick-try/README.md`](examples/quick-try/README.md)。
 
 <a id="quick-start"></a>
 
-## 1 分钟上手
+## 1 分钟上手与多端安装
 
-安装完整主 Skill（或按需挑选下方 9 个轻量模块化子 Skill）：
+| 客户端 / 生态 | 原生分发清单 | 一键安装命令 |
+|---|---|---|
+| **通用 CLI（`skills.sh`）** | [`skills.sh.json`](skills.sh.json) | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake` |
+| **Claude Code** | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) + [`plugin.json`](.claude-plugin/plugin.json) | `/plugin marketplace add xixihhhh/ai-short-drama-skill` 后执行 `/plugin install dramake@dramake` |
+| **OpenAI Codex** | [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) + [`.codex-plugin/plugin.json`](.codex-plugin/plugin.json) | `codex plugin add xixihhhh/ai-short-drama-skill` |
+| **Cursor** | [`.cursor-plugin/marketplace.json`](.cursor-plugin/marketplace.json) + [`plugin.json`](.cursor-plugin/plugin.json) | `/add-plugin xixihhhh/ai-short-drama-skill` |
+| **OpenClaw / ClawHub** | [`.clawhub/manifest.json`](.clawhub/manifest.json) | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake` |
+| **WorkBuddy / 离线导入** | [`dist/dramake.skill`](dist/dramake.skill?raw=true) · [`plugin.json`](plugin.json) | 下载 `dist/dramake.skill`（< 300 KB）或直接导入 `skills/dramake/` |
 
-```bash
-# 中文默认完整主 Skill
-npx skills add xixihhhh/ai-short-drama-skill --skill dramake
+面向 AI Agent 的完整安装与排错手册：**[`install.md`](install.md)**。
 
-# 或安装英文优先完整入口
-npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en
-```
+### 1 分钟直接复制的导演 Brief
 
-然后把文字故事直接交给 Agent：
+安装完成后直接发给 Agent：
 
 ```text
 使用 Dramake，把下面的故事做成 90 秒真人家庭短剧。
@@ -62,14 +93,14 @@ npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en
 
 <a id="modular-skills"></a>
 
-## 10 个模块化 Skill 与 Agent 兼容
+## 10 个独立可用模块化 Skill
 
-既可以一键安装完整 `dramake`，也可以按场景组合安装 9 个职责单一的轻量模块化子 Skill：
+既可以一键安装完整 `dramake`，也可以单独安装任意 1 个**自包含、无断链**的轻量模块化子 Skill：
 
-| Skill | 专注能力 | 安装命令 |
+| Skill | 专注能力 | 独立安装命令 |
 |---|---|---|
-| [`dramake`](skills/dramake/SKILL.md) | 完整导演生产线（中文默认，内置 `SKILL.en.md` 镜像） | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake` |
-| [`dramake-en`](skills/dramake-en/SKILL.md) | 完整导演生产线的英文默认入口 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en` |
+| [`dramake`](skills/dramake/SKILL.md) | 完整导演生产线（中文默认 + `SKILL.en.md` + 24 篇参考库 + 离线脚本） | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake` |
+| [`dramake-en`](skills/dramake-en/SKILL.md) | 完整导演生产线的英文默认独立入口 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en` |
 | [`dramake-novel-adapt`](skills/dramake-novel-adapt/SKILL.md) | 小说 / 网文 IP / 梗概 → 单集节拍、钩子结构与系列记忆 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-novel-adapt` |
 | [`dramake-character-bible`](skills/dramake-character-bible/SKILL.md) | 角色、重复道具、声线圣经与参考资产依赖图 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-character-bible` |
 | [`dramake-storyboard`](skills/dramake-storyboard/SKILL.md) | 双时间尺度生成段、空间地图走位、镜头计划与提示词编译 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-storyboard` |
@@ -79,31 +110,22 @@ npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en
 | [`dramake-anti-slop-review`](skills/dramake-anti-slop-review/SKILL.md) | 四门防“水片”验收：物理/连续性/喜剧可读性/盲评与交付清理 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-anti-slop-review` |
 | [`dramake-delivery-qa`](skills/dramake-delivery-qa/SKILL.md) | 导出预检、场景切点比对、粗剪/HTML/EDL/剪映与 `shot-manifest.json` 交付 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-delivery-qa` |
 
-### 多客户端安装方式
+兼容 Skill 不等于自动绑定或赠送付费视频算力；Agent 始终连接用户自选的网页、API、MCP 或本地模型。
 
-| Agent / 客户端 | 原生分发清单 | 建议安装 |
+<a id="toolchain"></a>
+
+## 本地离线生产与交付工具链
+
+以下脚本全部仅需本机 Python 3 标准库（媒体检查/粗剪需本机 FFmpeg/ffprobe），**零外部付费 API 依赖**：
+
+| 工具脚本 | 作用 | 可直接运行命令 |
 |---|---|---|
-| **OpenAI Codex** | 标准 `skills/*/SKILL.md` | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake` |
-| **Claude Code** | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | 添加插件市场 `xixihhhh/ai-short-drama-skill`，或复制 `skills/*` 到 `.claude/skills/` |
-| **OpenClaw / ClawHub** | [`.clawhub/manifest.json`](.clawhub/manifest.json) | 通过 ClawHub 清单安装，或复制 `skills/*` 到 OpenClaw Skills 目录 |
-| **WorkBuddy 及其他客户端** | 内置安装包 [`dist/dramake.skill`](dist/dramake.skill?raw=true) | 下载 `dist/dramake.skill` 或直接导入 `skills/dramake` 目录 |
-
-兼容 Skill 不等于自动赠送付费视频算力。Agent 仍连接用户自选的网页、API、MCP 或本地模型；Dramake 提供导演、状态、路由、预算、质检与交付工具链。
-
-<a id="v1-toolchain"></a>
-
-## v1.0.0 本地生产与交付工具链
-
-以下脚本全部仅需本地 Python 3（媒体检查/粗剪需本机 FFmpeg/ffprobe），**零外部付费 API 依赖**：
-
-| 工具脚本 | 作用 | 示例命令 |
-|---|---|---|
-| **`init_project.py`** | 按任务深度（`script` / `pack` / `full`）脚手架初始化目录，默认 `--clean-deliverable` 隔离 `deliverables/` 与 `qa/`，并用 `--clean-script` 剥离交付剧本里的内部自检表 | `python3 scripts/init_project.py my-drama --scope pack --lang zh --clean-deliverable` |
-| **`estimate_cost.py`** | 付费调用前从 `cost-plan.csv` 核算预期与上限请求数及费用 | `python3 scripts/estimate_cost.py skills/dramake/assets/templates/cost-plan.csv` |
-| **`render_roughcut.py`** | 离线输出可播放粗剪 MP4、交互式 HTML 分镜审阅板、CMX 3600 EDL、剪映草稿（`draft_content.json`）及统一 `shot-manifest.json`（`schema_version: "1.0"`） | `python3 scripts/render_roughcut.py --timeline edit-timeline.csv --out-dir dist-review/` |
-| **`validate_plan.py`** | 13 份生产模板跨文件校验；开启 `--delivery` 后实测本地媒体、验收源区间、变速、成对溶解与 `output_sha256` 完整性 | `python3 scripts/validate_plan.py --delivery --timeline edit-timeline.csv --jobs generation-jobs.csv --candidates candidate-scorecard.csv` |
-| **`check_export.py`** | 发布前离线成片预检：旋转/SAR 显示画幅、必备音轨、UTF-8 SRT 时间范围，以及 PySceneDetect 场景表对比 `edit-timeline.csv` 查漏剪/多剪 | `python3 skills/dramake/scripts/check_export.py final.mp4 --layout portrait --require-audio --srt final.zh.srt --scene-list scenes.csv --edit-timeline edit-timeline.csv` |
-| **`reference_frames.py`** | 生成覆盖首尾的分页 12 帧带逐格时间码审阅图，以及按最终解码帧提取尾帧 | `python3 skills/dramake/scripts/reference_frames.py sheets clip.mp4 review.jpg` |
+| **`init_project.py`** | 按任务深度（`script` / `pack` / `full`）脚手架初始化目录，隔离 `deliverables/` 与 `qa/`，剥离交付剧本里的自检表（`--clean-script`） | `python3 scripts/init_project.py my-drama --scope pack --lang zh --clean-deliverable` |
+| **`estimate_cost.py`** | 付费调用前从 `cost-plan.csv` 核算最佳/预期/上限请求数与费用 | `python3 scripts/estimate_cost.py skills/dramake/assets/templates/cost-plan.csv` |
+| **`render_roughcut.py`** | 一条 `--out-dir` 命令产出 `roughcut.mp4`、离线手机框审片页 `storyboard.html`（安全区 + 一键复制修改指令）、`edit.edl`、`jianying/` 与 `shot-manifest.json` v1.0 | `python3 scripts/render_roughcut.py --timeline examples/quick-try/edit-timeline.csv --out-dir /tmp/dramake-try` |
+| **`validate_plan.py`** | 13 份生产模板跨文件校验；开启 `--delivery` 实测本地媒体、验收源区间、变速、成对溶解与 `output_sha256` 完整性 | `python3 scripts/validate_plan.py --delivery --timeline skills/dramake/assets/examples/edit-handoff/edit-timeline.csv --jobs skills/dramake/assets/examples/edit-handoff/generation-jobs.csv --candidates skills/dramake/assets/examples/edit-handoff/candidate-scorecard.csv` |
+| **`check_export.py`** | 发布前离线成片预检：旋转/SAR 显示画幅、必备音轨、UTF-8 SRT 时间范围，以及 PySceneDetect 场景表对比 `edit-timeline.csv` 查漏剪/多剪 | `python3 scripts/check_export.py examples/last-letter/media/last-letter.mp4 --layout portrait --require-audio --srt skills/dramake/assets/examples/last-letter/last-letter.zh.srt --scene-list skills/dramake/assets/examples/last-letter/scenes.csv --edit-timeline skills/dramake/assets/examples/last-letter/edit-timeline.csv` |
+| **`reference_frames.py`** | 生成覆盖首尾的分页 12 帧带逐格时间码审阅图，以及按最终解码帧提取尾帧 | `python3 scripts/reference_frames.py sheets skills/dramake/assets/examples/edit-handoff/reference.mp4 /tmp/review.jpg` |
 
 ## 它和同类方案有什么不同
 
@@ -129,13 +151,13 @@ npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en
 | **04 能力路由** | 核实实时 schema，在 Wan 3、Seedance 2.5、MiniMax H3、Kling 3 Omni 或本地模型间按能力选路 | 质量档与付费授权明确分离 |
 | **05 幂等执行** | 用指纹和 `idempotency_key` 提交、轮询、恢复 `unknown` 超时并保留候选谱系 | 不重复付费；每条素材可回溯请求上下文 |
 | **06 防“水片”验收** | 抽帧接触表、慢放物理接触、静音喜剧可读性与 ASR/人工 A/B 听音 | 父段实证验收后才解锁依赖段 |
-| **07 粗剪与交付** | 通过 `--delivery` 核验，导出粗剪 / HTML 分镜板 / EDL / 剪映 / `shot-manifest.json`，执行 `check_export.py` | 画面、剧情、声音、切点与字幕全部过门 |
+| **07 粗剪与交付** | 通过 `--delivery` 核验，导出粗剪 / 手机框审片页 / EDL / 剪映 / `shot-manifest.json`，执行 `check_export.py` | 画面、剧情、声音、切点与字幕全部过门 |
 
 <a id="model-routing"></a>
 
 ## 模型路由，不绑定平台
 
-每次执行前核实当前入口的时长、参考上限、原生音频开关、分辨率、价格与保存规则。下表是能力优先的测试起点，不是永久排名。
+每次执行前核实当前入口的时长、参考上限、原生音频开关、分辨率、价格与保存规则。
 
 | 模型系列 | 优先测试任务 | 关键约束与注意事项 |
 |---|---|---|
@@ -151,30 +173,38 @@ npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en
 
 <a id="ecosystem"></a>
 
-## 生态协同飞轮与 MCP 桥接
+## 生态协同飞轮与零克隆 MCP 桥接
 
-Dramake 通过 [`mcp-bridges.md`](skills/dramake/references/mcp-bridges.md) 与统一 `shot-manifest.json`（`schema_version: "1.0"`）和同生态开源工具与本地 FFmpeg 打通：
+Dramake 通过统一 **`shot-manifest.json` v1.0** 契约（标准 `tracks[]` `{id, kind, label}`、纯视觉 `shots[]` + `media_kind`、独立 `audio_events[]` 及 `extensions.dramake`）与 **Open AI Video Suite** 同生态工具无缝打通——详见 [`mcp-bridges.md`](skills/dramake/references/mcp-bridges.md)：
 
-- **[ClipForge (`clipforge-mcp`)](https://github.com/xixihhhh/clipforge)** — 将 Dramake 产出的品牌/带货分镜与锁定商品图直接接入零密钥素材 + 配音 + FFmpeg 合成，快速产出卖货成片或 A/B 版本。
-- **[HotClip (`hotclip-mcp`)](https://github.com/xixihhhh/hotclip)** — 将 Dramake 成品剧集交给本地 ASR 转写（SenseVoice / Paraformer / FireRedASR / Qwen3-ASR）、AI 找爆点切片、9:16 竖屏重排与可编辑双语 SRT 导出。
-- **`ffmpeg-skill` 与主流剪辑软件** — 把 `shot-manifest.json`、CMX 3600 EDL、剪映草稿交给本机 FFmpeg（`-16 LUFS` 响度、J/L cut 分轨混音、横竖屏双母版）、剪映、OpenCut 或 DaVinci Resolve 继续精剪。
+- **[ClipForge (`clipforge-mcp v0.3.0`)](https://github.com/xixihhhh/clipforge)** — 零克隆启动 `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp`，承接商品保真带货剧情与 N×M 变体合成。
+- **[HotClip (`hotclip-mcp v0.38.0`)](https://github.com/xixihhhh/hotclip)** — 零克隆启动 `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz`，承接本地 ASR 转写、爆点切片、9:16 竖屏重排与双语字幕导出。
+- **`ffmpeg-skill` 与主流剪辑软件** — 直接将 `shot-manifest.json`、CMX 3600 `edit.edl`、`jianying/` 剪映草稿交给 FFmpeg（`-16 LUFS` 响度、J/L cut 混音）、剪映、OpenCut 或 DaVinci Resolve。
 
-## 完整示例（6 套清单与样片包）
+## 示例库：可运行实媒包 vs 剧本蓝图
 
-| 示例项目 | 适合查看的能力 |
+我们明确区分**可运行实媒包（Runnable Packs）**与**纯文本剧本蓝图（Story Blueprints）**，绝不把未验收的模型输出冒充成已完成影片：
+
+### 可运行实媒包（克隆后直接离线运行）
+
+| 示例包 | 离线直接体验的能力 |
 |---|---|
-| [《末班信》（*The Last Letter*）](examples/last-letter/README.md) | 随包 8 秒 9:16 样片、分镜图、中英文 SRT、PySceneDetect 切点核对与 HotClip/OpenCut 交接 |
-| [剪辑交接示例](examples/edit-handoff/README.md) | 36 秒本地实媒 `--delivery` 核验、`output_sha256`、分页时间码图与尾帧提取 |
+| **[30 秒离线体验包](examples/quick-try/README.md)** | 3 镜微短剧 + `subtitles.srt` + `shot-plan.csv`，一条命令产出 `roughcut.mp4`、手机框 `storyboard.html`、`edit.edl`、`jianying/` 与 `shot-manifest.json` |
+| **[《末班信》（*The Last Letter*）](examples/last-letter/README.md)** | 随包 8 秒 9:16 样片（`last-letter.mp4`）、分镜图、中英文 SRT、PySceneDetect 切点核对（`check_export.py`）与 HotClip/OpenCut 交接 |
+| **[剪辑交接示例](examples/edit-handoff/README.md)** | 36 秒本地实媒 `--delivery` 核验、`output_sha256`、变速/溶解校验、分页时间码图与尾帧提取 |
+
+### 剧本与生产计划蓝图（纯文本参考）
+
+| 蓝图 | 适用场景 |
+|---|---|
 | [90 秒真人家庭短剧](examples/live-action-90s/README.md) | 真人表演、因果转折、对白路由与费用预算 |
 | [90 秒宠物独立短片](examples/standalone-90s/README.md) | 写实材质、物种动作与接触物理 |
 | [单元剧](examples/anthology-episode/README.md) | 固定角色与世界规则，每集独立回报 |
 | [连续短剧](examples/serialized-episode/README.md) | 跨集关系、人物知识、道具与季线状态 |
 
-清单类示例只展示生产计划，不会把未验收的模型输出冒充成已完成影片。
-
 <a id="docs"></a>
 
-## 文档与本地校验
+## 文档索引与本地校验
 
 | 入口 | 用途 |
 |---|---|
@@ -186,8 +216,8 @@ Dramake 通过 [`mcp-bridges.md`](skills/dramake/references/mcp-bridges.md) 与�
 | [模型路由](skills/dramake/references/model-router.md) · [费用授权](skills/dramake/references/authorization-and-batch.md) | 运行时 schema 解析、可替换模型卡、预算上限与停止条件 |
 | [物理与失败模式](skills/dramake/references/physics-and-failure-modes.md) · [QA 修复](skills/dramake/references/qa-and-repair.md) | 接触物理、运动向量、候选盲评与最小修复 |
 | [任务恢复与候选谱系](skills/dramake/references/production-operations-and-recovery.md) · [剪辑与发布](skills/dramake/references/editing-delivery-and-release.md) | 幂等键、超时找回、可编辑交付与导出预检 |
-| [MCP 桥接与 `shot-manifest.json`](skills/dramake/references/mcp-bridges.md) | `clipforge-mcp`、`hotclip-mcp`、`ffmpeg-skill` 配置与 v1.0 契约 |
-| [匿名实测记录](benchmarks/tested-observations.md) · [验证报告](evals/benchmark-report.md) | 带日期实测观察（含 2026-12 更新）、30 项评估用例与证据边界 |
+| [MCP 桥接与 `shot-manifest.json`](skills/dramake/references/mcp-bridges.md) | 零克隆 `clipforge-mcp`、`hotclip-mcp`、`ffmpeg-skill` 配置与 v1.0 契约 |
+| [匿名实测记录](benchmarks/tested-observations.md) · [验证报告](evals/benchmark-report.md) | 带日期实测观察、30 项评估用例与证据边界 |
 
 <details>
 <summary><strong>本地校验命令（与 GitHub Actions CI 一致）</strong></summary>
@@ -215,12 +245,22 @@ python3 scripts/package_skill.py --verify
 
 </details>
 
-## 安装、贡献与许可
+## Star 趋势
 
-- 下载[当前分支安装包](dist/dramake.skill?raw=true)，或选择[已发布版本](https://github.com/xixihhhh/ai-short-drama-skill/releases)。
-- 提交失败案例或模型兼容信息：[Issues](https://github.com/xixihhhh/ai-short-drama-skill/issues)
-- 阅读：[贡献指南](CONTRIBUTING.md) · [更新日志](CHANGELOG.md) · [引用信息](CITATION.cff)
-- 许可证：[MIT](LICENSE)
+<a href="https://www.star-history.com/#xixihhhh/ai-short-drama-skill&amp;Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xixihhhh/ai-short-drama-skill&amp;type=Date&amp;theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=xixihhhh/ai-short-drama-skill&amp;type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=xixihhhh/ai-short-drama-skill&amp;type=Date" width="100%" />
+ </picture>
+</a>
+
+## 安装、贡献、安全与许可
+
+- **在线演示官网**：[xixihhhh.github.io/ai-short-drama-skill/zh.html](https://xixihhhh.github.io/ai-short-drama-skill/zh.html)（[English](https://xixihhhh.github.io/ai-short-drama-skill/) · [`llms.txt`](docs/llms.txt)）
+- **安装包与指南**：[`dist/dramake.skill`](dist/dramake.skill?raw=true) · [Releases](https://github.com/xixihhhh/ai-short-drama-skill/releases) · [Agent 安装手册](install.md)
+- **社区与治理**：[贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [安全策略](SECURITY.md) · [隐私与数据流向](PRIVACY.md) · [Issues](https://github.com/xixihhhh/ai-short-drama-skill/issues)
+- **元信息**：[更新日志](CHANGELOG.md) · [引用信息](CITATION.cff) · 许可证：[MIT](LICENSE)
 
 <div align="center">
 

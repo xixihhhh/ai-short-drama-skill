@@ -1,0 +1,4 @@
+event_id,track_type,block_id,job_id,source_uri,source_in_s,source_out_s,timeline_in_s,timeline_out_s,speed,frame_transform,transition_in,transition_out,audio_route,caption_id,title_layer_id,grade_id,accepted_range_id,provenance_note,qa_status,track_id
+E01,video,B01,J01,last-letter-lite.mp4,0,2.5,0,2.5,1,fit,cut,cut,mix,C01,,,R01:platform,Rainy platform bench with an unclaimed envelope after the last train departs,approved,main
+E02,video,B01,J01,last-letter-lite.mp4,2.5,5,2.5,5,1,fit,cut,cut,mix,C02,,,R01:seal,Macro reveal of the red star wax seal that identifies the sender,approved,main
+E03,video,B01,J01,last-letter-lite.mp4,5,8,5,8,1,fit,cut,cut,mix,C03,,,R01:mailbox,Dawn sunlight over the yellow station mailbox as the letter slips in,approved,main

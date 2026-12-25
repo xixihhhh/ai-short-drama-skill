@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live Documentation & Demo Site
+    url: https://xixihhhh.github.io/ai-short-drama-skill/
+    about: Browse the 7-stage director pipeline, model routing table, and bundled sample film.
+  - name: AI Agent Installation & Troubleshooting Guide
+    url: https://github.com/xixihhhh/ai-short-drama-skill/blob/main/install.md
+    about: Multi-client install commands (skills.sh, Claude Code, Codex, Cursor, ClawHub) and common CLI fixes.
+  - name: Security Vulnerability Reporting
+    url: https://github.com/xixihhhh/ai-short-drama-skill/security/advisories
+    about: Report security issues privately instead of opening a public issue.

@@ -1,0 +1,41 @@
+name: Agent / Skill Spec Error / Agent 规范与插件报错
+description: Report a broken SKILL.md instruction, plugin manifest error, MCP contract mismatch, or standalone sub-skill issue
+title: "[agent-spec] "
+labels: ["agent-spec"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        AI Agents filing issues should review [`.github/AGENT_ISSUE.md`](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/.github/AGENT_ISSUE.md) first.
+  - type: dropdown
+    id: client
+    attributes:
+      label: Agent client / 客户端
+      options:
+        - Claude Code
+        - OpenAI Codex
+        - Cursor
+        - OpenClaw / ClawHub
+        - WorkBuddy
+        - skills.sh CLI
+        - Other Agent Skills client
+    validations:
+      required: true
+  - type: input
+    id: manifest_path
+    attributes:
+      label: Affected skill or manifest path / 涉及的 Skill 或插件清单路径
+      placeholder: "e.g. skills/dramake-wan3/SKILL.md, plugin.json, .agents/plugins/marketplace.json, shot-manifest.json"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Spec mismatch, broken reference, or schema error / 规范冲突或断链说明
+    validations:
+      required: true
+  - type: textarea
+    id: validation_log
+    attributes:
+      label: Local test output (`test_plugins.py` / `test_subskills_standalone.py` / `test_readme_cli.py`)
+      render: shell

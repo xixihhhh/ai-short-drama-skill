@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dramake — Turn One Piece of Text into a Coherent AI Short Drama</title>
+<meta name="description" content="Provider-neutral, director-level AI short drama &amp; short film Agent Skill pack for Claude Code, Codex, Cursor, and OpenClaw. Story diagnosis, character/prop/voice canon, dual-timescale blocking, Wan 3 / Seedance 2.5 / MiniMax H3 routing, anti-slop QA, offline phone-frame review, and Jianying/EDL/shot-manifest.json v1.0 delivery.">
+<link rel="canonical" href="https://xixihhhh.github.io/ai-short-drama-skill/">
+<link rel="alternate" hreflang="en" href="https://xixihhhh.github.io/ai-short-drama-skill/">
+<link rel="alternate" hreflang="zh-CN" href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html">
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/icon-512.png">
+<link rel="stylesheet" href="site.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dramake — Director-Level AI Short Drama Agent Skill Pack">
+<meta property="og:description" content="Turn one piece of text into a coherent, evidence-gated AI short drama. 10 modular skills, Wan 3 / Seedance 2.5 / MiniMax H3 routing, and zero-API offline QA, rough-cut &amp; Jianying handoff.">
+<meta property="og:image" content="https://xixihhhh.github.io/ai-short-drama-skill/brand/icon-512.png">
+<meta property="og:url" content="https://xixihhhh.github.io/ai-short-drama-skill/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Dramake",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "macOS, Linux, Windows",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "description": "Director-level, provider-neutral AI short drama and short film production Agent Skill pack with offline QA, phone-frame review, Jianying/EDL export, and unified shot-manifest.json v1.0 handoff.",
+  "url": "https://xixihhhh.github.io/ai-short-drama-skill/",
+  "license": "https://opensource.org/licenses/MIT",
+  "sameAs": ["https://github.com/xixihhhh/ai-short-drama-skill"]
+}
+</script>
+</head>
+<body>
+
+<div class="suite-bar">
+  <div class="wrap">
+    <span class="suite-label">Open AI Video Suite</span>
+    <div class="suite-links">
+      <a href="https://xixihhhh.github.io/">Hub</a>
+      <span>·</span>
+      <a href="https://github.com/xixihhhh/hotclip">HotClip</a>
+      <span>·</span>
+      <span class="suite-active">Dramake</span>
+      <span>·</span>
+      <a href="https://github.com/xixihhhh/clipforge">ClipForge</a>
+    </div>
+  </div>
+</div>
+
+<nav class="main-nav">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <img src="brand/icon.svg" alt="Dramake logo" width="32" height="32">
+      <span>Dramake</span>
+    </a>
+    <div class="nav-links">
+      <a href="#sample">Sample</a>
+      <a href="#pipeline">7-Stage Pipeline</a>
+      <a href="#models">Model Routing</a>
+      <a href="#qa">Offline QA &amp; NLE</a>
+      <a href="#suite">Video Suite</a>
+    </div>
+    <div class="nav-actions">
+      <a class="pill-btn" href="zh.html">简体中文</a>
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle color theme">☀ Light</button>
+      <a class="btn-accent" href="https://github.com/xixihhhh/ai-short-drama-skill">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">MIT Open Source · Provider-Neutral · Zero-API Offline QA</div>
+      <h1>Turn one piece of text into a coherent <span class="grad-text">AI short drama.</span></h1>
+      <p class="hero-sub">
+        Dramake is a director-level Agent Skill pack for Claude Code, Codex, Cursor, and OpenClaw. It connects cold-viewer story diagnosis, character/prop/voice canon, dual-timescale blocking, model routing, anti-slop QA, and Jianying/EDL/MCP handoff into one traceable production line.
+      </p>
+
+      <div class="install-card">
+        <div class="install-tabs" role="tablist" aria-label="Choose install client">
+          <button type="button" class="install-tab active" data-cmd="npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en">skills.sh</button>
+          <button type="button" class="install-tab" data-cmd="/plugin marketplace add xixihhhh/ai-short-drama-skill && /plugin install dramake@dramake">Claude Code</button>
+          <button type="button" class="install-tab" data-cmd="codex plugin add xixihhhh/ai-short-drama-skill">Codex</button>
+          <button type="button" class="install-tab" data-cmd="/add-plugin xixihhhh/ai-short-drama-skill">Cursor</button>
+          <button type="button" class="install-tab" data-cmd="npx skills add xixihhhh/ai-short-drama-skill --skill dramake">ClawHub / CN</button>
+        </div>
+        <div class="install-body">
+          <code id="install-cmd" class="install-code">npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en</code>
+          <button type="button" class="copy-mini" data-copy-target="install-cmd" data-copied="Copied!">Copy</button>
+        </div>
+      </div>
+
+      <div class="hero-cta-row">
+        <a class="cta-primary" href="#qa">Try 30s Offline Pack</a>
+        <a class="cta-secondary" href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/install.md">Agent install.md</a>
+        <a class="cta-secondary" href="llms.txt">llms.txt</a>
+      </div>
+    </div>
+
+    <div class="phone-stage" id="sample">
+      <div class="phone-bezel">
+        <div class="phone-notch"></div>
+        <div class="phone-viewport">
+          <button type="button" id="sound-toggle" class="phone-sound" aria-label="Toggle video audio">🔇 Sound</button>
+          <video id="sample-video" src="assets/last-letter.mp4" poster="assets/storyboard.webp" controls autoplay muted loop playsinline preload="metadata"></video>
+          <div id="sz-layer" class="sz-layer" aria-hidden="true">
+            <div class="sz-band sz-top" id="sz-top">Top UI</div>
+            <div class="sz-band sz-right" id="sz-right">Actions</div>
+            <div class="sz-band sz-bottom" id="sz-bottom">Captions &amp; Bar</div>
+          </div>
+        </div>
+      </div>
+      <div class="shot-pills" aria-label="Jump to sample shot">
+        <button type="button" class="mini-chip active" data-seek="0">E01 · Platform 0.0s</button>
+        <button type="button" class="mini-chip" data-seek="2.5">E02 · Star Seal 2.5s</button>
+        <button type="button" class="mini-chip" data-seek="5.0">E03 · Dawn Box 5.0s</button>
+      </div>
+      <div class="zone-pills" aria-label="Toggle 9:16 platform safe zone overlay">
+        <button type="button" class="mini-chip active" data-zone="off">Safe Zone: Off</button>
+        <button type="button" class="mini-chip" data-zone="douyin">Douyin</button>
+        <button type="button" class="mini-chip" data-zone="tiktok">TikTok</button>
+        <button type="button" class="mini-chip" data-zone="reels">Reels</button>
+        <button type="button" class="mini-chip" data-zone="shorts">Shorts</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="sec" id="pipeline">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-kicker">01 — 07 DIRECTOR WORKFLOW</p>
+      <h2>Seven evidence-gated stages from text to final cut</h2>
+      <p>Dramake separates planning, canon locks, capability routing, spend authorization, and pixel/audio verification—never turning a prompt pile into runaway spend.</p>
+    </div>
+    <div class="cards-grid">
+      <article class="card">
+        <span class="card-num">STAGE 01</span>
+        <h3>Story &amp; Pacing Diagnosis</h3>
+        <p>Builds an eight-point story contract, 0–3s visual hook, protagonist agency, and cross-episode <code>story-memory.csv</code>.</p>
+        <span class="gate-tag">✓ Cold-viewer pass</span>
+      </article>
+      <article class="card">
+        <span class="card-num">STAGE 02</span>
+        <h3>Canon &amp; Reference Graph</h3>
+        <p>Locks cast anatomy, wardrobe topology, recurring props (<code>prop_id</code>), post text plates, and rights-cleared voices.</p>
+        <span class="gate-tag">✓ 1 authority / dimension</span>
+      </article>
+      <article class="card">
+        <span class="card-num">STAGE 03</span>
+        <h3>Spatial Blocking &amp; Beats</h3>
+        <p>Separates long 8–30s <code>generation_block</code> containers from crisp 2–8s <code>edit_beat</code> rhythm with reachable blocking paths.</p>
+        <span class="gate-tag">✓ Motivated camera</span>
+      </article>
+      <article class="card">
+        <span class="card-num">STAGE 04</span>
+        <h3>Capability Routing &amp; Cap</h3>
+        <p>Resolves live schemas on user-chosen surfaces and separates quality tier from explicit spend authorization.</p>
+        <span class="gate-tag">✓ Cost estimate signed</span>
+      </article>
+      <article class="card">
+        <span class="card-num">STAGE 05</span>
+        <h3>Idempotent Execution</h3>
+        <p>Tracks request fingerprints &amp; <code>idempotency_key</code>, recovers <code>unknown</code> timeouts, and unlocks children only after parent approval.</p>
+        <span class="gate-tag">✓ Zero duplicate spend</span>
+      </article>
+      <article class="card">
+        <span class="card-num">STAGE 06</span>
+        <h3>Four-Gate Anti-Slop QA</h3>
+        <p>Audits 12-frame contact sheets, slow-motion contact physics, muted comedy legibility, and ASR/A-B voice locks.</p>
+        <span class="gate-tag">✓ Minimal repair ladder</span>
+      </article>
+      <article class="card">
+        <span class="card-num">STAGE 07</span>
+        <h3>Rough Cut, NLE &amp; Preflight</h3>
+        <p>Verifies <code>--delivery</code> SHA-256 &amp; cuts, builds phone-frame review, EDL, Jianying draft, and <code>shot-manifest.json</code> v1.0.</p>
+        <span class="gate-tag">✓ Export gate exit 0</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="models">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-kicker">PROVIDER-NEUTRAL ROUTING</p>
+      <h2>Capability-first model routing without lock-in</h2>
+      <p>Always verify live limits, native audio flags, and pricing on your active surface before paying. Use Dramake's replaceable starter model cards.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model Family</th>
+            <th>Best Starting Role</th>
+            <th>Key Constraints &amp; Watch-Outs</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Wan 3 / 3.0 Prime</strong></td>
+            <td>20–30s multi-beat narrative blocks, R2V multi-speaker native dialogue, 720p/1080p economy &amp; balanced runs</td>
+            <td>R2V and first/last-frame exclusivity; input video consumes 30s total budget; check late-block drift after ~18s</td>
+          </tr>
+          <tr>
+            <td><strong>Seedance 2.5</strong></td>
+            <td>High-value 15–30s multimodal dialogue, voice-reference continuity, and surgical <code>edit</code>/<code>extend</code> repairs</td>
+            <td>Enforce single-duty references to prevent overload; explicitly suppress non-diegetic BGM</td>
+          </tr>
+          <tr>
+            <td><strong>MiniMax H3 / H3 Max</strong></td>
+            <td>4–15s high-motion hero inserts, impact peaks, selective up-to-2K reveals, tight first/last-frame bridges</td>
+            <td>Reserve Hero budget for peak beats; frame-step pixel vectors at contact points</td>
+          </tr>
+          <tr>
+            <td><strong>Kling 3 Omni</strong></td>
+            <td>5–15s element binding, internally choreographed multi-shot clips, and keyframe bridges</td>
+            <td>Aggregator parameter subsets vary; keep sub-shot load disciplined and inspect internal cuts</td>
+          </tr>
+          <tr>
+            <td><strong>LTX-2.5 (Self-Hosted)</strong></td>
+            <td>Local first-frame audiovisual I2V trial (LTX-2.x Community License)</td>
+            <td>Benchmark VRAM, latency, and mouth/speaker lock on a single-shot A/B trial before batching</td>
+          </tr>
+          <tr>
+            <td><strong>KittenTTS 2 Mini (CPU)</strong></td>
+            <td>Zero-cloud CPU narration trials across 16 languages (French, German, Japanese, etc.)</td>
+            <td>Use int4 weights on an isolated narration stem; pick a dedicated Mandarin voice route separately</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="qa">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-kicker">ZERO-API OFFLINE TOOLCHAIN</p>
+      <h2>30-second rough cut, phone-frame review &amp; Jianying bridge</h2>
+      <p>Clone the repo and run one command with Python 3 + FFmpeg. Zero cloud API keys, zero CDNs, zero telemetry.</p>
+    </div>
+
+    <div class="term-box">
+      <div class="term-head">
+        <span>examples/quick-try — One-Command Full Review Bundle</span>
+        <button type="button" class="copy-mini" data-copy-target="try-cmd" data-copied="Copied!">Copy</button>
+      </div>
+      <pre id="try-cmd">python3 scripts/render_roughcut.py \
+  --timeline examples/quick-try/edit-timeline.csv \
+  --out-dir /tmp/dramake-try</pre>
+    </div>
+
+    <div class="cards-grid">
+      <article class="card">
+        <span class="card-num">OUTPUT 01</span>
+        <h3><code>roughcut.mp4</code></h3>
+        <p>Playable H.264 + AAC rough cut honoring source trims, speed ramps, and paired FFmpeg <code>xfade</code> dissolves.</p>
+      </article>
+      <article class="card">
+        <span class="card-num">OUTPUT 02</span>
+        <h3><code>storyboard.html</code></h3>
+        <p>Offline phone-frame review page with <code>&lt;video controls&gt;</code>, 9:16 safe-zone toggles, live captions, and one-click Agent revision prompt copy.</p>
+      </article>
+      <article class="card">
+        <span class="card-num">OUTPUT 03</span>
+        <h3><code>jianying/</code> &amp; <code>edit.edl</code></h3>
+        <p>Editable Jianying/CapCut draft (<code>draft_content.json</code>) + CMX 3600 EDL ready for DaVinci Resolve or Premiere Pro.</p>
+      </article>
+      <article class="card">
+        <span class="card-num">OUTPUT 04</span>
+        <h3><code>shot-manifest.json</code></h3>
+        <p>Strict v1.0 cross-repo contract: standardized <code>tracks[]</code>, visual-only <code>shots[]</code>, separate <code>audio_events[]</code>, and <code>extensions.dramake</code>.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="suite">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-kicker">OPEN AI VIDEO SUITE</p>
+      <h2>Unified three-repo video production flywheel</h2>
+      <p>Dramake, ClipForge, and HotClip exchange timelines cleanly through <code>shot-manifest.json</code> v1.0 and zero-clone MCP release tarballs.</p>
+    </div>
+    <div class="suite-grid">
+      <article class="suite-card featured">
+        <span class="suite-role">01 · Direct &amp; Storyboard</span>
+        <h3>Dramake</h3>
+        <p>Turn text, novels, or scripts into locked cast/prop canon, dual-timescale blocks, anti-slop QA, rough cuts, and <code>shot-manifest.json</code> v1.0.</p>
+        <code>npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en</code>
+      </article>
+      <article class="suite-card">
+        <span class="suite-role">02 · Synthesize &amp; Variant Matrix</span>
+        <h3><a href="https://github.com/xixihhhh/clipforge">ClipForge MCP →</a></h3>
+        <p>Import <code>shot-manifest.json</code> for keyless stock/TTS previews, locked-product commerce shorts, kinetic overlays, and N×M A/B variants.</p>
+        <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp</code>
+      </article>
+      <article class="suite-card">
+        <span class="suite-role">03 · Transcribe &amp; Highlight Slice</span>
+        <h3><a href="https://github.com/xixihhhh/hotclip">HotClip MCP →</a></h3>
+        <p>Run 100% local ASR (SenseVoice / Paraformer / Qwen3-ASR), highlight slicing, 9:16 reframing, and editable bilingual SRT export.</p>
+        <code>npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz</code>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <strong>Dramake</strong> · Part of the <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> · MIT License
+    </div>
+    <div class="foot-links">
+      <a href="https://xixihhhh.github.io/">Hub</a>
+      <a href="https://github.com/xixihhhh/hotclip">HotClip</a>
+      <a href="https://github.com/xixihhhh/clipforge">ClipForge</a>
+      <a href="https://github.com/xixihhhh/ai-short-drama-skill">GitHub</a>
+      <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/install.md">install.md</a>
+      <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/PRIVACY.md">Privacy</a>
+      <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/SECURITY.md">Security</a>
+      <a href="llms.txt">llms.txt</a>
+      <a href="zh.html">简体中文</a>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

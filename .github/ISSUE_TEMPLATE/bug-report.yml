@@ -1,0 +1,40 @@
+name: Bug Report / 缺陷报告
+description: Report a bug in Dramake offline scripts, rough-cut / Jianying / EDL export, validators, or docs
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected component / 涉及模块
+      options:
+        - scripts/render_roughcut.py (MP4 / storyboard.html / EDL / Jianying / shot-manifest)
+        - scripts/validate_plan.py (--delivery / CSV validator)
+        - scripts/check_export.py (orientation / audio / SRT / scene cuts)
+        - scripts/reference_frames.py (contact sheets / tail frame)
+        - scripts/init_project.py / scripts/estimate_cost.py
+        - Packaging / CI / Website
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Command & minimal reproduction / 复现命令与步骤
+      placeholder: |
+        python3 scripts/render_roughcut.py --timeline ... --out-dir /tmp/out
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Actual error output (sanitized) / 脱敏后的报错输出
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment (OS, Python, FFmpeg) / 运行环境
+      placeholder: "macOS 15 / Python 3.11 / FFmpeg 7.1"
+    validations:
+      required: true

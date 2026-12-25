@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dramake — 把一段文字，拍成能看懂、能衔接、能发布的 AI 短剧</title>
+<meta name="description" content="服务商中立的导演级 AI 短剧 Agent Skill 套件，支持 Claude Code、Codex、Cursor 与 OpenClaw。覆盖冷观众故事诊断、角色/道具/声线母版、双时间尺度分镜、Wan 3 / Seedance 2.5 / MiniMax H3 路由、四门防“水片”验收、离线手机框审片页及剪映/EDL/shot-manifest.json v1.0 交付。">
+<link rel="canonical" href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html">
+<link rel="alternate" hreflang="zh-CN" href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html">
+<link rel="alternate" hreflang="en" href="https://xixihhhh.github.io/ai-short-drama-skill/">
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brand/icon-512.png">
+<link rel="stylesheet" href="site.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dramake — 导演级 AI 短剧 Agent Skill 套件">
+<meta property="og:description" content="把一段文字拍成能看懂、能衔接、能发布的 AI 短剧：10 个独立模块化 Skill、Wan 3 / Seedance 2.5 / MiniMax H3 路由、零 API 本地离线粗剪与剪映交接。">
+<meta property="og:image" content="https://xixihhhh.github.io/ai-short-drama-skill/brand/icon-512.png">
+<meta property="og:url" content="https://xixihhhh.github.io/ai-short-drama-skill/zh.html">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+
+<div class="suite-bar">
+  <div class="wrap">
+    <span class="suite-label">Open AI Video Suite</span>
+    <div class="suite-links">
+      <a href="https://xixihhhh.github.io/">Hub</a>
+      <span>·</span>
+      <a href="https://github.com/xixihhhh/hotclip">HotClip</a>
+      <span>·</span>
+      <span class="suite-active">Dramake</span>
+      <span>·</span>
+      <a href="https://github.com/xixihhhh/clipforge">ClipForge</a>
+    </div>
+  </div>
+</div>
+
+<nav class="main-nav">
+  <div class="wrap">
+    <a class="brand" href="zh.html">
+      <img src="brand/icon.svg" alt="Dramake logo" width="32" height="32">
+      <span>Dramake</span>
+    </a>
+    <div class="nav-links">
+      <a href="#sample">实拍样片</a>
+      <a href="#pipeline">7 阶段导演流</a>
+      <a href="#models">模型路由</a>
+      <a href="#qa">离线质检与剪映</a>
+      <a href="#suite">开源视频套件</a>
+    </div>
+    <div class="nav-actions">
+      <a class="pill-btn" href="index.html">English</a>
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="切换明暗主题">☀ Light</button>
+      <a class="btn-accent" href="https://github.com/xixihhhh/ai-short-drama-skill">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">MIT 开源 · 服务商中立 · 零 API 离线质检与粗剪</div>
+      <h1>把一段文字，拍成能看懂、能衔接的 <span class="grad-text">AI 短剧。</span></h1>
+      <p class="hero-sub">
+        面向 Claude Code、OpenAI Codex、Cursor 与 OpenClaw 的导演级 Agent Skill 套件。把冷观众故事诊断、角色/道具/声线母版、双时间尺度分镜、模型路由、防“水片”验收和剪映/EDL/MCP 交付收束到同一条可追溯生产线。
+      </p>
+
+      <div class="install-card">
+        <div class="install-tabs" role="tablist" aria-label="选择安装客户端">
+          <button type="button" class="install-tab active" data-cmd="npx skills add xixihhhh/ai-short-drama-skill --skill dramake">skills.sh（中文）</button>
+          <button type="button" class="install-tab" data-cmd="/plugin marketplace add xixihhhh/ai-short-drama-skill && /plugin install dramake@dramake">Claude Code</button>
+          <button type="button" class="install-tab" data-cmd="codex plugin add xixihhhh/ai-short-drama-skill">Codex</button>
+          <button type="button" class="install-tab" data-cmd="/add-plugin xixihhhh/ai-short-drama-skill">Cursor</button>
+          <button type="button" class="install-tab" data-cmd="npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en">English Pack</button>
+        </div>
+        <div class="install-body">
+          <code id="install-cmd" class="install-code">npx skills add xixihhhh/ai-short-drama-skill --skill dramake</code>
+          <button type="button" class="copy-mini" data-copy-target="install-cmd" data-copied="已复制！">复制命令</button>
+        </div>
+      </div>
+
+      <div class="hero-cta-row">
+        <a class="cta-primary" href="#qa">30 秒离线体验</a>
+        <a class="cta-secondary" href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/install.md">Agent 安装手册</a>
+        <a class="cta-secondary" href="llms.txt">llms.txt</a>
+      </div>
+    </div>
+
+    <div class="phone-stage" id="sample">
+      <div class="phone-bezel">
+        <div class="phone-notch"></div>
+        <div class="phone-viewport">
+          <button type="button" id="sound-toggle" class="phone-sound" aria-label="切换样片声音">🔇 开声</button>
+          <video id="sample-video" src="assets/last-letter.mp4" poster="assets/storyboard.webp" controls autoplay muted loop playsinline preload="metadata"></video>
+          <div id="sz-layer" class="sz-layer" aria-hidden="true">
+            <div class="sz-band sz-top" id="sz-top">顶部状态/Tab</div>
+            <div class="sz-band sz-right" id="sz-right">互动栏</div>
+            <div class="sz-band sz-bottom" id="sz-bottom">字幕与底栏</div>
+          </div>
+        </div>
+      </div>
+      <div class="shot-pills" aria-label="跳转到样片分镜">
+        <button type="button" class="mini-chip active" data-seek="0">E01 · 雨夜站台 0.0s</button>
+        <button type="button" class="mini-chip" data-seek="2.5">E02 · 星形火漆 2.5s</button>
+        <button type="button" class="mini-chip" data-seek="5.0">E03 · 晨光邮筒 5.0s</button>
+      </div>
+      <div class="zone-pills" aria-label="切换 9:16 平台安全区遮罩">
+        <button type="button" class="mini-chip active" data-zone="off">安全区：关</button>
+        <button type="button" class="mini-chip" data-zone="douyin">抖音</button>
+        <button type="button" class="mini-chip" data-zone="tiktok">TikTok</button>
+        <button type="button" class="mini-chip" data-zone="reels">Reels</button>
+        <button type="button" class="mini-chip" data-zone="shorts">Shorts</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="sec" id="pipeline">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-kicker">01 — 07 导演生产线</p>
+      <h2>7 阶段实证门禁，告别“随机抽卡素材拼盘”</h2>
+      <p>Dramake 将故事设计、母版锁定、能力路由、预算授权与像素/声音质检严格分离——父段不过门，绝不盲目生成下游镜头。</p>
+    </div>
+    <div class="cards-grid">
+      <article class="card">
+        <span class="card-num">阶段 01</span>
+        <h3>故事诊断与节奏</h3>
+        <p>建立八点故事合同、0–3 秒视觉钩子、主角主动选择与跨集 <code>story-memory.csv</code> 记忆表。</p>
+        <span class="gate-tag">✓ 冷观众可读通过</span>
+      </article>
+      <article class="card">
+        <span class="card-num">阶段 02</span>
+        <h3>角色/道具/声线母版</h3>
+        <p>锁定人物结构、服装拓扑、重复道具（<code>prop_id</code>）、后期文字板与已授权声线锚点。</p>
+        <span class="gate-tag">✓ 每维唯一权威参考</span>
+      </article>
+      <article class="card">
+        <span class="card-num">阶段 03</span>
+        <h3>空间走位与双尺度分镜</h3>
+        <p>区分 8–30 秒长 <code>generation_block</code> 与 2–8 秒短 <code>edit_beat</code> 节拍，先锁空间再写提示词。</p>
+        <span class="gate-tag">✓ 运镜有明确动机</span>
+      </article>
+      <article class="card">
+        <span class="card-num">阶段 04</span>
+        <h3>能力路由与费用上限</h3>
+        <p>实时核实用户所选入口 schema，将画质档位与付费授权模式严格分离。</p>
+        <span class="gate-tag">✓ 预算上限先核算</span>
+      </article>
+      <article class="card">
+        <span class="card-num">阶段 05</span>
+        <h3>幂等执行与超时恢复</h3>
+        <p>以请求指纹和 <code>idempotency_key</code> 提交，超时先查单再决策，父段验收通过才解锁子段。</p>
+        <span class="gate-tag">✓ 杜绝重复扣费</span>
+      </article>
+      <article class="card">
+        <span class="card-num">阶段 06</span>
+        <h3>四门防“水片”验收</h3>
+        <p>核验 12 帧带时间码接触表、慢放接触物理、静音喜剧可读性与 ASR/人工 A/B 听音。</p>
+        <span class="gate-tag">✓ 最小代价定点修复</span>
+      </article>
+      <article class="card">
+        <span class="card-num">阶段 07</span>
+        <h3>离线粗剪、剪映与预检</h3>
+        <p>实测 <code>--delivery</code> 哈希与硬切，一键生成手机框审片页、EDL、剪映草稿与 <code>shot-manifest.json</code> v1.0。</p>
+        <span class="gate-tag">✓ 发布前技术门禁 0 错</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="models">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-kicker">服务商中立路由</p>
+      <h2>按能力路由主流模型，绝不绑定单一平台</h2>
+      <p>付费前始终按活跃入口核实实时参数、原生音频开关与计费；搭配 Dramake 可替换的无密钥模型卡使用。</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>模型系列</th>
+            <th>优先测试角色</th>
+            <th>关键约束与排雷要点</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Wan 3 / 3.0 Prime</strong></td>
+            <td>20–30 秒多节拍长段、R2V 多人原生对白、720p/1080p 经济/均衡档</td>
+            <td>R2V 与首尾帧互斥；输入视频占 30 秒总预算；重点抽查 18 秒后服装/人物漂移</td>
+          </tr>
+          <tr>
+            <td><strong>Seedance 2.5</strong></td>
+            <td>高价值 15–30 秒多模态对白、声线参考延续与局部 <code>edit</code>/<code>extend</code> 定点修复</td>
+            <td>每条参考仅担单一职责防止过载；提示词显式抑制非叙事背景音乐</td>
+          </tr>
+          <tr>
+            <td><strong>MiniMax H3 / H3 Max</strong></td>
+            <td>4–15 秒高运动重点镜头、冲击峰值、选择性最高 2K 与强首尾帧桥接</td>
+            <td>集中预算给 Hero Insert；逐帧慢放核验物理接触与运动方向</td>
+          </tr>
+          <tr>
+            <td><strong>Kling 3 Omni</strong></td>
+            <td>5–15 秒元素绑定、内部多镜头编排与关键帧桥接</td>
+            <td>聚合入口参数差异大；控制子镜头负载并逐段验收内部硬切</td>
+          </tr>
+          <tr>
+            <td><strong>LTX-2.5（自托管）</strong></td>
+            <td>本地首帧音画同出试拍（LTX-2.x Community License）</td>
+            <td>先做单镜头 A/B 实测记录显存、耗时与开口/闭嘴锁再放量</td>
+          </tr>
+          <tr>
+            <td><strong>KittenTTS 2 Mini（CPU）</strong></td>
+            <td>零云端 CPU 本地旁白试配，覆盖法/德/日等 16 种语言</td>
+            <td>使用 int4 权重输出独立旁白轨；中文普通话另选专用模型</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="qa">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-kicker">零 API 离线交付工具链</p>
+      <h2>30 秒生成粗剪、离线手机框审片页与剪映草稿</h2>
+      <p>克隆仓库后仅需本机 Python 3 + FFmpeg，一条命令即可体验全套交付产物——零云端 Key、零 CDN、零遥测。</p>
+    </div>
+
+    <div class="term-box">
+      <div class="term-head">
+        <span>examples/quick-try — 一条命令生成完整审片包</span>
+        <button type="button" class="copy-mini" data-copy-target="try-cmd" data-copied="已复制！">复制</button>
+      </div>
+      <pre id="try-cmd">python3 scripts/render_roughcut.py \
+  --timeline examples/quick-try/edit-timeline.csv \
+  --out-dir /tmp/dramake-try</pre>
+    </div>
+
+    <div class="cards-grid">
+      <article class="card">
+        <span class="card-num">产物 01</span>
+        <h3><code>roughcut.mp4</code></h3>
+        <p>直接可播的 H.264 + AAC 粗剪成片，精确还原入出点裁剪、变速与成对 FFmpeg 溶解转场。</p>
+      </article>
+      <article class="card">
+        <span class="card-num">产物 02</span>
+        <h3><code>storyboard.html</code></h3>
+        <p>零 CDN 离线手机框审片页：内嵌 <code>&lt;video controls&gt;</code>、抖音/TikTok/Reels/Shorts 安全区开关、实时字幕与一键复制修改指令给 Agent。</p>
+      </article>
+      <article class="card">
+        <span class="card-num">产物 03</span>
+        <h3><code>jianying/</code> 与 <code>edit.edl</code></h3>
+        <p>可直接导入的可编辑剪映草稿（<code>draft_content.json</code>）及标准 CMX 3600 EDL（达芬奇 / Premiere）。</p>
+      </article>
+      <article class="card">
+        <span class="card-num">产物 04</span>
+        <h3><code>shot-manifest.json</code></h3>
+        <p>三仓统一 v1.0 交接契约：规范 <code>tracks[]</code>、纯视觉 <code>shots[]</code>、独立 <code>audio_events[]</code> 与 <code>extensions.dramake</code>。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="suite">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-kicker">OPEN AI VIDEO SUITE</p>
+      <h2>三仓协同：一套 <code>shot-manifest.json</code> 打通全链路</h2>
+      <p>Dramake、ClipForge 与 HotClip 通过统一 v1.0 交接协议与零克隆 MCP Release 压缩包直接串联。</p>
+    </div>
+    <div class="suite-grid">
+      <article class="suite-card featured">
+        <span class="suite-role">01 · 导演与分镜质检</span>
+        <h3>Dramake</h3>
+        <p>把点子、小说或剧本拍成有记忆、有母版锁、有防“水片”门禁的 AI 短剧，并输出标准 <code>shot-manifest.json</code> v1.0。</p>
+        <code>npx skills add xixihhhh/ai-short-drama-skill --skill dramake</code>
+      </article>
+      <article class="suite-card">
+        <span class="suite-role">02 · 合成与带货变体</span>
+        <h3><a href="https://github.com/xixihhhh/clipforge">ClipForge MCP →</a></h3>
+        <p>直接导入 <code>shot-manifest.json</code> 完成零密钥素材/配音快剪、商品保真锁定、动效卡与 N×M A/B 变体矩阵。</p>
+        <code>npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp</code>
+      </article>
+      <article class="suite-card">
+        <span class="suite-role">03 · 转写与爆点切片</span>
+        <h3><a href="https://github.com/xixihhhh/hotclip">HotClip MCP →</a></h3>
+        <p>端侧本地 ASR（SenseVoice / Paraformer / Qwen3-ASR）、成片高光切片、9:16 竖屏重排与可编辑双语 SRT 导出。</p>
+        <code>npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz</code>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <strong>Dramake</strong> · <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> 成员 · MIT 开源协议
+    </div>
+    <div class="foot-links">
+      <a href="https://xixihhhh.github.io/">Hub</a>
+      <a href="https://github.com/xixihhhh/hotclip">HotClip</a>
+      <a href="https://github.com/xixihhhh/clipforge">ClipForge</a>
+      <a href="https://github.com/xixihhhh/ai-short-drama-skill">GitHub</a>
+      <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/install.md">install.md</a>
+      <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/PRIVACY.md">隐私说明</a>
+      <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/SECURITY.md">安全策略</a>
+      <a href="llms.txt">llms.txt</a>
+      <a href="index.html">English</a>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
