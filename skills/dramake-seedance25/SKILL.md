@@ -11,25 +11,54 @@ metadata:
 
 # Dramake: Seedance 2.5 Multimodal Routing
 
-Use this skill when routing high-value dialogue, multimodal reference-to-video, reference-audio continuity, or targeted edit/extend repairs to **Seedance 2.5** (and **Seedance 2.0 / 2.0 Fast** for balanced shots and low-cost previews) on whichever API, web UI, or MCP surface the user chooses.
+Use this skill to route high-value dialogue, multimodal reference-to-video, reference-audio continuity, or targeted `edit` / `extend` repairs to **Seedance 2.5** (plus **Seedance 2.0 / 2.0 Fast** for balanced shots and low-cost previews) on any user-chosen API, web UI, or MCP surface. Fully self-contained for standalone use.
 
-## When to Use Seedance 2.5
+## Capability Sweet Spot & Tier Split
 
-- **Primary strength:** High-value 15–30s native-dialogue blocks, multi-reference image + video + audio conditioning, voice-anchored performances, and surgical clip edit/extend repairs.
-- **Companion tiers:** Use **Seedance 2.0** for balanced 4–15s transitions/dialogue, and **Seedance 2.0 Fast** for coverage tests and alternates (never waive final QA for Fast takes).
+| Route | Best Role | Watch-Outs |
+|---|---|---|
+| **Seedance 2.5** | High-value 15–30s native dialogue, mixed image/video/audio conditioning, voice-anchored acting, and surgical `edit`/`extend` repairs | Higher cost on ordinary coverage; prevent reference overload; suppress unintended BGM |
+| **Seedance 2.0** | Balanced 4–15s transitions and shorter dialogue scenes | More external seams across long stories |
+| **Seedance 2.0 Fast** | Coverage auditions, blocking tests, low-cost alternates | Never waive final QA if promoted to final cut |
 
-## Workflow
+## Step 1: Verify Live Runtime Schema First
 
-1. **Resolve Live Schema First** — Follow [model-router.md](../dramake/references/en/model-router.md) and update a project copy of [model-card.seedance25.example.yaml](../dramake/assets/templates/model-card.seedance25.example.yaml). Confirm exact runtime model ID, max duration, reference-media caps, audio-only vs mixed-reference rules, resolution, pricing, and retention on the user's active surface.
-2. **Assign Explicit Reference Duties** — Prevent reference overload: give each reference image, video, or audio clip exactly **one primary job** (identity/wardrobe, motion/material, or character voice) and list `must_not_transfer`.
-3. **Compile Audio & Dialogue Contracts** — Follow [audio-and-dubbing.md](../dramake/references/en/audio-and-dubbing.md):
-   - Lock `speaker_id`, `visible_mouth_owner`, `non_speaker_mouth_state` (closed when listening), and `turn_order` in [audio-continuity.csv](../dramake/assets/templates/audio-continuity.csv).
-   - Request clean dialogue, diegetic Foley, and scene ambience only—explicitly suppress non-diegetic background music so final mix stays unified across cuts.
-4. **Estimate & Authorize Spend** — Run `python3 scripts/estimate_cost.py` on [cost-plan.csv](../dramake/assets/templates/cost-plan.csv) and confirm authorization mode (`plan-only`, `single-test`, `approved-batch`, or `autopilot-with-cap`) per [authorization-and-batch.md](../dramake/references/en/authorization-and-batch.md).
-5. **Prefer Edit/Extend Over Full Reroll** — When a clip passes story and identity but fails a local gesture, prop, or tail join, route a targeted Seedance 2.5 edit or extension instead of regenerating the entire block. Track request fingerprints and `idempotency_key` in [generation-jobs.csv](../dramake/assets/templates/generation-jobs.csv) per [production-operations-and-recovery.md](../dramake/references/en/production-operations-and-recovery.md).
-6. **Verify Output Before Unlocking Children** — Inspect contact sheets (`reference_frames.py sheets`), check ASR + human listening A/B for voice drift, and mark `accepted` before passing a tail frame downstream.
+Never assume static family limits—verify on the user's active execution surface and record a non-secret `model-card.yaml` before submitting paid jobs:
+- `exact_model_id`, `provider`, `surface`, `checked_at`, `fresh_until` (<= 14 days)
+- Supported modes (`t2v`, `i2v`, `r2v`, `edit`, `extend`), `duration_seconds` (typically 4–30s), `resolutions`, `aspect_ratios`
+- Reference count/duration caps (`reference_images`, `reference_videos`, `reference_audio`), native audio switch, pricing per second, upload/retention terms
 
-## Key References
+## Step 2: Enforce Single-Duty Reference Bindings
 
-- [model-router.md](../dramake/references/en/model-router.md) · [prompt-compiler.md](../dramake/references/en/prompt-compiler.md)
-- [model-card.seedance25.example.yaml](../dramake/assets/templates/model-card.seedance25.example.yaml)
+Overloading one asset with identity + motion + lighting causes drift. Assign **one primary duty** per reference and list `must_not_transfer`:
+- `Image 1 -> Character A` (identity & wardrobe topology only; ignore studio background)
+- `Image 2 -> Character B` (identity & wardrobe topology only)
+- `Video 1 -> Motion / Camera / Material` (transfer movement or texture only; `must_not_transfer: source face/wardrobe`)
+- `Audio 1 -> Character A clean dry voice stem` (forbid binding to Character B)
+
+## Step 3: Audio & Speaker Continuity Contract (`audio-continuity.csv`)
+
+Lock dialogue and prevent background-music pollution before generating:
+- Required fields: `block_id,scene_id,active_speaker,voice_id,source_type,visible_mouth_owner,non_speaker_mouth_state,turn_order,ambience_in,ambience_out,bgm_phrase_in,bgm_phrase_out,loudness_target`
+- Set `non_speaker_mouth_state=closed` when listening; wrong-mouth speech is a **P0 rejection**.
+- Prompt explicitly for **clean dialogue, diegetic Foley, and scene ambience only — NO non-diegetic background music** so post-mix stays consistent across cuts.
+
+## Step 4: Budget Authorization & Surgical Edit/Extend Policy
+
+1. Confirm authorization mode (`plan-only`, `single-test`, `approved-batch`, `autopilot-with-cap`) and cap retries before calling any paid endpoint (`python3 scripts/estimate_cost.py cost-plan.csv`).
+2. Track every request in `generation-jobs.csv` with `request_fingerprint` and `idempotency_key`; on timeout (`unknown`), poll by job ID before ever resubmitting.
+3. **Prefer `edit` / `extend` over full reroll**: when a clip passes story and cast identity but fails one gesture, prop state, or tail join, run a bounded Seedance 2.5 `edit` or `extend` rather than paying for a full regeneration.
+
+## Step 5: Evidence Acceptance Before Unlocking Children
+
+- Inspect a 12-frame paged contact sheet (`python3 scripts/reference_frames.py sheets clip.mp4 review.jpg`), slow-step contact peaks, and run ASR + human A/B voice comparison against `voice-bible.csv`.
+- Mark `accepted` and extract the verified tail frame (`python3 scripts/reference_frames.py tail clip.mp4 tail.png`) before unlocking any dependent block.
+
+## Full Suite & Reference Library
+
+- Next in pipeline: `dramake-anti-slop-review` (QA) -> `dramake-delivery-qa` (rough cut & export).
+- Install the full Dramake pack (24 reference guides + starter `model-card.seedance25.example.yaml` + offline scripts):
+  `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en`
+- Reference docs on GitHub:
+  - https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/model-router.md
+  - https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/assets/templates/model-card.seedance25.example.yaml

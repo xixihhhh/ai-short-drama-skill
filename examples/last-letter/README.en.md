@@ -12,7 +12,7 @@ From the repository root, enter the packaged skill. This check needs Python and 
 
 ```sh
 d=skills/dramake/assets/examples/last-letter
-python3 skills/dramake/scripts/check_export.py examples/last-letter/media/last-letter.mp4 --layout portrait --require-audio \
+python3 scripts/check_export.py examples/last-letter/media/last-letter.mp4 --layout portrait --require-audio \
   --srt "$d/last-letter.en.srt" --scene-list "$d/scenes.csv" --edit-timeline "$d/edit-timeline.csv"
 ```
 
@@ -22,7 +22,7 @@ For another export, generate the scene list from that file with [PySceneDetect](
 
 ```sh
 scenedetect -i examples/last-letter/media/last-letter.mp4 -o scene-review detect-content list-scenes -f scenes.csv
-python3 skills/dramake/scripts/check_export.py examples/last-letter/media/last-letter.mp4 --scene-list scene-review/scenes.csv \
+python3 scripts/check_export.py examples/last-letter/media/last-letter.mp4 --scene-list scene-review/scenes.csv \
   --edit-timeline "$d/edit-timeline.csv"
 ```
 

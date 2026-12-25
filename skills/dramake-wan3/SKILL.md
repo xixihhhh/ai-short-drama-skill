@@ -11,24 +11,38 @@ metadata:
 
 # Dramake: Wan 3.0 / 3.0 Prime Long-Block Routing
 
-Use this skill when routing 20–30 second narrative blocks, economy/balanced 720p production runs, or reference-driven multi-character native dialogue scenes to **Wan 3.0 / Wan 3.0 Prime** on any user-chosen API, web UI, or local/hosted surface.
+Use this skill to route 20–30 second multi-beat narrative blocks, economy/balanced 720p/1080p runs, or reference-driven multi-character native dialogue scenes to **Wan 3.0 / Wan 3.0 Prime** on any user-chosen API, web UI, or hosted surface. Fully self-contained for standalone use.
 
 ## When to Use Wan 3.0 / 3.0 Prime
 
-- Reducing external hard seams across 20–30 second continuous story scenes with 4–6 timed `edit_beat` units.
-- Multi-character reference-to-video (R2V) native dialogue scenes where character images, optional motion/material video, and clean voice anchors are bound one-to-one.
-- Economy and Balanced 720p/1080p tiers where fewer external joins beat dozens of 5-second clips.
+- Cutting down external hard seams across **20–30s continuous narrative scenes** carrying **4–6 timed `edit_beat` units**.
+- Multi-character **R2V native dialogue** where canonical character images, optional motion/material video, and clean speaker voice stems are bound 1:1.
+- Economy and Balanced production tiers where coherent long-block staging outperforms dozens of disconnected 5s clips.
 
-## Hard Constraints to Enforce
+## Six Hard Constraints to Enforce
 
-1. **Resolve Live Surface Schema** — Start from [model-card.wan3.example.yaml](../dramake/assets/templates/model-card.wan3.example.yaml) and verify exact runtime model ID, resolutions, aspect ratios, native-audio toggle, and pricing via [model-router.md](../dramake/references/en/model-router.md).
-2. **R2V vs First/Last-Frame Exclusivity** — On routes where mixed reference media is mutually exclusive with `first_frame`/`last_frame`, never request both simultaneously. Choose R2V when identity, voice, and natural performance dominate; choose first/last-frame locking when exact boundary composition dominates.
-3. **Input-Video + Output Duration Budget** — When supplying reference video on Wan 3 R2V routes, check whether `input_video_duration + output_duration <= 30s` applies on the active surface and budget output length accordingly.
-4. **Explicit 1:1 Reference Bindings** — Bind `Image 1 → Character A`, `Image 2 → Character B`, and `Audio 1 → Character A`, `Audio 2 → Character B` explicitly in the prompt; forbid cross-binding. Remember: references express control intent, not a guarantee.
-5. **Clean Native Audio Stem** — Explicitly request dialogue, diegetic Foley, and scene ambience only, with **no non-diegetic background music** and no singing. Unify BGM and room-tone bridges in post per [audio-and-dubbing.md](../dramake/references/en/audio-and-dubbing.md).
-6. **Late-Block Drift & Contact-Sheet QA** — For every 20–30s output, generate a 12-frame paged reference sheet (`python3 scripts/reference_frames.py sheets`) and inspect 0%, 25%, 50%, 75%, and 100% for late wardrobe, anatomy, posture, or voice drift. Always re-anchor downstream blocks with both the accepted tail frame and canonical identity masters.
+1. **Resolve Live Runtime Schema First**: Before submitting paid jobs, populate a non-secret `model-card.yaml` confirming `exact_model_id`, `duration_seconds` (5–30s), `resolutions` (`720p`/`1080p`), `aspect_ratios`, native-audio switch, reference caps, pricing, and retention on the active surface (`fresh_until` <= 14 days).
+2. **R2V vs First/Last-Frame Exclusivity**: On documented Wan 3 R2V routes, mixed reference media (`reference_images` / `reference_videos` / `reference_audio`) is **mutually exclusive** with `first_frame` / `last_frame`. Never combine them in one request:
+   - Pick **R2V** when character identity, multi-speaker voice binding, and natural acting dominate.
+   - Pick **First/Last-Frame** when exact boundary framing or transition geometry dominates.
+3. **Input-Video + Output Duration Budget (<= 30s)**: On documented Wan 3 R2V routes, `input_video_duration + output_duration <= 30s`. If you supply a 6s motion/material video reference, cap output duration to <= 24s.
+4. **Explicit 1:1 Reference Bindings**: Write explicit mapping lines in the prompt (`Image 1 -> Character A`, `Image 2 -> Character B`, `Audio 1 -> Character A`, `Audio 2 -> Character B`) and forbid cross-binding. Remember: references express control intent, not a guarantee—always verify real output.
+5. **Clean Native Audio Stem**: Explicitly request **dialogue, diegetic Foley, and scene ambience only—no non-diegetic background music and no singing**. Lock `visible_mouth_owner` and `non_speaker_mouth_state=closed`; unify BGM and room-tone bridges in post.
+6. **Late-Block Drift & Contact-Sheet QA**: Long 20–30s blocks commonly drift after ~18–22s. For every render:
+   - Generate a 12-frame paged contact sheet (`python3 scripts/reference_frames.py sheets clip.mp4 review.jpg`) and inspect **0%, 25%, 50%, 75%, and 100%** for late face, wardrobe, anatomy, prop, or voice drift.
+   - Re-anchor downstream blocks using BOTH the accepted tail frame (`python3 scripts/reference_frames.py tail clip.mp4 tail.png`) AND canonical identity masters—never chain tail-to-tail indefinitely.
 
-## Key References
+## Spend & Recovery Checklist
 
-- [model-router.md](../dramake/references/en/model-router.md) · [generation-blocks-and-edit-beats.md](../dramake/references/en/generation-blocks-and-edit-beats.md)
-- [model-card.wan3.example.yaml](../dramake/assets/templates/model-card.wan3.example.yaml)
+- Separate quality tier (`Economy` / `Balanced`) from spend authorization (`plan-only`, `single-test`, `approved-batch`, `autopilot-with-cap`).
+- Preview full request + cost (`python3 scripts/estimate_cost.py cost-plan.csv`) before paying.
+- Log `request_fingerprint` and `idempotency_key` in `generation-jobs.csv`; on `unknown` timeout, poll by job ID before resubmitting.
+
+## Full Suite & Reference Library
+
+- Next in pipeline: `dramake-anti-slop-review` (QA) -> `dramake-delivery-qa` (rough cut & export).
+- Install the full Dramake pack (24 reference guides + `model-card.wan3.example.yaml` + offline scripts):
+  `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en`
+- Reference docs on GitHub:
+  - https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/model-router.md
+  - https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/assets/templates/model-card.wan3.example.yaml

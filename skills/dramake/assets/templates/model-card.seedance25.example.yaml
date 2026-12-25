@@ -3,8 +3,8 @@ model_family: seedance-2.5
 exact_model_id: verify-on-active-surface
 provider: user-selected
 surface: api-or-web-or-mcp
-checked_at: 2026-12-07
-fresh_until: 2026-12-21
+checked_at: "<YYYY-MM-DD — record date when verifying live surface>"
+fresh_until: "<YYYY-MM-DD — set <= 14 days from checked_at; re-verify before paid runs>"
 availability_state: verify-at-runtime
 schema_source: https://your-chosen-provider.example/docs/seedance-2.5
 official_product_source: https://seed.bytedance.com/en/seedance

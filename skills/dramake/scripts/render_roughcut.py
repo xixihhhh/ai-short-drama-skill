@@ -11,6 +11,7 @@ from fractions import Fraction
 import html
 import json
 import math
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -24,7 +25,10 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from timeline_delivery import EPSILON, MEDIA_TRACKS, TRANSITION, validate_tracks
 
-AUDIO_TRACK_TYPES = {"dialogue", "ambience", "music", "sfx"}
+AUDIO_TRACK_TYPES = {"dialogue", "ambience", "music", "sfx", "audio"}
+OVERLAY_TRACK_TYPES = {"overlay", "title", "graphic", "vfx"}
+IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"}
+VALID_MANIFEST_TRACK_KINDS = ("video", "audio", "subtitle", "overlay")
 REQUIRED_COLUMNS = (
     "event_id",
     "track_type",
@@ -893,6 +897,63 @@ def export_jianying_draft(
     return output_dir
 
 
+def _media_kind_for_uri(source_uri: str) -> str:
+    return "image" if Path(source_uri).suffix.lower() in IMAGE_EXTENSIONS else "video"
+
+
+def _shot_title_for_event(event: TimelineEvent, shot_plan: dict[str, list[dict[str, str]]]) -> str:
+    rows = shot_plan.get(f"shot:{event.event_id}") or shot_plan.get(f"block:{event.block_id}") or []
+    for row in rows:
+        for key in ("directorial_intention", "subject_action", "narrative_job"):
+            val = (row.get(key) or "").strip()
+            if val:
+                return val
+    if event.provenance_note:
+        return event.provenance_note
+    if event.accepted_range_id and ":" in event.accepted_range_id:
+        label = event.accepted_range_id.split(":", 1)[1].strip()
+        if label:
+            return f"{event.event_id} · {label}"
+    if event.block_id:
+        return f"{event.event_id} ({event.block_id})"
+    return event.event_id
+
+
+def _manifest_track_kind(track_type: str, track_id: str) -> str:
+    tt = track_type.strip().lower()
+    if tt == "video":
+        return "video" if track_id == "main" else "overlay"
+    if tt in AUDIO_TRACK_TYPES:
+        return "audio"
+    if tt == "subtitle":
+        return "subtitle"
+    if tt in OVERLAY_TRACK_TYPES:
+        return "overlay"
+    return "overlay"
+
+
+def _serialize_aux_event(ev: TimelineEvent) -> dict[str, object]:
+    return {
+        "id": ev.event_id,
+        "track_type": ev.track_type,
+        "track_id": ev.track_id,
+        "block_id": ev.block_id,
+        "job_id": ev.job_id,
+        "source_uri": ev.source_uri,
+        "source_in_s": round(ev.source_in_s, 6),
+        "source_out_s": round(ev.source_out_s, 6),
+        "timeline_in_s": round(ev.timeline_in_s, 6),
+        "timeline_out_s": round(ev.timeline_out_s, 6),
+        "duration_s": round(ev.duration_s, 6),
+        "speed": ev.speed,
+        "transition_in": ev.transition_in,
+        "transition_out": ev.transition_out,
+        "audio_route": ev.audio_route,
+        "qa_status": ev.qa_status,
+        "provenance_note": ev.provenance_note,
+    }
+
+
 def build_shot_manifest(
     events: list[TimelineEvent],
     media_root: Path,
@@ -903,41 +964,93 @@ def build_shot_manifest(
     shot_plan: dict[str, list[dict[str, str]]] | None = None,
     subtitles: list[SubtitleCue] | None = None,
     probe_cache: dict[Path, dict[str, object]] | None = None,
+    deliverables: dict[str, object] | None = None,
 ) -> dict[str, object]:
     cache = probe_cache if probe_cache is not None else {}
     cues = subtitles or []
     plan = shot_plan or {}
 
-    primary_video = [ev for ev in events if ev.track_type == "video" and ev.track_id == "main"]
+    primary_video = sorted(
+        (ev for ev in events if ev.track_type == "video" and ev.track_id == "main"),
+        key=lambda ev: ev.timeline_in_s,
+    )
     resolved_aspect = aspect_ratio
-    if not resolved_aspect and primary_video:
+    width, height = 1080, 1920
+    if primary_video:
         info = probe_media((media_root / primary_video[0].source_uri).resolve(), cache)
         if info:
-            resolved_aspect = str(info["aspect_ratio"])
+            width = int(info["width"])
+            height = int(info["height"])
+            if not resolved_aspect:
+                resolved_aspect = str(info["aspect_ratio"])
     if not resolved_aspect:
         resolved_aspect = "9:16"
 
     tracks_summary: list[dict[str, object]] = []
+    audio_events_out: list[dict[str, object]] = []
     grouped: dict[tuple[str, str], list[TimelineEvent]] = defaultdict(list)
     for ev in events:
         grouped[(ev.track_type, ev.track_id)].append(ev)
+
     for (track_type, track_id), items in grouped.items():
-        tracks_summary.append({
-            "track_type": track_type,
-            "track_id": track_id,
-            "event_count": len(items),
-            "duration_s": round(max(item.timeline_out_s for item in items), 6),
-        })
+        items_sorted = sorted(items, key=lambda item: item.timeline_in_s)
+        kind = _manifest_track_kind(track_type, track_id)
+        if kind == "video" and track_id == "main":
+            tid = "v1"
+            label = "Main Video"
+        elif kind == "audio":
+            tid = f"audio:{track_type}:{track_id}"
+            label = f"Audio · {track_type}/{track_id}"
+        elif kind == "subtitle":
+            tid = f"subtitle:{track_id}"
+            label = f"Subtitles ({track_id})"
+        else:
+            tid = f"overlay:{track_type}:{track_id}"
+            label = f"Overlay · {track_type}/{track_id}"
+
+        track_entry: dict[str, object] = {
+            "id": tid,
+            "kind": kind,
+            "label": label,
+            "name": label,
+            "event_count": len(items_sorted),
+            "duration_s": round(max(item.timeline_out_s for item in items_sorted), 6),
+        }
+        if kind == "audio":
+            serialized = [_serialize_aux_event(item) for item in items_sorted]
+            track_entry["track_type"] = track_type
+            track_entry["events"] = serialized
+            audio_events_out.extend(serialized)
+        elif kind == "overlay":
+            track_entry["track_type"] = track_type
+            track_entry["events"] = [_serialize_aux_event(item) for item in items_sorted]
+        tracks_summary.append(track_entry)
+
     if cues:
         tracks_summary.append({
-            "track_type": "subtitle",
-            "track_id": "main",
+            "id": "subtitle:main",
+            "kind": "subtitle",
+            "label": "Subtitles",
+            "name": "Subtitles",
             "event_count": len(cues),
             "duration_s": round(max(cue.end_s for cue in cues), 6),
+            "events": [
+                {
+                    "index": cue.index,
+                    "start_s": round(cue.start_s, 6),
+                    "end_s": round(cue.end_s, 6),
+                    "text": cue.text,
+                }
+                for cue in cues
+            ],
         })
 
+    # Unified v1.0 contract: shots[] contains ONLY primary visual shots (never audio/subtitle rows).
     shots: list[dict[str, object]] = []
-    for ev in events:
+    shot_meta: dict[str, dict[str, object]] = {}
+    blocks_seen: dict[str, dict[str, object]] = {}
+
+    for idx, ev in enumerate(primary_video):
         overlapping_subs = [
             {
                 "index": cue.index,
@@ -948,12 +1061,13 @@ def build_shot_manifest(
             for cue in cues
             if cue.end_s > ev.timeline_in_s + EPSILON and cue.start_s < ev.timeline_out_s - EPSILON
         ]
+        prompt_text = _prompt_for_event(ev, plan)
+        shot_title = _shot_title_for_event(ev, plan)
+        hook_text = (overlapping_subs[0]["text"] if idx == 0 and overlapping_subs else None)
         shots.append({
             "id": ev.event_id,
-            "block_id": ev.block_id,
-            "job_id": ev.job_id,
-            "track_type": ev.track_type,
-            "track_id": ev.track_id,
+            "title": shot_title,
+            "media_kind": _media_kind_for_uri(ev.source_uri),
             "source_uri": ev.source_uri,
             "source_in_s": round(ev.source_in_s, 6),
             "source_out_s": round(ev.source_out_s, 6),
@@ -963,11 +1077,40 @@ def build_shot_manifest(
             "speed": ev.speed,
             "transition_in": ev.transition_in,
             "transition_out": ev.transition_out,
-            "qa_status": ev.qa_status,
-            "accepted_range_id": ev.accepted_range_id,
-            "prompt": _prompt_for_event(ev, plan),
+            "prompt": prompt_text,
+            "hook": hook_text,
+            "score": None,
             "subtitles": overlapping_subs,
         })
+        shot_meta[ev.event_id] = {
+            "block_id": ev.block_id,
+            "job_id": ev.job_id,
+            "track_type": ev.track_type,
+            "track_id": ev.track_id,
+            "frame_transform": ev.frame_transform,
+            "audio_route": ev.audio_route,
+            "caption_id": ev.caption_id,
+            "title_layer_id": ev.title_layer_id,
+            "grade_id": ev.grade_id,
+            "accepted_range_id": ev.accepted_range_id,
+            "provenance_note": ev.provenance_note,
+            "qa_status": ev.qa_status,
+        }
+        if ev.block_id:
+            entry = blocks_seen.setdefault(
+                ev.block_id,
+                {
+                    "block_id": ev.block_id,
+                    "job_ids": [],
+                    "shot_ids": [],
+                    "qa_statuses": [],
+                },
+            )
+            if ev.job_id and ev.job_id not in entry["job_ids"]:
+                entry["job_ids"].append(ev.job_id)
+            entry["shot_ids"].append(ev.event_id)
+            if ev.qa_status and ev.qa_status not in entry["qa_statuses"]:
+                entry["qa_statuses"].append(ev.qa_status)
 
     total_duration_s = round(
         max([ev.timeline_out_s for ev in events] + ([cue.end_s for cue in cues] if cues else [0.0])),
@@ -982,6 +1125,16 @@ def build_shot_manifest(
         "duration_s": total_duration_s,
         "tracks": tracks_summary,
         "shots": shots,
+        "audio_events": audio_events_out,
+        "extensions": {
+            "dramake": {
+                "schema_profile": "director-handoff-v1",
+                "resolution": {"width": width, "height": height},
+                "blocks": list(blocks_seen.values()),
+                "shot_metadata": shot_meta,
+                "deliverables": dict(deliverables) if deliverables else {},
+            }
+        },
     }
 
 
@@ -996,6 +1149,7 @@ def export_shot_manifest(
     shot_plan: dict[str, list[dict[str, str]]] | None = None,
     subtitles: list[SubtitleCue] | None = None,
     probe_cache: dict[Path, dict[str, object]] | None = None,
+    deliverables: dict[str, object] | None = None,
 ) -> Path:
     manifest = build_shot_manifest(
         events,
@@ -1006,6 +1160,7 @@ def export_shot_manifest(
         shot_plan=shot_plan,
         subtitles=subtitles,
         probe_cache=probe_cache,
+        deliverables=deliverables,
     )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -1024,6 +1179,18 @@ def _format_runtime(seconds: float) -> str:
     return f"{hh:02d}:{mm:02d}:{ss:02d}.{ms:03d}"
 
 
+def _aspect_css(aspect_ratio: str) -> tuple[str, bool]:
+    parts = aspect_ratio.split(":")
+    if len(parts) == 2:
+        try:
+            w, h = float(parts[0]), float(parts[1])
+            if w > 0 and h > 0:
+                return f"{w:g} / {h:g}", (h > w)
+        except ValueError:
+            pass
+    return "9 / 16", True
+
+
 def export_html_board(
     events: list[TimelineEvent],
     media_root: Path,
@@ -1035,6 +1202,8 @@ def export_html_board(
     shot_plan: dict[str, list[dict[str, str]]] | None = None,
     subtitles: list[SubtitleCue] | None = None,
     probe_cache: dict[Path, dict[str, object]] | None = None,
+    video_src: str | None = None,
+    deliverables: dict[str, object] | None = None,
 ) -> Path:
     manifest = build_shot_manifest(
         events,
@@ -1045,37 +1214,75 @@ def export_html_board(
         shot_plan=shot_plan,
         subtitles=subtitles,
         probe_cache=probe_cache,
+        deliverables=deliverables,
     )
     shots = manifest["shots"]
+    audio_events = manifest["audio_events"]
+    dramake_ext = manifest["extensions"]["dramake"]
+    shot_meta = dramake_ext["shot_metadata"]
     total_s = max(float(manifest["duration_s"]), 0.001)
-    safe_json = json.dumps(manifest, ensure_ascii=False).replace("</", "<\\/")
+    safe_json = (
+        json.dumps(manifest, ensure_ascii=False)
+        .replace("</", "<\\/")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+    resolved_video_src = (video_src or "").strip()
+    if resolved_video_src.lower().startswith(("http://", "https://", "javascript:", "vbscript:")):
+        resolved_video_src = ""
 
     qa_counts: dict[str, int] = defaultdict(int)
     for shot in shots:
-        qa_counts[str(shot["qa_status"] or "pending").lower()] += 1
+        meta = shot_meta.get(str(shot["id"]), {})
+        qa_counts[str(meta.get("qa_status") or "pending").lower()] += 1
     qa_summary = " · ".join(f"{html.escape(k)}: {v}" for k, v in sorted(qa_counts.items()))
 
-    # Build static fallback timeline lanes & shot cards so the HTML is rich even without JS.
-    lane_groups: dict[str, list[dict[str, object]]] = defaultdict(list)
-    for shot in shots:
-        lane_groups[f"{shot['track_type']}/{shot['track_id']}"].append(shot)
+    aspect_css, is_portrait = _aspect_css(str(manifest["aspect_ratio"]))
+    default_zone = "douyin" if is_portrait else "off"
 
+    # Build static timeline lanes (video + audio + subtitles) so the board is rich even without JS.
     lanes_html: list[str] = []
-    for lane_name, lane_shots in lane_groups.items():
+    video_bars: list[str] = []
+    for shot in shots:
+        meta = shot_meta.get(str(shot["id"]), {})
+        status_cls = re.sub(r"[^a-z0-9_-]", "", str(meta.get("qa_status") or "pending").lower()) or "pending"
+        left_pct = (float(shot["timeline_in_s"]) / total_s) * 100.0
+        width_pct = max(2.5, (float(shot["duration_s"]) / total_s) * 100.0)
+        has_dissolve = "dissolve" in str(shot["transition_in"]) or "dissolve" in str(shot["transition_out"])
+        video_bars.append(
+            f'<button type="button" class="clip clip-{status_cls}" '
+            f'data-shot-id="{html.escape(str(shot["id"]))}" '
+            f'data-start="{float(shot["timeline_in_s"]):.6f}" '
+            f'style="left:{left_pct:.3f}%;width:{width_pct:.3f}%" '
+            f'title="{html.escape(str(shot["id"]))} ({shot["timeline_in_s"]}s-{shot["timeline_out_s"]}s)">'
+            f'<span class="clip-id">{html.escape(str(shot["id"]))}</span>'
+            f'<span class="clip-dur">{float(shot["duration_s"]):.2f}s'
+            f'{" · dissolve" if has_dissolve else ""}</span>'
+            f"</button>"
+        )
+    lanes_html.append(
+        f'<div class="lane">'
+        f'<div class="lane-label">video/main</div>'
+        f'<div class="lane-track">{"".join(video_bars)}</div>'
+        f"</div>"
+    )
+
+    audio_by_lane: dict[str, list[dict[str, object]]] = defaultdict(list)
+    for aev in audio_events:
+        audio_by_lane[f"{aev['track_type']}/{aev['track_id']}"].append(aev)
+    for lane_name, lane_items in audio_by_lane.items():
         bars: list[str] = []
-        for shot in lane_shots:
-            left_pct = (float(shot["timeline_in_s"]) / total_s) * 100.0
-            width_pct = max(2.0, (float(shot["duration_s"]) / total_s) * 100.0)
-            status_cls = re.sub(r"[^a-z0-9_-]", "", str(shot["qa_status"]).lower()) or "pending"
-            has_dissolve = "dissolve" in str(shot["transition_in"]) or "dissolve" in str(shot["transition_out"])
+        for item in lane_items:
+            left_pct = (float(item["timeline_in_s"]) / total_s) * 100.0
+            width_pct = max(2.5, (float(item["duration_s"]) / total_s) * 100.0)
             bars.append(
-                f'<button type="button" class="clip clip-{status_cls}" '
-                f'data-shot-id="{html.escape(str(shot["id"]))}" '
+                f'<button type="button" class="clip clip-audio" '
+                f'data-start="{float(item["timeline_in_s"]):.6f}" '
                 f'style="left:{left_pct:.3f}%;width:{width_pct:.3f}%" '
-                f'title="{html.escape(str(shot["id"]))} ({shot["timeline_in_s"]}s-{shot["timeline_out_s"]}s)">'
-                f'<span class="clip-id">{html.escape(str(shot["id"]))}</span>'
-                f'<span class="clip-dur">{float(shot["duration_s"]):.2f}s'
-                f'{" · dissolve" if has_dissolve else ""}</span>'
+                f'title="{html.escape(str(item["id"]))} · {html.escape(str(item["source_uri"]))}">'
+                f'<span class="clip-id">{html.escape(str(item["id"]))}</span>'
+                f'<span class="clip-dur">{float(item["duration_s"]):.2f}s</span>'
                 f"</button>"
             )
         lanes_html.append(
@@ -1089,13 +1296,15 @@ def export_html_board(
         sub_bars: list[str] = []
         for cue in subtitles:
             left_pct = (cue.start_s / total_s) * 100.0
-            width_pct = max(2.0, ((cue.end_s - cue.start_s) / total_s) * 100.0)
+            width_pct = max(2.5, ((cue.end_s - cue.start_s) / total_s) * 100.0)
             sub_bars.append(
-                f'<div class="clip clip-sub" style="left:{left_pct:.3f}%;width:{width_pct:.3f}%" '
+                f'<button type="button" class="clip clip-sub" '
+                f'data-start="{cue.start_s:.6f}" '
+                f'style="left:{left_pct:.3f}%;width:{width_pct:.3f}%" '
                 f'title="{html.escape(cue.text)}">'
                 f'<span class="clip-id">#{cue.index}</span>'
                 f'<span class="clip-dur">{html.escape(cue.text[:28])}</span>'
-                f"</div>"
+                f"</button>"
             )
         lanes_html.append(
             f'<div class="lane">'
@@ -1106,19 +1315,29 @@ def export_html_board(
 
     cards_html: list[str] = []
     for shot in shots:
-        status = str(shot["qa_status"] or "pending")
+        sid = str(shot["id"])
+        meta = shot_meta.get(sid, {})
+        status = str(meta.get("qa_status") or "pending")
         status_cls = re.sub(r"[^a-z0-9_-]", "", status.lower()) or "pending"
+        block_id = str(meta.get("block_id") or "")
+        accepted_range = str(meta.get("accepted_range_id") or "—")
         subs_text = " / ".join(s["text"] for s in shot["subtitles"])
         cards_html.append(
-            f'<article class="card" data-shot-id="{html.escape(str(shot["id"]))}" '
-            f'data-track="{html.escape(str(shot["track_type"]))}" '
-            f'data-qa="{html.escape(status.lower())}">'
+            f'<article class="card" data-shot-id="{html.escape(sid)}" '
+            f'data-start="{float(shot["timeline_in_s"]):.6f}" '
+            f'data-track="video" data-qa="{html.escape(status.lower())}">'
             f'<header class="card-head">'
-            f'<div><strong>{html.escape(str(shot["id"]))}</strong> '
-            f'<span class="muted">{html.escape(str(shot["track_type"]))}/{html.escape(str(shot["track_id"]))}'
-            f'{(" · " + html.escape(str(shot["block_id"]))) if shot["block_id"] else ""}</span></div>'
+            f'<div class="card-title-row">'
+            f'<strong>{html.escape(sid)}</strong> '
+            f'<span class="muted">{html.escape(str(shot["media_kind"]))}'
+            f'{(" · " + html.escape(block_id)) if block_id else ""}</span>'
+            f'</div>'
+            f'<div class="card-actions-inline">'
+            f'<button type="button" class="mini-btn seek-btn" data-seek="{float(shot["timeline_in_s"]):.6f}">▶ {float(shot["timeline_in_s"]):.2f}s</button>'
             f'<span class="badge badge-{status_cls}">{html.escape(status)}</span>'
+            f'</div>'
             f"</header>"
+            f'<div class="shot-title">{html.escape(str(shot["title"]))}</div>'
             f'<dl class="meta">'
             f"<div><dt>Timeline</dt><dd>{float(shot['timeline_in_s']):.3f}s → {float(shot['timeline_out_s']):.3f}s "
             f"({float(shot['duration_s']):.3f}s)</dd></div>"
@@ -1126,132 +1345,405 @@ def export_html_board(
             f"[{float(shot['source_in_s']):.3f}s–{float(shot['source_out_s']):.3f}s @ {shot['speed']}x]</dd></div>"
             f"<div><dt>Transitions</dt><dd>{html.escape(str(shot['transition_in']))} → "
             f"{html.escape(str(shot['transition_out']))}</dd></div>"
-            f"<div><dt>Accepted Range</dt><dd>{html.escape(str(shot['accepted_range_id'] or '—'))}</dd></div>"
+            f"<div><dt>Accepted Range</dt><dd>{html.escape(accepted_range)}</dd></div>"
             f"</dl>"
             + (f'<p class="prompt"><strong>Prompt / Notes:</strong> {html.escape(str(shot["prompt"]))}</p>' if shot["prompt"] else "")
             + (f'<p class="subs"><strong>Subtitles:</strong> {html.escape(subs_text)}</p>' if subs_text else "")
+            + f'<div class="rev-box" data-rev-shot="{html.escape(sid)}">'
+            f'<div class="rev-row">'
+            f'<button type="button" class="rev-state active" data-state="keep">Keep</button>'
+            f'<button type="button" class="rev-state" data-state="revise">Revise</button>'
+            f'<button type="button" class="rev-state" data-state="retake">Retake</button>'
+            f'<button type="button" class="tag-chip" data-tag="Cut timing">Cut</button>'
+            f'<button type="button" class="tag-chip" data-tag="Identity/prop drift">Identity</button>'
+            f'<button type="button" class="tag-chip" data-tag="Physics/contact">Physics</button>'
+            f'<button type="button" class="tag-chip" data-tag="Audio/lip-sync">Audio</button>'
+            f'<button type="button" class="tag-chip" data-tag="Subtitle/safe-zone">Safe Zone</button>'
+            f'</div>'
+            f'<input type="text" class="rev-note" placeholder="Director note for {html.escape(sid)} (e.g. tighten cut by 0.4s / fix wax seal glare)...">'
+            f'</div>'
             + "</article>"
         )
+
+    video_block = (
+        f'<video id="player" controls playsinline preload="metadata" src="{html.escape(resolved_video_src)}"></video>'
+        if resolved_video_src
+        else '<div class="video-placeholder">'
+             '<div class="ph-icon">▶</div>'
+             '<div class="ph-title">No roughcut.mp4 attached</div>'
+             '<div class="ph-sub">Run with <code>--out-dir dist-review/</code> or <code>--output-mp4 roughcut.mp4</code> to play locally inside this phone frame.</div>'
+             '</div>'
+    )
 
     doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} — Dramake Shot Review Board</title>
+<link rel="icon" href="data:,">
+<title>{html.escape(title)} — Dramake Offline Review Board</title>
 <style>
   :root {{
-    --bg: #0f1116; --panel: #171a22; --panel-2: #1f2430; --line: #2c3345;
-    --ink: #eef1f7; --muted: #98a2b3; --accent: #f97316;
-    --ok: #22c55e; --warn: #eab308; --bad: #ef4444; --sub: #38bdf8;
+    --bg: #0a0c12; --panel: #121620; --panel-2: #181e2c; --line: rgba(255,255,255,0.09);
+    --ink: #eef2f8; --muted: #94a3b8; --accent: #6366f1; --accent-2: #f97316;
+    --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444; --sub: #38bdf8;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
   }}
   * {{ box-sizing: border-box; }}
-  body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.45; }}
-  header.top {{ padding: 20px 24px; border-bottom: 1px solid var(--line); background: var(--panel); display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }}
-  h1 {{ margin: 0; font-size: 1.25rem; }}
-  .stats {{ display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.85rem; }}
+  body {{ margin: 0; font-family: var(--sans); background: radial-gradient(circle at top right, #171b2d 0%, var(--bg) 52%); color: var(--ink); line-height: 1.45; min-height: 100vh; }}
+  header.top {{ position: sticky; top: 0; z-index: 30; padding: 14px 22px; border-bottom: 1px solid var(--line); background: rgba(10,12,18,0.92); backdrop-filter: blur(10px); display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }}
+  .brand {{ display: flex; align-items: center; gap: 11px; }}
+  .brand-mark {{ width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #6366f1, #ec4899); display: grid; place-items: center; font-weight: 900; color: #fff; font-size: 13px; letter-spacing: -.02em; }}
+  h1 {{ margin: 0; font-size: 1.05rem; letter-spacing: -.01em; }}
+  .subhead {{ color: var(--muted); font-size: 0.78rem; margin-top: 2px; }}
+  .stats {{ display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem; align-items: center; }}
   .pill {{ background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }}
-  main {{ max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; display: grid; gap: 20px; }}
-  section.box {{ background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }}
-  h2 {{ margin: 0 0 12px; font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }}
+  .zone-bar {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
+  .zone-btn {{ appearance: none; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); padding: 5px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; cursor: pointer; }}
+  .zone-btn:hover {{ color: var(--ink); border-color: rgba(255,255,255,0.24); }}
+  .zone-btn.active {{ background: var(--accent); color: #fff; border-color: var(--accent); }}
+  main {{ max-width: 1420px; margin: 0 auto; padding: 20px 22px 56px; display: grid; gap: 20px; }}
+  .workspace {{ display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }}
+  .stage-col {{ position: sticky; top: 82px; display: grid; gap: 14px; }}
+  .phone-shell {{ background: #05060a; border: 2px solid #283044; border-radius: 34px; padding: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.55); max-width: 340px; width: 100%; margin: 0 auto; }}
+  .phone-notch {{ width: 92px; height: 18px; background: #05060a; border-radius: 999px; margin: 0 auto 8px; border: 1px solid rgba(255,255,255,0.08); }}
+  .phone-screen {{ position: relative; width: 100%; aspect-ratio: {aspect_css}; background: #000; border-radius: 22px; overflow: hidden; display: grid; place-items: center; }}
+  .phone-screen video {{ width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }}
+  .video-placeholder {{ padding: 20px; text-align: center; color: var(--muted); font-size: 0.82rem; display: grid; gap: 8px; place-items: center; }}
+  .ph-icon {{ width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink); }}
+  .ph-title {{ color: var(--ink); font-weight: 700; }}
+  .ph-sub code {{ font-family: var(--mono); color: #c7d2fe; }}
+  .safe-overlay {{ position: absolute; inset: 0; pointer-events: none; display: none; }}
+  .safe-overlay.on {{ display: block; }}
+  .sz-mask {{ position: absolute; background: rgba(239,68,68,0.22); border-color: rgba(248,113,113,0.75); border-style: dashed; border-width: 0; font-size: 10px; font-weight: 700; color: rgba(254,226,226,0.92); display: flex; align-items: center; justify-content: center; letter-spacing: .04em; text-transform: uppercase; }}
+  .sz-top {{ top: 0; left: 0; right: 0; border-bottom-width: 1px; }}
+  .sz-bottom {{ bottom: 0; left: 0; right: 0; border-top-width: 1px; }}
+  .sz-right {{ right: 0; border-left-width: 1px; writing-mode: vertical-rl; }}
+  .sz-tag {{ position: absolute; top: 8px; left: 8px; background: rgba(10,12,18,0.82); border: 1px solid rgba(248,113,113,0.65); color: #fecaca; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }}
+  .live-sub {{ position: absolute; left: 10px; right: 10px; bottom: 56px; text-align: center; pointer-events: none; }}
+  .live-sub span {{ display: inline-block; background: rgba(5,6,10,0.78); color: #fff; padding: 4px 10px; border-radius: 7px; font-size: 0.8rem; line-height: 1.35; max-width: 96%; }}
+  .live-sub:empty {{ display: none; }}
+  .player-hud {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding: 0 4px; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }}
+  .hud-shot {{ color: #c7d2fe; font-weight: 700; }}
+  section.box {{ background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }}
+  h2 {{ margin: 0 0 12px; font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; display: flex; justify-content: space-between; align-items: center; gap: 8px; }}
   .timeline {{ display: grid; gap: 10px; }}
-  .lane {{ display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; }}
-  .lane-label {{ font-size: 0.8rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, monospace; }}
+  .lane {{ display: grid; grid-template-columns: 118px 1fr; gap: 10px; align-items: center; }}
+  .lane-label {{ font-size: 0.76rem; color: var(--muted); font-family: var(--mono); }}
   .lane-track {{ position: relative; height: 42px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }}
-  .clip {{ position: absolute; top: 4px; bottom: 4px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.22); background: rgba(249,115,22,0.24); color: var(--ink); padding: 2px 6px; text-align: left; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.75rem; display: flex; flex-direction: column; justify-content: center; }}
-  .clip-approved {{ background: rgba(34,197,94,0.24); border-color: rgba(34,197,94,0.6); }}
-  .clip-rejected {{ background: rgba(239,68,68,0.24); border-color: rgba(239,68,68,0.6); }}
-  .clip-sub {{ background: rgba(56,189,248,0.2); border-color: rgba(56,189,248,0.55); cursor: default; }}
-  .clip.active {{ outline: 2px solid var(--accent); z-index: 2; }}
+  .clip {{ position: absolute; top: 4px; bottom: 4px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(99,102,241,0.28); color: var(--ink); padding: 2px 6px; text-align: left; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.74rem; display: flex; flex-direction: column; justify-content: center; }}
+  .clip-approved {{ background: rgba(34,197,94,0.22); border-color: rgba(34,197,94,0.58); }}
+  .clip-rejected {{ background: rgba(239,68,68,0.24); border-color: rgba(239,68,68,0.62); }}
+  .clip-audio {{ background: rgba(249,115,22,0.22); border-color: rgba(249,115,22,0.58); }}
+  .clip-sub {{ background: rgba(56,189,248,0.2); border-color: rgba(56,189,248,0.55); }}
+  .clip.active {{ outline: 2px solid #fff; z-index: 2; }}
   .clip-id {{ font-weight: 700; }}
-  .clip-dur {{ font-size: 0.7rem; color: var(--muted); }}
-  .controls {{ display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }}
-  .controls input, .controls select, .controls button {{ background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 0.85rem; }}
-  .controls button {{ cursor: pointer; }}
-  .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }}
-  .card {{ background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; }}
+  .clip-dur {{ font-size: 0.68rem; color: var(--muted); }}
+  .controls {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }}
+  .controls input, .controls select, .controls button {{ background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 0.82rem; }}
+  .controls input {{ flex: 1 1 200px; }}
+  .controls button {{ cursor: pointer; font-weight: 600; }}
+  .btn-primary {{ background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }}
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }}
+  .card {{ background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 9px; transition: border-color .15s; }}
   .card.active {{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }}
+  .card.marked-revise {{ border-color: var(--warn); }}
+  .card.marked-retake {{ border-color: var(--bad); }}
   .card.hidden {{ display: none; }}
   .card-head {{ display: flex; justify-content: space-between; align-items: center; gap: 8px; }}
-  .muted {{ color: var(--muted); font-size: 0.82rem; }}
-  .badge {{ font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; background: #334155; }}
+  .card-actions-inline {{ display: flex; align-items: center; gap: 6px; }}
+  .mini-btn {{ appearance: none; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 2px 8px; font-size: 0.72rem; font-family: var(--mono); cursor: pointer; }}
+  .mini-btn:hover {{ border-color: var(--accent); }}
+  .shot-title {{ font-size: 0.86rem; font-weight: 600; color: #f8fafc; }}
+  .muted {{ color: var(--muted); font-size: 0.78rem; }}
+  .badge {{ font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; background: #334155; }}
   .badge-approved {{ background: rgba(34,197,94,0.2); color: #86efac; }}
-  .badge-pending, .badge-planned {{ background: rgba(234,179,8,0.2); color: #fde047; }}
+  .badge-pending, .badge-planned {{ background: rgba(245,158,11,0.2); color: #fde68a; }}
   .badge-rejected {{ background: rgba(239,68,68,0.2); color: #fca5a5; }}
-  dl.meta {{ margin: 0; display: grid; gap: 6px; font-size: 0.82rem; }}
-  dl.meta div {{ display: grid; grid-template-columns: 112px 1fr; gap: 8px; }}
+  dl.meta {{ margin: 0; display: grid; gap: 5px; font-size: 0.78rem; }}
+  dl.meta div {{ display: grid; grid-template-columns: 102px 1fr; gap: 8px; }}
   dt {{ color: var(--muted); }}
-  dd {{ margin: 0; word-break: break-word; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.78rem; }}
-  .prompt, .subs {{ margin: 0; font-size: 0.82rem; border-top: 1px solid var(--line); padding-top: 8px; }}
+  dd {{ margin: 0; word-break: break-word; font-family: var(--mono); font-size: 0.74rem; }}
+  .prompt, .subs {{ margin: 0; font-size: 0.79rem; border-top: 1px solid var(--line); padding-top: 7px; }}
+  .rev-box {{ border-top: 1px solid var(--line); padding-top: 9px; display: grid; gap: 7px; }}
+  .rev-row {{ display: flex; flex-wrap: wrap; gap: 5px; }}
+  .rev-state, .tag-chip {{ appearance: none; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 6px; padding: 3px 7px; font-size: 0.7rem; font-weight: 600; cursor: pointer; }}
+  .rev-state.active[data-state="keep"] {{ background: rgba(34,197,94,0.18); border-color: var(--ok); color: #86efac; }}
+  .rev-state.active[data-state="revise"] {{ background: rgba(245,158,11,0.2); border-color: var(--warn); color: #fde68a; }}
+  .rev-state.active[data-state="retake"] {{ background: rgba(239,68,68,0.22); border-color: var(--bad); color: #fca5a5; }}
+  .tag-chip.active {{ background: rgba(99,102,241,0.28); border-color: var(--accent); color: #e0e7ff; }}
+  .rev-note {{ width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px; font-size: 0.76rem; }}
+  .agent-panel {{ display: grid; gap: 10px; }}
+  .agent-prompt {{ width: 100%; min-height: 128px; resize: vertical; background: var(--bg); color: #dbeafe; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-family: var(--mono); font-size: 0.75rem; line-height: 1.5; }}
+  .agent-bar {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }}
+  .copy-btn {{ appearance: none; border: 0; border-radius: 9px; padding: 9px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff; }}
+  .copy-btn:hover {{ filter: brightness(1.08); }}
+  .copy-status {{ font-size: 0.78rem; color: #86efac; min-height: 1.1em; }}
+  @media (max-width: 980px) {{ .workspace {{ grid-template-columns: 1fr; }} .stage-col {{ position: static; }} }}
   @media (max-width: 720px) {{ .lane {{ grid-template-columns: 1fr; }} }}
 </style>
 </head>
 <body>
 <header class="top">
-  <div>
-    <h1>{html.escape(title)} — Shot Review Board</h1>
-    <div class="muted">Dramake Timeline Review · {len(shots)} event(s) · {qa_summary}</div>
+  <div class="brand">
+    <div class="brand-mark">DM</div>
+    <div>
+      <h1>{html.escape(title)} — Offline Review Board</h1>
+      <div class="subhead">Dramake Timeline Review · {len(shots)} shot(s) · {len(audio_events)} audio event(s) · {qa_summary}</div>
+    </div>
   </div>
   <div class="stats">
-    <span class="pill">Total Runtime: <strong>{_format_runtime(float(manifest["duration_s"]))}</strong> ({float(manifest["duration_s"]):.3f}s)</span>
+    <span class="pill">Runtime: <strong>{_format_runtime(float(manifest["duration_s"]))}</strong> ({float(manifest["duration_s"]):.3f}s)</span>
     <span class="pill">FPS: <strong>{fps:g}</strong></span>
     <span class="pill">Aspect: <strong>{html.escape(str(manifest["aspect_ratio"]))}</strong></span>
     <span class="pill">Tracks: <strong>{len(manifest["tracks"])}</strong></span>
   </div>
+  <div class="zone-bar" aria-label="9:16 Safe Zone Overlay">
+    <span class="muted">Safe Zone:</span>
+    <button type="button" class="zone-btn" data-zone="off">Off</button>
+    <button type="button" class="zone-btn" data-zone="douyin">Douyin 抖音</button>
+    <button type="button" class="zone-btn" data-zone="tiktok">TikTok</button>
+    <button type="button" class="zone-btn" data-zone="reels">Reels</button>
+    <button type="button" class="zone-btn" data-zone="shorts">Shorts</button>
+  </div>
 </header>
 <main>
-  <section class="box">
-    <h2>Timeline Tracks</h2>
-    <div class="timeline">{"".join(lanes_html)}</div>
-  </section>
-  <section class="box">
-    <h2>Shots &amp; QA Status</h2>
-    <div class="controls">
-      <input id="q" type="search" placeholder="Filter by event, block, source, or prompt...">
-      <select id="qa-filter"><option value="all">All QA statuses</option></select>
-      <select id="track-filter"><option value="all">All tracks</option></select>
-      <button id="export-btn" type="button">Download shot-manifest.json</button>
+  <div class="workspace">
+    <aside class="stage-col">
+      <div class="phone-shell">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          {video_block}
+          <div id="safe-overlay" class="safe-overlay" aria-hidden="true">
+            <div class="sz-mask sz-top" id="sz-top">Top UI</div>
+            <div class="sz-mask sz-right" id="sz-right">Actions</div>
+            <div class="sz-mask sz-bottom" id="sz-bottom">Caption &amp; Bar</div>
+            <div class="sz-tag" id="sz-tag">Douyin 9:16</div>
+          </div>
+          <div class="live-sub" id="live-sub"></div>
+        </div>
+        <div class="player-hud">
+          <span id="hud-time">00:00.00 / {float(manifest["duration_s"]):.2f}s</span>
+          <span class="hud-shot" id="hud-shot">{html.escape(str(shots[0]["id"])) if shots else "—"}</span>
+        </div>
+      </div>
+
+      <section class="box agent-panel">
+        <h2><span>Agent Revision Handoff</span><span class="muted" id="rev-count">0 shot(s) flagged</span></h2>
+        <textarea id="agent-prompt" class="agent-prompt" readonly aria-label="Generated revision prompt for Agent"></textarea>
+        <div class="agent-bar">
+          <button id="copy-agent-btn" type="button" class="copy-btn">Copy Revision Prompt for Agent / 一键复制修改指令给 Agent</button>
+          <span id="copy-status" class="copy-status" role="status"></span>
+        </div>
+      </section>
+    </aside>
+
+    <div style="display:grid;gap:20px;">
+      <section class="box">
+        <h2><span>Timeline Tracks</span><span class="muted">Click any clip to seek</span></h2>
+        <div class="timeline">{"".join(lanes_html)}</div>
+      </section>
+
+      <section class="box">
+        <h2><span>Shots &amp; Director QA</span><span class="muted">{len(shots)} visual shot(s)</span></h2>
+        <div class="controls">
+          <input id="q" type="search" placeholder="Filter by shot ID, block, source, subtitle, or prompt...">
+          <select id="qa-filter"><option value="all">All QA statuses</option></select>
+          <button id="export-btn" type="button" class="btn-primary">Download shot-manifest.json</button>
+        </div>
+        <div class="grid" id="cards">{"".join(cards_html)}</div>
+      </section>
     </div>
-    <div class="grid" id="cards">{"".join(cards_html)}</div>
-  </section>
+  </div>
 </main>
 <script id="manifest-data" type="application/json">{safe_json}</script>
 <script>
 (function() {{
   const data = JSON.parse(document.getElementById("manifest-data").textContent);
+  const metaMap = (data.extensions && data.extensions.dramake && data.extensions.dramake.shot_metadata) || {{}};
+  const player = document.getElementById("player");
+  const hudTime = document.getElementById("hud-time");
+  const hudShot = document.getElementById("hud-shot");
+  const liveSub = document.getElementById("live-sub");
   const cards = Array.from(document.querySelectorAll(".card"));
-  const clips = Array.from(document.querySelectorAll(".clip[data-shot-id]"));
+  const clips = Array.from(document.querySelectorAll(".clip"));
   const qaSel = document.getElementById("qa-filter");
-  const trackSel = document.getElementById("track-filter");
   const search = document.getElementById("q");
+  const promptBox = document.getElementById("agent-prompt");
+  const revCount = document.getElementById("rev-count");
+  const copyStatus = document.getElementById("copy-status");
 
-  const qaSet = new Set(data.shots.map(s => (s.qa_status || "pending").toLowerCase()));
-  const trackSet = new Set(data.shots.map(s => s.track_type));
+  const SAFE_ZONES = {{
+    douyin: {{ label: "Douyin 抖音 9:16", top: 13, bottom: 24, right: 16 }},
+    tiktok: {{ label: "TikTok 9:16", top: 12, bottom: 22, right: 16 }},
+    reels:  {{ label: "Instagram Reels 9:16", top: 14, bottom: 26, right: 15 }},
+    shorts: {{ label: "YouTube Shorts 9:16", top: 11, bottom: 21, right: 15 }}
+  }};
+
+  const overlay = document.getElementById("safe-overlay");
+  const szTop = document.getElementById("sz-top");
+  const szBottom = document.getElementById("sz-bottom");
+  const szRight = document.getElementById("sz-right");
+  const szTag = document.getElementById("sz-tag");
+  const zoneBtns = Array.from(document.querySelectorAll(".zone-btn"));
+
+  function setZone(key) {{
+    zoneBtns.forEach(b => b.classList.toggle("active", b.dataset.zone === key));
+    const cfg = SAFE_ZONES[key];
+    if (!cfg) {{
+      overlay.classList.remove("on");
+      return;
+    }}
+    overlay.classList.add("on");
+    szTop.style.height = cfg.top + "%";
+    szBottom.style.height = cfg.bottom + "%";
+    szRight.style.top = cfg.top + "%";
+    szRight.style.bottom = cfg.bottom + "%";
+    szRight.style.width = cfg.right + "%";
+    szTag.textContent = cfg.label;
+  }}
+  zoneBtns.forEach(b => b.addEventListener("click", () => setZone(b.dataset.zone)));
+  setZone("{default_zone}");
+
+  const qaSet = new Set(data.shots.map(s => ((metaMap[s.id] && metaMap[s.id].qa_status) || "pending").toLowerCase()));
   qaSet.forEach(v => {{ const o = document.createElement("option"); o.value = v; o.textContent = v; qaSel.appendChild(o); }});
-  trackSet.forEach(v => {{ const o = document.createElement("option"); o.value = v; o.textContent = v; trackSel.appendChild(o); }});
 
   function applyFilter() {{
     const q = search.value.trim().toLowerCase();
     const qa = qaSel.value;
-    const tr = trackSel.value;
     cards.forEach(card => {{
       const okQa = qa === "all" || card.dataset.qa === qa;
-      const okTr = tr === "all" || card.dataset.track === tr;
       const okQ = !q || card.textContent.toLowerCase().includes(q);
-      card.classList.toggle("hidden", !(okQa && okTr && okQ));
+      card.classList.toggle("hidden", !(okQa && okQ));
     }});
   }}
-  [search, qaSel, trackSel].forEach(el => el.addEventListener("input", applyFilter));
+  [search, qaSel].forEach(el => el.addEventListener("input", applyFilter));
 
-  function selectShot(id) {{
+  function seekTo(sec, shotId) {{
+    if (player && Number.isFinite(sec)) {{
+      try {{ player.currentTime = Math.max(0, sec); }} catch (e) {{}}
+    }}
+    if (shotId) selectShot(shotId, false);
+  }}
+
+  function selectShot(id, scroll) {{
     clips.forEach(c => c.classList.toggle("active", c.dataset.shotId === id));
     cards.forEach(c => {{
       const match = c.dataset.shotId === id;
       c.classList.toggle("active", match);
-      if (match) c.scrollIntoView({{ behavior: "smooth", block: "nearest" }});
+      if (match && scroll) c.scrollIntoView({{ behavior: "smooth", block: "nearest" }});
+    }});
+    if (hudShot) hudShot.textContent = id || "—";
+  }}
+
+  clips.forEach(c => c.addEventListener("click", () => {{
+    const start = parseFloat(c.dataset.start || "0");
+    seekTo(start, c.dataset.shotId || "");
+    if (c.dataset.shotId) selectShot(c.dataset.shotId, true);
+  }}));
+  document.querySelectorAll(".seek-btn").forEach(btn => btn.addEventListener("click", () => {{
+    const card = btn.closest(".card");
+    seekTo(parseFloat(btn.dataset.seek || "0"), card ? card.dataset.shotId : "");
+  }}));
+
+  // Sync live playhead with active shot and subtitle cues
+  const allSubs = [];
+  (data.tracks || []).forEach(t => {{
+    if (t.kind === "subtitle" && Array.isArray(t.events)) {{
+      t.events.forEach(e => allSubs.push(e));
+    }}
+  }});
+
+  if (player) {{
+    player.addEventListener("timeupdate", () => {{
+      const t = player.currentTime || 0;
+      const mm = String(Math.floor(t / 60)).padStart(2, "0");
+      const ss = (t % 60).toFixed(2).padStart(5, "0");
+      hudTime.textContent = mm + ":" + ss + " / " + Number(data.duration_s || 0).toFixed(2) + "s";
+      const active = data.shots.find(s => t >= s.timeline_in_s - 0.02 && t < s.timeline_out_s);
+      if (active) selectShot(active.id, false);
+      const cue = allSubs.find(c => t >= c.start_s && t <= c.end_s);
+      liveSub.innerHTML = cue ? "<span>" + cue.text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") + "</span>" : "";
     }});
   }}
-  clips.forEach(c => c.addEventListener("click", () => selectShot(c.dataset.shotId)));
+
+  // Interactive revision state -> Agent prompt synthesizer
+  const revState = {{}};
+  data.shots.forEach(s => {{ revState[s.id] = {{ state: "keep", tags: new Set(), note: "" }}; }});
+
+  function renderAgentPrompt() {{
+    const flagged = data.shots.filter(s => {{
+      const r = revState[s.id];
+      return r.state !== "keep" || r.tags.size > 0 || r.note.trim().length > 0;
+    }});
+    revCount.textContent = flagged.length + " shot(s) flagged";
+    const lines = [
+      "Dramake Revision Request — " + (data.title || "Sequence") + " (" + data.aspect_ratio + ", " + data.fps + "fps)",
+      "Please apply the minimal targeted repairs below, re-run `python3 scripts/render_roughcut.py --out-dir ...` and `python3 scripts/check_export.py`, and keep approved shots untouched:",
+      ""
+    ];
+    if (flagged.length === 0) {{
+      lines.push("- All " + data.shots.length + " shot(s) currently marked Keep. Flag any shot as Revise/Retake or add a note to generate exact repair instructions.");
+    }} else {{
+      flagged.forEach(s => {{
+        const r = revState[s.id];
+        const m = metaMap[s.id] || {{}};
+        const tags = Array.from(r.tags).join(", ");
+        lines.push(
+          "- [" + r.state.toUpperCase() + "] Shot " + s.id +
+          (m.block_id ? " (block " + m.block_id + ")" : "") +
+          " @ " + s.timeline_in_s + "s–" + s.timeline_out_s + "s (source " + s.source_uri + " " + s.source_in_s + "s–" + s.source_out_s + "s)" +
+          (tags ? " | Issues: " + tags : "") +
+          (r.note.trim() ? " | Note: " + r.note.trim() : "")
+        );
+      }});
+    }}
+    promptBox.value = lines.join("\\n");
+  }}
+
+  document.querySelectorAll(".rev-box").forEach(box => {{
+    const sid = box.dataset.revShot;
+    const card = box.closest(".card");
+    box.querySelectorAll(".rev-state").forEach(btn => btn.addEventListener("click", () => {{
+      box.querySelectorAll(".rev-state").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      revState[sid].state = btn.dataset.state;
+      card.classList.remove("marked-revise", "marked-retake");
+      if (btn.dataset.state === "revise") card.classList.add("marked-revise");
+      if (btn.dataset.state === "retake") card.classList.add("marked-retake");
+      renderAgentPrompt();
+    }}));
+    box.querySelectorAll(".tag-chip").forEach(btn => btn.addEventListener("click", () => {{
+      btn.classList.toggle("active");
+      const tag = btn.dataset.tag;
+      if (btn.classList.contains("active")) revState[sid].tags.add(tag);
+      else revState[sid].tags.delete(tag);
+      renderAgentPrompt();
+    }}));
+    const input = box.querySelector(".rev-note");
+    input.addEventListener("input", () => {{
+      revState[sid].note = input.value;
+      renderAgentPrompt();
+    }});
+  }});
+  renderAgentPrompt();
+
+  document.getElementById("copy-agent-btn").addEventListener("click", async () => {{
+    const text = promptBox.value;
+    try {{
+      if (navigator.clipboard && navigator.clipboard.writeText) {{
+        await navigator.clipboard.writeText(text);
+      }} else {{
+        throw new Error("fallback");
+      }}
+    }} catch (e) {{
+      promptBox.select();
+      document.execCommand("copy");
+    }}
+    copyStatus.textContent = "Copied revision prompt for Agent!";
+    setTimeout(() => {{ copyStatus.textContent = ""; }}, 2600);
+  }});
 
   document.getElementById("export-btn").addEventListener("click", () => {{
     const blob = new Blob([JSON.stringify(data, null, 2)], {{ type: "application/json" }});
@@ -1276,6 +1768,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("timeline", nargs="?", type=Path, help="path to edit-timeline.csv")
     parser.add_argument("--timeline", dest="timeline_opt", type=Path, help="alias for edit-timeline.csv path")
+    parser.add_argument("--out-dir", type=Path, help="output directory for full review bundle (roughcut.mp4, storyboard.html, edit.edl, jianying/, shot-manifest.json)")
     parser.add_argument("--shot-plan", type=Path, help="optional shot-plan.csv for prompt/notes enrichment")
     parser.add_argument("--srt", type=Path, help="optional UTF-8 .srt subtitle file")
     parser.add_argument("--media-root", type=Path, help="base directory for relative source_uri paths")
@@ -1292,76 +1785,129 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _rel_display(target: Path, base_dir: Path) -> str:
+    return Path(os.path.relpath(target.resolve(), base_dir.resolve())).as_posix()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     timeline_path = args.timeline or args.timeline_opt
     if not timeline_path:
         parser.error("provide path to edit-timeline.csv")
-    if not any((args.output_mp4, args.output_html, args.output_edl, args.output_jianying, args.output_manifest)):
-        parser.error("specify at least one output: --output-mp4, --output-html, --output-edl, --output-jianying, or --output-manifest")
+
+    output_mp4 = args.output_mp4
+    output_html = args.output_html
+    output_edl = args.output_edl
+    output_jianying = args.output_jianying
+    output_manifest = args.output_manifest
+
+    if args.out_dir:
+        out_dir = args.out_dir
+        out_dir.mkdir(parents=True, exist_ok=True)
+        output_mp4 = output_mp4 or (out_dir / "roughcut.mp4")
+        output_html = output_html or (out_dir / "storyboard.html")
+        output_edl = output_edl or (out_dir / "edit.edl")
+        output_jianying = output_jianying or (out_dir / "jianying")
+        output_manifest = output_manifest or (out_dir / "shot-manifest.json")
+
+    if not any((output_mp4, output_html, output_edl, output_jianying, output_manifest)):
+        parser.error(
+            "specify --out-dir DIR or at least one output: "
+            "--output-mp4, --output-html, --output-edl, --output-jianying, or --output-manifest"
+        )
     if not math.isfinite(args.fps) or args.fps <= 0:
         parser.error("--fps must be a positive number")
 
     media_root = (args.media_root or timeline_path.parent).resolve()
     title = (args.title or timeline_path.resolve().parent.name or "Dramake Roughcut").strip()
     events = load_timeline(timeline_path)
-    shot_plan = load_shot_plan(args.shot_plan)
-    subtitles = parse_srt(args.srt) if args.srt else []
+
+    # Auto-load optional sibling shot-plan.csv / subtitles.srt when not explicitly passed.
+    shot_plan_path = args.shot_plan
+    if shot_plan_path is None:
+        sibling_plan = timeline_path.parent / "shot-plan.csv"
+        if sibling_plan.is_file():
+            shot_plan_path = sibling_plan
+    srt_path = args.srt
+    if srt_path is None:
+        sibling_srt = timeline_path.parent / "subtitles.srt"
+        if sibling_srt.is_file():
+            srt_path = sibling_srt
+
+    shot_plan = load_shot_plan(shot_plan_path)
+    subtitles = parse_srt(srt_path) if srt_path else []
     probe_cache: dict[Path, dict[str, object]] = {}
 
+    manifest_base = (output_manifest.parent if output_manifest else (args.out_dir or timeline_path.parent)).resolve()
+    deliverables: dict[str, object] = {}
+    if output_mp4:
+        deliverables["roughcut_mp4"] = _rel_display(output_mp4, manifest_base)
+    if output_html:
+        deliverables["storyboard_html"] = _rel_display(output_html, manifest_base)
+    if output_edl:
+        deliverables["edl"] = _rel_display(output_edl, manifest_base)
+    if output_jianying:
+        deliverables["jianying_draft"] = _rel_display(output_jianying / "draft_content.json", manifest_base)
+    if srt_path:
+        deliverables["subtitles"] = [srt_path.name]
+
     generated: list[str] = []
-    if args.output_mp4:
+    if output_mp4:
         render_mp4(
             events,
             media_root,
-            args.output_mp4,
+            output_mp4,
             fps=args.fps,
             burn_timecode=args.burn_timecode,
             burn_srt=args.burn_srt,
             probe_cache=probe_cache,
         )
-        generated.append(f"mp4={args.output_mp4}")
-    if args.output_html:
+        generated.append(f"mp4={output_mp4}")
+    if output_html:
+        video_src = _rel_display(output_mp4, output_html.parent) if output_mp4 else None
         export_html_board(
             events,
             media_root,
-            args.output_html,
+            output_html,
             title=title,
             fps=args.fps,
             aspect_ratio=args.aspect_ratio,
             shot_plan=shot_plan,
             subtitles=subtitles,
             probe_cache=probe_cache,
+            video_src=video_src,
+            deliverables=deliverables,
         )
-        generated.append(f"html={args.output_html}")
-    if args.output_edl:
-        export_cmx3600_edl(events, args.output_edl, title=title, fps=args.fps)
-        generated.append(f"edl={args.output_edl}")
-    if args.output_jianying:
+        generated.append(f"html={output_html}")
+    if output_edl:
+        export_cmx3600_edl(events, output_edl, title=title, fps=args.fps)
+        generated.append(f"edl={output_edl}")
+    if output_jianying:
         export_jianying_draft(
             events,
             media_root,
-            args.output_jianying,
+            output_jianying,
             title=title,
             fps=args.fps,
             subtitles=subtitles,
             probe_cache=probe_cache,
         )
-        generated.append(f"jianying={args.output_jianying}")
-    if args.output_manifest:
+        generated.append(f"jianying={output_jianying}")
+    if output_manifest:
         export_shot_manifest(
             events,
             media_root,
-            args.output_manifest,
+            output_manifest,
             title=title,
             fps=args.fps,
             aspect_ratio=args.aspect_ratio,
             shot_plan=shot_plan,
             subtitles=subtitles,
             probe_cache=probe_cache,
+            deliverables=deliverables,
         )
-        generated.append(f"manifest={args.output_manifest}")
+        generated.append(f"manifest={output_manifest}")
 
     print("Rendered roughcut artifacts: " + ", ".join(generated))
     return 0

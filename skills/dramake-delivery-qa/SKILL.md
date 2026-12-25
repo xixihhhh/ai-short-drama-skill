@@ -11,18 +11,28 @@ metadata:
 
 # Dramake: Delivery QA, Rough-Cut & NLE Handoff
 
-Turn accepted clips and manifests into verified rough cuts, editable NLE packages, clean technical exports, and structured MCP handoffs. Generated is not edited; uploaded is not released.
+Turn accepted clips and manifests into verified rough cuts, offline phone-frame review boards, editable NLE packages, clean technical exports, and structured cross-repo `shot-manifest.json` handoffs. Generated is not edited; uploaded is not released. Fully self-contained for standalone use.
 
-## When to Use
+## Mandatory Delivery Rules
 
-- Auditing an `edit-timeline.csv` against approved source ranges, `output_sha256` checksums, track gaps, speed math, and paired dissolves (`--delivery`), while keeping `deliverables/` clean from internal `qa/` tables (`init_project.py --clean-deliverable` / `--clean-script`).
-- Rendering an offline rough-cut preview MP4, HTML storyboard review board, CMX 3600 EDL, Jianying draft, or unified `shot-manifest.json` without external paid APIs.
-- Verifying final MP4 orientation, audio presence, UTF-8 SRT cue bounds, and PySceneDetect hard-cut parity.
-- Handing off finished cuts or manifests to `clipforge-mcp`, `hotclip-mcp`, or `ffmpeg-skill`.
+1. **Accepted-Range Integrity**: Every event in `edit-timeline.csv` must map to a completed job (`output_sha256` match) and an `accepted` candidate review's explicit `accepted_ranges` (`(source_out_s - source_in_s) / speed == timeline_out_s - timeline_in_s`).
+2. **Gapless Primary Video & Paired Dissolves**: Primary `video/main` track cannot contain silent gaps; any overlap requires matching `dissolve:<sec>` on both outgoing and incoming events.
+3. **Editable Subtitles & Safe Zones**: Keep captions in UTF-8 `.srt` files timed inside `0..video_duration_ms`; inspect 9:16 Douyin/TikTok/Reels/Shorts safe zones before burning text.
+4. **Unified Cross-Repo `shot-manifest.json` v1.0**:
+   - `schema_version: "1.0"`, `source_tool: "dramake"`, `fps`, `aspect_ratio`, `tracks[]`, `shots[]`, `audio_events[]`, `extensions.dramake`.
+   - Every track uses `{ id, kind: "video" | "audio" | "subtitle" | "overlay", label }`.
+   - `shots[]` contains **primary visual shots ONLY** (`media_kind: "video" | "image"`); audio stems live in `tracks[]` (`kind: "audio"`) and `audio_events[]`—never mixed into `shots[]`.
+   - Use portable project-relative paths (no `..` traversal, no API keys, no signed URLs).
 
-## Workflow
+## Core `edit-timeline.csv` Schema
 
-1. **Validate Delivery Handoff & Clean Deliverables** — Follow [editing-delivery-and-release.md](../dramake/references/en/editing-delivery-and-release.md):
+```csv
+event_id,track_type,block_id,job_id,source_uri,source_in_s,source_out_s,timeline_in_s,timeline_out_s,speed,frame_transform,transition_in,transition_out,audio_route,caption_id,title_layer_id,grade_id,accepted_range_id,provenance_note,qa_status,track_id
+```
+
+## Five-Step Offline Delivery Workflow (Requires Python 3 + FFmpeg)
+
+1. **Clean Scripts & Verify Delivery Handoff**:
 
 ```bash
 python3 scripts/init_project.py --clean-script qa/script-draft.md deliverables/script.md
@@ -32,20 +42,20 @@ python3 scripts/validate_plan.py --delivery \
   --candidates candidate-scorecard.csv
 ```
 
-2. **Generate Paged Reference Sheets & Verified Tail Frames**:
+2. **Generate Paged Contact Sheets & Verified Tail Frames**:
 
 ```bash
 python3 scripts/reference_frames.py sheets reference.mp4 review.jpg
 python3 scripts/reference_frames.py tail reference.mp4 last.png
 ```
 
-3. **Render Local Rough-Cut & Editable NLE Artifacts** — Use `render_roughcut.py` to build a playable rough-cut preview, interactive HTML storyboard board, CMX 3600 EDL, Jianying draft (`draft_content.json`), and `shot-manifest.json` (`schema_version: "1.0"`):
+3. **Render Full Offline Review Bundle in One Pass** (`roughcut.mp4`, phone-frame `storyboard.html` with 9:16 safe zones & Agent revision prompt copy, `edit.edl`, `jianying/`, `shot-manifest.json`):
 
 ```bash
 python3 scripts/render_roughcut.py --timeline edit-timeline.csv --out-dir dist-review/
 ```
 
-4. **Run Export Preflight & Scene-Cut Diff** — Check display orientation (accounting for rotation/SAR), required audio, SRT cue validity, and missing/unexpected hard cuts against PySceneDetect:
+4. **Run Export Preflight & PySceneDetect Hard-Cut Diff**:
 
 ```bash
 python3 scripts/check_export.py final.mp4 \
@@ -56,9 +66,15 @@ python3 scripts/check_export.py final.mp4 \
   --edit-timeline edit-timeline.csv
 ```
 
-5. **Bridge to Downstream MCP & Post Tools** — Read [mcp-bridges.md](../dramake/references/en/mcp-bridges.md) to pass `shot-manifest.json` or rendered masters to `clipforge-mcp` (product/commerce polish & re-renders), `hotclip-mcp` (highlight clipping, ASR subtitles, portrait reframing), or `ffmpeg-skill` (custom filters, loudness normalization, dual-aspect mastering).
+5. **Zero-Clone MCP Handoff** (pass `shot-manifest.json` or master MP4 to sibling tools):
+   - **ClipForge MCP (`v0.13.0`)**: `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp`
+   - **HotClip MCP (`v0.38.0`)**: `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz`
+   - **Local `ffmpeg-skill`**: `-16 LUFS` loudness normalization, J/L cut stem mixing, dual-aspect encoding.
 
-## Key References
+## Full Suite & Reference Library
 
-- [editing-delivery-and-release.md](../dramake/references/en/editing-delivery-and-release.md) · [mcp-bridges.md](../dramake/references/en/mcp-bridges.md)
-- Runnable examples: `examples/edit-handoff/` and `examples/last-letter/`
+- Install the full Dramake pack (offline Python scripts + runnable `examples/quick-try/` & `examples/last-letter/` + 24 guides):
+  `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en`
+- Reference docs on GitHub:
+  - https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/editing-delivery-and-release.md
+  - https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/mcp-bridges.md

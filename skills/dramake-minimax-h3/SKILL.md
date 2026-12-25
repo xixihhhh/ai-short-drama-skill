@@ -11,24 +11,55 @@ metadata:
 
 # Dramake: MiniMax H3 / H3 Max Hero-Shot Routing
 
-Use this skill when concentrating **Hero Insert** budget on short, high-impact audiovisual shots—hooks, collisions, rapid choreography, emotional close-ups, product reveals, or strict first/last-frame bridges—using **MiniMax H3 / H3 Max** on any user-chosen execution surface.
+Use this skill to concentrate **Hero Insert** budget on short, high-impact audiovisual shots—hooks, collisions, rapid choreography, emotional close-ups, product reveals, or strict `first_frame` / `last_frame` bridges—using **MiniMax H3 / H3 Max** on any user-chosen execution surface. Fully self-contained for standalone use.
 
 ## When to Use MiniMax H3 / H3 Max
 
-- 4–15 second high-motion hero inserts and sensory peaks where distant flat coverage fails.
-- Strict `first_frame` / `last_frame` visual bridges between two approved keyframes.
-- Selective high-resolution (up to native 2K where supported) climax or product-reveal beats while ordinary dialogue/coverage stays on economical long-block routes.
+- **4–15s high-motion hero inserts & sensory peaks** where flat wide coverage kills excitement.
+- **Strict `first_frame` / `last_frame` visual bridges** connecting two approved keyframes.
+- **Selective high-resolution (up to native 2K where supported)** climax or product-reveal beats while ordinary dialogue stays on economical long-block routes (Wan 3 / Seedance).
 
-## Workflow
+## Step 1: Confirm Live Schema & Hero Budget Cap
 
-1. **Confirm Runtime Schema & Pricing** — Verify the live MiniMax H3 / H3 Max model ID, duration options (4–15s), resolution tiers, native stereo audio controls, and per-shot cost on the user's surface per [model-router.md](../dramake/references/en/model-router.md). Run `python3 scripts/estimate_cost.py` so Hero Insert spend stays inside the approved cap.
-2. **Design Impact Shot Structure** — Follow [directing-camera-and-pacing.md](../dramake/references/en/directing-camera-and-pacing.md) and assign one clear `impact_role` and `impact_pattern` in [shot-plan.csv](../dramake/assets/templates/shot-plan.csv):
-   - Setup → approach → near-lens occlusion or rapid scale growth → synchronized impact endpoint → motivated camera jolt/response → visible consequence/recovery.
-3. **Compile Strict Physical Event Contracts** — Follow [physics-and-failure-modes.md](../dramake/references/en/physics-and-failure-modes.md). For reverse, turn, detachment, or collision shots, specify `physical_start_state`, `control_input`, `world_motion_vector`, `screen_motion_vector`, `physical_phase_sequence`, and `physical_end_state`. Put only **one** high-risk physical chain inside each block.
-4. **Separate Visual Timeline & Soundscape** — Explicitly compile visual beats, synchronized diegetic SFX/dialogue, overall ambience, and non-diegetic music policy (prefer music-free stems for cleaner post mixing). Give every reference asset one primary controller duty.
-5. **Frame-Step Pixel Acceptance** — Slow-step every contact peak and verify actual observed pixel motion matches planned world/screen vectors. A correct prompt intention with wrong observed direction is an automatic rejection.
+- Verify exact runtime model ID, duration options (4–15s), resolution tiers, native stereo audio controls, and per-shot cost on the active surface before generating.
+- Keep `Hero Insert` spend strictly inside the approved cap (`python3 scripts/estimate_cost.py cost-plan.csv`); never burn Hero budget on ordinary dialogue or static exposition.
 
-## Key References
+## Step 2: Impact Shot Grammar (`impact_role` & `impact_pattern`)
 
-- [model-router.md](../dramake/references/en/model-router.md) · [physics-and-failure-modes.md](../dramake/references/en/physics-and-failure-modes.md)
-- [budget-and-quality.md](../dramake/references/en/budget-and-quality.md) · [directing-camera-and-pacing.md](../dramake/references/en/directing-camera-and-pacing.md)
+Assign one explicit `impact_role` (`hook_peak`, `climax_hit`, `product_reveal`, `bridge_transition`) and stage the full 6-beat impact arc:
+1. **Setup**: establish subject, target, and spatial clearance clearly.
+2. **Approach**: accelerate along one unmistakable world/screen vector.
+3. **Near-Lens Occlusion / Scale Growth**: dramatic perspective compression or foreground sweep.
+4. **Synchronized Impact Endpoint**: crisp visual contact locked to diegetic SFX peak.
+5. **Motivated Camera Jolt / Response**: physical camera reaction caused by the hit—never random wobble.
+6. **Visible Consequence / Recovery**: aftermath settles into a clean exit state (`0.5–0.8s` edit handle).
+
+## Step 3: Strict Physical Event Contract
+
+Put **at most ONE** high-risk physical chain (reverse, turn, detachment, collision, throw/catch) inside each block, and specify all six fields explicitly in `shot-plan.csv`:
+
+```csv
+physical_start_state,control_input,world_motion_vector,screen_motion_vector,physical_phase_sequence,physical_end_state
+```
+
+- Enforce the causal 5-step phase order: `approach -> contact -> force -> response -> stable outcome`.
+- State BOTH `world_motion_vector` (e.g., "car reverses toward rear gate") and `screen_motion_vector` (e.g., "chassis translates left-to-right across frame") so directional reversals are immediately auditable.
+
+## Step 4: Soundscape & Single-Duty References
+
+- Separate visual action beats, synchronized diegetic SFX/dialogue, scene ambience, and non-diegetic music policy (default to **music-free stems** so final post-mix stays seamless across cuts).
+- Give every reference asset one primary duty (`identity`, `composition`, or `motion`) with explicit `must_not_transfer`.
+
+## Step 5: Frame-Step Pixel Acceptance
+
+- Extract a contact sheet (`python3 scripts/reference_frames.py sheets clip.mp4 review.jpg`) and slow-step every contact peak frame-by-frame.
+- **Automatic P0 rejection**: a prompt asking for reverse motion whose rendered pixels move forward, penetration/clipping at contact, detached props teleporting, or broken exit continuity.
+
+## Full Suite & Reference Library
+
+- Next in pipeline: `dramake-anti-slop-review` (QA) -> `dramake-delivery-qa` (rough cut & export).
+- Install the full Dramake pack (24 reference guides + 18 templates + offline scripts):
+  `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en`
+- Reference docs on GitHub:
+  - https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/physics-and-failure-modes.md
+  - https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/directing-camera-and-pacing.md

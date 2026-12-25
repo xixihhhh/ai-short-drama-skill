@@ -11,7 +11,7 @@ metadata:
 
 # Dramake: Novel & Outline Adaptation
 
-Turn long-form fiction, web novels, brand briefs, or raw outlines into tight, filmable episode beats and hook structures before anyone writes a video prompt.
+Turn long-form fiction, web novels, brand briefs, or raw premises into tight, filmable episode beats, visual hooks, and structured series memory before anyone writes a video prompt. Fully self-contained for standalone use.
 
 ## When to Use
 
@@ -19,30 +19,67 @@ Turn long-form fiction, web novels, brand briefs, or raw outlines into tight, fi
 - Turning a 300-word story or one-sentence premise into 2–3 filmable directions with clear causal stakes.
 - Repairing slow openings, exposition dumps, random scene jumps, or unplanted plot twists.
 
-## Workflow
+## Step 1: Select Deliverable Format
 
-1. **Choose Deliverable Shape** — Classify as 15–45s microshort, 45–120s standalone short, 1–4 min anthology episode, or 1–4 min serialized drama using [format-routing.md](../dramake/references/en/format-routing.md).
-2. **Slice Source & Lock Series Memory** — For novels or multi-episode IP, read [series-memory-and-source-adaptation.md](../dramake/references/en/series-memory-and-source-adaptation.md). Record layered facts, character knowledge states, `valid_from/valid_to` intervals, reveals, and `resume_cursor` in [story-memory.csv](../dramake/assets/templates/story-memory.csv) instead of stuffing whole chapters into prompts.
-3. **Build the Eight-Point Story Contract** — Follow [story-and-pacing.md](../dramake/references/en/story-and-pacing.md):
-   - One-sentence viewer promise
-   - 0–3s visual hook (prefer life-in-motion conflict over static spoken exposition)
-   - Protagonist-specific motivation (removing the protagonist must break the plot)
-   - Visible goal and obstacle
-   - Escalation every 4–8 seconds
-   - Relationship or state shift (`value_before → value_after`)
-   - Planted payoff or reversal
-   - Memorable final button or episode cliffhanger
-4. **Apply Pacing Presets When Needed** — For 60–120s high-density Douyin drama: visible conflict within 3s, immediate objective within 10s, 18–24 effective beats per 90s, one closed micro-task every 15–25s, one fixed macro goal, and causal bridges across every scene change. Effective beats do not equal cuts or generation requests.
-5. **Cold-Viewer Gate** — Reject the adaptation if a cold viewer who never read the source cannot name the protagonist's goal, obstacle, active choice, and outcome—or if a surprise lacks a visible setup.
+| Format | Target Runtime | Core Structural Rule |
+|---|---|---|
+| **Microshort** | 15–45s | Single reversal or gag; visible hook in 0–2s; 1–2 generation blocks. |
+| **Standalone Short** | 45–120s | Complete arc with visible plant + payoff; 3–5 generation blocks. |
+| **Anthology Episode** | 1–4 min | Recurring cast/world rules; independent episode payoff + repeatable closing ritual. |
+| **Serialized Drama** | 1–4 min/ep | Resolve one immediate choice per episode AND advance one observable season fact; cliffhanger never replaces episode payoff. |
 
-## Outputs & Validation
+## Step 2: Build the Eight-Point Story Contract
 
-- [production-brief.md](../dramake/assets/templates/en/production-brief.md)
-- Episode beat sheet & eight-point story contract
-- [story-memory.csv](../dramake/assets/templates/story-memory.csv) (for serialized/long-source projects)
-- Validate memory rows: `python3 scripts/validate_plan.py --story-memory story-memory.csv`
+Every episode draft MUST define all eight points explicitly before storyboarding:
 
-## Next Sub-Skills
+1. **Viewer Promise**: One concrete sentence stating what the viewer watches to find out.
+2. **0–3s Visual Hook**: Action-in-motion conflict or visual anomaly (avoid static talking-head exposition).
+3. **Protagonist Agency**: Specific motivation where removing the protagonist breaks the causal chain.
+4. **Visible Goal & Obstacle**: Both readable with sound muted.
+5. **Escalation Cadence**: A concrete complication or tactic shift every 4–8 seconds.
+6. **Value Turn (`value_before -> value_after`)**: Measurable relationship, power, or emotional shift.
+7. **Planted Reversal / Payoff**: Every twist requires an earlier visible prop, habit, or rule setup.
+8. **Final Button / Cliffhanger**: Memorable closing image or season-hook fact.
 
-- Lock recurring cast, props, and voices → `dramake-character-bible`
-- Turn approved beats into dual-timescale blocks & shots → `dramake-storyboard`
+## Step 3: High-Density Short-Drama Pacing Preset (60–120s)
+
+When adapting for Douyin / Hongguo / TikTok vertical drama:
+- Visible conflict within **3 seconds**; immediate episode objective within **10 seconds**.
+- **18–24 effective beats** per 90s (an effective beat is a narrative state change—NOT a line, cut, or API call).
+- One closed micro-task every **15–25 seconds**; **4–7 micro-turns** serving **one fixed macro goal**.
+- Every scene change needs a causal bridge (object handoff, eyeline/sound bridge, or direct consequence).
+
+## Step 4: Series Memory Table (`story-memory.csv`)
+
+For novels or multi-episode runs, never dump raw chapters into prompts. Slice source chapters into structured memory rows with these core columns:
+
+```csv
+memory_id,scope,entity_id,fact_type,fact_summary,known_by,unknown_to,valid_from,valid_to,planted_in,payoff_in,source_anchor,resume_cursor,status
+```
+
+- Track **character knowledge asymmetry** (`known_by` vs `unknown_to`) so characters never act on secrets they haven't learned yet.
+- Record `valid_from` / `valid_to` episode/scene ranges and `resume_cursor` so multi-episode adaptation stays resumable without contradiction.
+
+## Step 5: Cold-Viewer & Clean-Deliverable Gate
+
+Reject and revise the beat sheet if:
+- A cold viewer who never read the source cannot state the protagonist's goal, obstacle, active choice, and outcome.
+- Any reversal relies on last-second spoken backstory instead of an earlier visible plant.
+- Internal QA checklists leak into the client-facing script (keep internal notes in `qa/`, clean script in `deliverables/`).
+
+## Deliverables Checklist
+
+- `production-brief.md`: format, platform, aspect ratio (`9:16` / `16:9`), audience, tone, visual medium lock, spend mode.
+- Episode beat sheet with Eight-Point Story Contract and `value_before -> value_after` per beat.
+- `story-memory.csv` (for novels/serialized projects).
+- Optional CLI check (when full Dramake pack is installed):
+  `python3 scripts/validate_plan.py --story-memory story-memory.csv`
+
+## Full Suite & Next Sub-Skills
+
+- Next in pipeline: `dramake-character-bible` (cast/prop/voice canon) -> `dramake-storyboard` (blocks & shots).
+- Install the full Dramake pack (24 reference guides + 18 templates + offline validators):
+  `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en`
+- Reference docs on GitHub:
+  - https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/story-and-pacing.md
+  - https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/series-memory-and-source-adaptation.md
