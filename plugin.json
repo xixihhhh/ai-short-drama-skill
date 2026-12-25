@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dramake",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Director-level, provider-neutral AI short drama and short film production pipeline: story diagnosis, novel adaptation, character/prop/voice canon, dual-timescale storyboarding, Wan 3 / Seedance 2.5 / MiniMax H3 / Kling 3 Omni routing, anti-slop QA, offline phone-frame review, Jianying/EDL export, and unified shot-manifest.json v1.0 MCP bridges.",
   "author": {
     "name": "xixihhhh",

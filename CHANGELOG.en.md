@@ -2,6 +2,14 @@
 
 [简体中文](CHANGELOG.md)
 
+## 1.1.0 - 2026-12-25
+
+- **One-shot offline rough-cut & phone-frame review bundle**: Upgraded `render_roughcut.py` with `--timeline` and `--out-dir` to output `roughcut.mp4`, a zero-CDN 9:16 phone-frame `storyboard.html` review board (with Douyin/TikTok/Reels/Shorts safe-zone toggles, live synced subtitles, and one-click "Copy Revision Prompt for Agent"), CMX 3600 `edit.edl`, `jianying/` draft, and unified `shot-manifest.json` (`schema_version: "1.0"`) in one pass.
+- **Cross-repo `shot-manifest.json` v1.0 hardening & MCP bridge sync**: Enforced visual-only `shots[]` (with `media_kind`), standardized `tracks[]` (`{id, kind, label}`), separate `audio_events[]`, and `extensions.dramake`; synchronized zero-clone Open AI Video Suite MCP release tarballs to `clipforge-mcp v0.3.1` (`v0.13.1/clipforge-mcp-0.3.1.tgz`) and `hotclip-mcp v0.38.1` (`v0.38.1/hotclip-mcp-0.38.1.tgz`).
+- **Standalone modular sub-skills & CLI wrappers**: Made all 9 modular sub-skills (`skills/dramake-*/SKILL.md`) 100% self-contained with zero `../` parent-traversal links, added executable top-level wrappers `scripts/check_export.py` and `scripts/reference_frames.py` (`0755`), and added `tests/test_subskills_standalone.py` and `tests/test_readme_cli.py`.
+- **Multi-client Agent plugin manifests & install guide**: Added native manifests for universal (`plugin.json`, `skills.sh.json`), Claude Code (`.claude-plugin/plugin.json`), OpenAI Codex (`.agents/plugins/marketplace.json`, `.codex-plugin/plugin.json`, `skills/dramake/agents/openai.yaml`), and Cursor (`.cursor-plugin/plugin.json`, `.cursor-plugin/marketplace.json`), plus brand icons (`docs/brand/icon.svg`, `icon-512.png`), `install.md`, and `tests/test_plugins.py`.
+- **30-second quick-try pack, bilingual GitHub Pages site & community health**: Added the zero-API `examples/quick-try/` bundle, upgraded bilingual READMEs with new covers and animated preview, shipped the bilingual GitHub Pages showcase (`docs/index.html`, `docs/zh.html`, `docs/llms.txt`, `docs/sitemap.xml`), added `SECURITY.md`, `PRIVACY.md`, `CODE_OF_CONDUCT.md`, YAML Issue Forms, and Dependabot, and updated CI to `actions/checkout@v7` and `actions/setup-python@v7`.
+
 ## 1.0.0 - 2026-12-07
 
 - Switched the root `README.md` to English-first alongside a complete `README.zh-CN.md` (with `README.en.md` kept synced for backwards-compatible links), and added GitHub Actions CI covering unit tests, bilingual parity, all 13 template validators, and skill package verification.

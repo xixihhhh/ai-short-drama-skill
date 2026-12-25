@@ -122,7 +122,7 @@ No cloning required—add either server to your MCP client config (`.mcp.json`, 
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
         "clipforge-mcp"
       ]
     },
@@ -130,7 +130,7 @@ No cloning required—add either server to your MCP client config (`.mcp.json`, 
       "command": "npx",
       "args": [
         "-y",
-        "https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz"
+        "https://github.com/xixihhhh/hotclip/releases/download/v0.38.1/hotclip-mcp-0.38.1.tgz"
       ]
     }
   }

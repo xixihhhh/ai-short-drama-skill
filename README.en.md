@@ -20,7 +20,7 @@ A director-level, provider-neutral Agent Skill pack for everyday creators and fi
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.0.0-2563eb?style=flat-square" alt="Skill v1.0.0"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.1.0-2563eb?style=flat-square" alt="Skill v1.1.0"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
   <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/docs-English%20%7C%20简体中文-0891b2?style=flat-square" alt="English and Simplified Chinese"></a>
@@ -178,8 +178,8 @@ Starter non-secret model cards: [`model-card.wan3.example.yaml`](skills/dramake/
 
 Dramake connects directly with sibling **Open AI Video Suite** tools through the unified **`shot-manifest.json` v1.0** contract (`tracks[]` with `{id, kind, label}`, visual-only `shots[]` with `media_kind`, separate `audio_events[]`, and `extensions.dramake`)—see [`mcp-bridges.md`](skills/dramake/references/en/mcp-bridges.md):
 
-- **[ClipForge (`clipforge-mcp v0.3.0`)](https://github.com/xixihhhh/clipforge)** — Zero-clone launch via `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp` for keyless stock/TTS synthesis, locked-product commerce narratives, and A/B variant matrices.
-- **[HotClip (`hotclip-mcp v0.38.0`)](https://github.com/xixihhhh/hotclip)** — Zero-clone launch via `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz` for local ASR transcription, highlight slicing, 9:16 reframing, and editable bilingual SRTs.
+- **[ClipForge (`clipforge-mcp v0.3.1`)](https://github.com/xixihhhh/clipforge)** — Zero-clone launch via `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp` for keyless stock/TTS synthesis, locked-product commerce narratives, and A/B variant matrices.
+- **[HotClip (`hotclip-mcp v0.38.1`)](https://github.com/xixihhhh/hotclip)** — Zero-clone launch via `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.1/hotclip-mcp-0.38.1.tgz` for local ASR transcription, highlight slicing, 9:16 reframing, and editable bilingual SRTs.
 - **`ffmpeg-skill` & NLEs** — Hand `shot-manifest.json`, CMX 3600 `edit.edl`, and `jianying/` drafts straight into FFmpeg (`-16 LUFS`, J/L cut stem mixing), Jianying/CapCut, OpenCut, or DaVinci Resolve.
 
 ## Examples: Runnable Packs vs Story Blueprints

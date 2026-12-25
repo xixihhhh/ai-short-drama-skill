@@ -4,7 +4,7 @@ description: Route 4–15 second high-motion hero inserts, impact shots, sensory
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.0.0
+  version: 1.1.0
   category: video-production
   tags: ai-video, minimax-h3, hero-insert, impact-shot, first-last-frame, model-routing
 ---

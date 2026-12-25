@@ -1,8 +1,8 @@
-# Dramake v1.0.0 Validation Report
+# Dramake v1.1.0 Validation Report
 
 [简体中文](benchmark-report.md)
 
-Date: 2026-12-07
+Date: 2026-12-25
 
 This release checks instruction coverage across 30 representative scenarios and uses GitHub Actions CI plus local deterministic tests to verify documentation structure, all 10 main/modular skills, ecosystem distribution manifests, all 13 production templates, offline rough-cut/handoff/cut-diff tooling, packaged archive integrity, and English/Chinese version parity.
 
@@ -45,8 +45,9 @@ GitHub Actions CI (`.github/workflows/ci.yml`) and the local unit test suite ver
 
 - Synchronization and version parity across English-first `README.md`, Simplified Chinese `README.zh-CN.md`, compatible `README.en.md`, and all reference/template/example/report pairs;
 - Both `skills/dramake/SKILL.md` and `skills/dramake/SKILL.en.md` stay at or under 500 lines and route every core capability;
-- All 9 modular sub-skills (`skills/dramake-*/SKILL.md`) carry valid YAML frontmatter, version `1.0.0`, and concise instructions;
-- `.claude-plugin/marketplace.json` and `.clawhub/manifest.json` are valid JSON matching version `1.0.0` and listing all 10 skills;
+- All 9 modular sub-skills (`skills/dramake-*/SKILL.md`) carry valid YAML frontmatter, version `1.1.0`, concise instructions, and pass standalone isolation checks (zero `../` parent-traversal links);
+- Multi-client plugin manifests (`plugin.json`, `.claude-plugin/`, `.agents/plugins/`, `.codex-plugin/`, `.cursor-plugin/`, `.clawhub/manifest.json`, `skills.sh.json`) are valid JSON matching version `1.1.0` and listing all 10 skills;
+- End-to-end README CLI tests (`--out-dir` roughcut/phone-frame review/EDL/Jianying/`shot-manifest.json` v1.0 contract verifying audio tracks never leak into `shots[]`) pass;
 - All 13 CSV templates validate cleanly through `validate_plan.py`;
 - Unaccepted parents, sparse 20–30s blocks, overlong shots, unknown voices, missing physics/impact/comedy/speaker contracts, duplicate active `idempotency_key` rows, failed-MUST-HIT acceptances, and unauthorized spend plans are rejected;
 - Media delivery handoff, export preflight, scene-cut diff, project initialization, cost estimation, rough-cut/NLE export, and `--clean-deliverable` tests pass;

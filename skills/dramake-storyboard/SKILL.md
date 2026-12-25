@@ -4,7 +4,7 @@ description: Design dual-timescale AI video block manifests, motivated shot plan
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.0.0
+  version: 1.1.0
   category: video-production
   tags: ai-video, storyboard, blocking, shot-plan, continuity, prompt-compiler, short-drama
 ---

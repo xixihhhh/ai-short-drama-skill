@@ -1,8 +1,8 @@
-# Dramake v1.0.0 验证报告
+# Dramake v1.1.0 验证报告
 
 [English](benchmark-report.en.md)
 
-日期：2026-12-07
+日期：2026-12-25
 
 本版本使用 30 个代表性场景检查指令覆盖，并通过 GitHub Actions CI 与本地确定性测试验证文档结构、10 个主/子 Skill、生态分发清单、13 份生产模板校验、离线粗剪/交接/切点工具、安装包完整性与中英文版本同步。
 
@@ -45,8 +45,9 @@ GitHub Actions CI（`.github/workflows/ci.yml`）与本地仓库测试检查：
 
 - 英文主 `README.md`、完整中文 `README.zh-CN.md`、兼容镜像 `README.en.md` 以及全部参考/模板/示例/报告的双语与版本同步；
 - 主 Skill `SKILL.md` 与 `SKILL.en.md` 均不超过 500 行，且覆盖通用内容范围与核心参考路由；
-- 9 个模块化子 Skill（`skills/dramake-*/SKILL.md`）格式、版本与描述完整；
-- `.claude-plugin/marketplace.json` 与 `.clawhub/manifest.json` JSON 合法且清单版本与全部 10 个 Skill 一致；
+- 9 个模块化子 Skill（`skills/dramake-*/SKILL.md`）格式、版本（`1.1.0`）、描述与独立目录自包含隔离测试（无 `../` 断链）全部通过；
+- 全客户端插件清单（`plugin.json`、`.claude-plugin/`、`.agents/plugins/`、`.codex-plugin/`、`.cursor-plugin/`、`.clawhub/manifest.json`、`skills.sh.json`）JSON 合法、版本（`1.1.0`）与全部 10 个 Skill 一致；
+- README 离线命令端到端测试（`--out-dir` 粗剪/手机框审片页/EDL/剪映/`shot-manifest.json` v1.0 契约，验证 `shots[]` 严禁混入音轨）全部通过；
 - 全部 13 份 CSV 生产模板通过 `validate_plan.py` 全参数校验；
 - 未验收父段不得解锁、20–30 秒长段节拍不能过稀、镜头不得超过生成段时长、引用声线必须存在；
 - 接触段必须有物理事件合同、冲击镜头必须有完整冲击结构、喜剧段必须有宏观目标与笑点合同、活跃说话者必须绑定唯一嘴型；

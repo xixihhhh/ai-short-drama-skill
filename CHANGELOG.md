@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.en.md)
 
+## 1.1.0 - 2026-12-25
+
+- **离线粗剪与手机框审片页升级**：`render_roughcut.py` 新增 `--timeline` 别名与一键 `--out-dir` 打包输出，单条命令即可产出 `roughcut.mp4`、零 CDN 9:16 离线手机框审片页 `storyboard.html`（内置抖音 / TikTok / Reels / Shorts 安全区遮罩、实时同步字幕与「一键复制修改指令给 Agent」）、CMX 3600 `edit.edl`、`jianying/` 剪映草稿与跨仓统一 `shot-manifest.json`（`schema_version: "1.0"`）。
+- **跨仓 `shot-manifest.json` v1.0 契约与 MCP 桥接同步**：严格分离纯视觉 `shots[]`（带 `media_kind`）、标准化 `tracks[]`（`{id, kind, label}`）、独立 `audio_events[]` 与 `extensions.dramake`，并同步升级零克隆 MCP 压缩包至 `clipforge-mcp v0.3.1`（`v0.13.1/clipforge-mcp-0.3.1.tgz`）与 `hotclip-mcp v0.38.1`（`v0.38.1/hotclip-mcp-0.38.1.tgz`）。
+- **9 个子 Skill 独立自包含与 CLI 封装完善**：移除全部 9 个模块化子 Skill 中的 `../` 相对断链以支持任意单技能独立安装，补充顶层可执行脚本 `scripts/check_export.py` 与 `scripts/reference_frames.py`（`0755`），并新增子 Skill 隔离测试 `tests/test_subskills_standalone.py` 与 README 离线命令端到端测试 `tests/test_readme_cli.py`。
+- **多端 Agent 插件清单与安装手册**：新增根目录 `plugin.json`、`.claude-plugin/plugin.json`、`.agents/plugins/marketplace.json`、`.codex-plugin/plugin.json`、`skills/dramake/agents/openai.yaml`、`.cursor-plugin/plugin.json`、`.cursor-plugin/marketplace.json`、`skills.sh.json`、品牌图标（`docs/brand/icon.svg` / `icon-512.png`）、Agent 安装手册 `install.md` 与清单校验测试 `tests/test_plugins.py`。
+- **30 秒离线体验包、双语官网与社区治理**：新增零 API 体验包 `examples/quick-try/`，升级双语 README 首屏封面与《末班信》动图预览，发布中英文 GitHub Pages 官网（`docs/index.html`、`docs/zh.html`、`docs/llms.txt`、`docs/sitemap.xml`），补充 `SECURITY.md`、`PRIVACY.md`、`CODE_OF_CONDUCT.md`、YAML Issue Forms 及 Dependabot，并将 GitHub Actions CI 升级至 `actions/checkout@v7` 与 `actions/setup-python@v7`。
+
 ## 1.0.0 - 2026-12-07
 
 - 仓库主文档升级为英文优先 `README.md`，同步维护完整简体中文 `README.zh-CN.md`（并保留 `README.en.md` 兼容镜像），新增 GitHub Actions CI 自动验证全部单元测试、双语同步、13 套模板校验与安装包完整性校验。

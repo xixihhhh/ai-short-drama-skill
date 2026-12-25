@@ -1,6 +1,6 @@
 {
   "name": "dramake",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Claude Code. Ships the full bilingual dramake skill plus 9 standalone modular sub-skills covering novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, Wan 3 / Seedance 2.5 / MiniMax H3 routing, anti-slop QA, and rough-cut/Jianying/EDL/shot-manifest.json v1.0 delivery.",
   "author": {
     "name": "xixihhhh",

@@ -20,7 +20,7 @@
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.0.0-2563eb?style=flat-square" alt="Skill v1.0.0"></a>
+  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.1.0-2563eb?style=flat-square" alt="Skill v1.1.0"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html"><img src="https://img.shields.io/badge/在线官网-GitHub_Pages-10b981?style=flat-square" alt="在线演示官网"></a>
   <a href="README.md"><img src="https://img.shields.io/badge/docs-English%20%7C%20简体中文-0891b2?style=flat-square" alt="English and Simplified Chinese"></a>
@@ -177,8 +177,8 @@ python3 scripts/render_roughcut.py \
 
 Dramake 通过统一 **`shot-manifest.json` v1.0** 契约（标准 `tracks[]` `{id, kind, label}`、纯视觉 `shots[]` + `media_kind`、独立 `audio_events[]` 及 `extensions.dramake`）与 **Open AI Video Suite** 同生态工具无缝打通——详见 [`mcp-bridges.md`](skills/dramake/references/mcp-bridges.md)：
 
-- **[ClipForge (`clipforge-mcp v0.3.0`)](https://github.com/xixihhhh/clipforge)** — 零克隆启动 `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.0/clipforge-mcp-0.3.0.tgz clipforge-mcp`，承接商品保真带货剧情与 N×M 变体合成。
-- **[HotClip (`hotclip-mcp v0.38.0`)](https://github.com/xixihhhh/hotclip)** — 零克隆启动 `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.0/hotclip-mcp-0.38.0.tgz`，承接本地 ASR 转写、爆点切片、9:16 竖屏重排与双语字幕导出。
+- **[ClipForge (`clipforge-mcp v0.3.1`)](https://github.com/xixihhhh/clipforge)** — 零克隆启动 `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp`，承接商品保真带货剧情与 N×M 变体合成。
+- **[HotClip (`hotclip-mcp v0.38.1`)](https://github.com/xixihhhh/hotclip)** — 零克隆启动 `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.1/hotclip-mcp-0.38.1.tgz`，承接本地 ASR 转写、爆点切片、9:16 竖屏重排与双语字幕导出。
 - **`ffmpeg-skill` 与主流剪辑软件** — 直接将 `shot-manifest.json`、CMX 3600 `edit.edl`、`jianying/` 剪映草稿交给 FFmpeg（`-16 LUFS` 响度、J/L cut 混音）、剪映、OpenCut 或 DaVinci Resolve。
 
 ## 示例库：可运行实媒包 vs 剧本蓝图

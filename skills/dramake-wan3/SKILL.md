@@ -4,7 +4,7 @@ description: Route 20–30 second multi-beat narrative blocks and reference-driv
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.0.0
+  version: 1.1.0
   category: video-production
   tags: ai-video, wan-3, wan-3-prime, long-block, r2v, native-dialogue, model-routing
 ---
