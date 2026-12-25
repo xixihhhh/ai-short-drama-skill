@@ -1,0 +1,10 @@
+interface:
+  display_name: "Dramake"
+  short_description: "Director-level AI short drama & short film production pipeline"
+  default_prompt: "Use Dramake to turn this story premise into a coherent 9:16 AI short drama with cold-viewer story check, character/prop/voice bibles, dual-timescale block manifest, capability-based model routing, and anti-slop QA gates."
+  brand_color: "#6366F1"
+  icon_small: "https://xixihhhh.github.io/ai-short-drama-skill/brand/icon.svg"
+  icon_large: "https://xixihhhh.github.io/ai-short-drama-skill/brand/icon-512.png"
+
+policy:
+  allow_implicit_invocation: true

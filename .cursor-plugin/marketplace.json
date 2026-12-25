@@ -1,0 +1,49 @@
+{
+  "name": "dramake",
+  "owner": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "plugins": [
+    {
+      "name": "dramake",
+      "displayName": "Dramake",
+      "source": "./skills",
+      "version": "1.0.0",
+      "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Cursor. Ships the full bilingual dramake skill plus 9 standalone modular sub-skills covering novel adaptation, character/prop/voice canon, storyboarding, Wan 3 / Seedance 2.5 / MiniMax H3 routing, anti-slop QA, and rough-cut/Jianying/EDL/shot-manifest.json v1.0 delivery.",
+      "author": {
+        "name": "xixihhhh",
+        "url": "https://github.com/xixihhhh"
+      },
+      "homepage": "https://xixihhhh.github.io/ai-short-drama-skill/",
+      "repository": "https://github.com/xixihhhh/ai-short-drama-skill",
+      "license": "MIT",
+      "icon": "docs/brand/icon.svg",
+      "category": "video-production",
+      "tags": [
+        "ai-video",
+        "short-drama",
+        "storyboard",
+        "continuity",
+        "wan-3",
+        "seedance-2.5",
+        "minimax-h3",
+        "jianying",
+        "shot-manifest",
+        "mcp"
+      ],
+      "skills": [
+        "./dramake",
+        "./dramake-en",
+        "./dramake-novel-adapt",
+        "./dramake-character-bible",
+        "./dramake-storyboard",
+        "./dramake-seedance25",
+        "./dramake-wan3",
+        "./dramake-minimax-h3",
+        "./dramake-anti-slop-review",
+        "./dramake-delivery-qa"
+      ]
+    }
+  ]
+}

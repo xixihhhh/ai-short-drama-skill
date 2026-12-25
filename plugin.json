@@ -1,0 +1,59 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dramake",
+  "version": "1.0.0",
+  "description": "Director-level, provider-neutral AI short drama and short film production pipeline: story diagnosis, novel adaptation, character/prop/voice canon, dual-timescale storyboarding, Wan 3 / Seedance 2.5 / MiniMax H3 / Kling 3 Omni routing, anti-slop QA, offline phone-frame review, Jianying/EDL export, and unified shot-manifest.json v1.0 MCP bridges.",
+  "author": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "homepage": "https://xixihhhh.github.io/ai-short-drama-skill/",
+  "repository": "https://github.com/xixihhhh/ai-short-drama-skill",
+  "license": "MIT",
+  "icon": "docs/brand/icon.svg",
+  "keywords": [
+    "ai-video",
+    "short-drama",
+    "short-film",
+    "storyboard",
+    "continuity",
+    "wan-3",
+    "seedance-2.5",
+    "minimax-h3",
+    "kling-3-omni",
+    "jianying",
+    "edl",
+    "shot-manifest",
+    "ffmpeg",
+    "mcp"
+  ],
+  "skills": [
+    "./skills/dramake",
+    "./skills/dramake-en",
+    "./skills/dramake-novel-adapt",
+    "./skills/dramake-character-bible",
+    "./skills/dramake-storyboard",
+    "./skills/dramake-seedance25",
+    "./skills/dramake-wan3",
+    "./skills/dramake-minimax-h3",
+    "./skills/dramake-anti-slop-review",
+    "./skills/dramake-delivery-qa"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Dramake",
+        "shortDescription": "Turn one piece of text into a coherent, evidence-gated AI short drama.",
+        "longDescription": "Provider-neutral director skill pack with 10 modular skills, 24 bilingual guides, 18 CSV/Markdown manifests, and zero-API local Python/FFmpeg QA, rough-cut, phone-frame review, EDL, Jianying, and shot-manifest.json v1.0 tools.",
+        "developerName": "xixihhhh",
+        "category": "Video Production",
+        "websiteURL": "https://xixihhhh.github.io/ai-short-drama-skill/",
+        "privacyPolicyURL": "https://github.com/xixihhhh/ai-short-drama-skill/blob/main/PRIVACY.md",
+        "brandColor": "#6366F1",
+        "composerIcon": "./docs/brand/icon-512.png",
+        "logo": "./docs/brand/icon.svg",
+        "defaultPrompt": "Use Dramake to turn my premise into a 90-second 9:16 short drama with cold-viewer story diagnosis, character/prop/voice bibles, dual-timescale block manifest, model routing, and anti-slop QA gates."
+      }
+    }
+  }
+}

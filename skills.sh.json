@@ -1,0 +1,27 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Dramake — Core Director Pipeline / 完整导演生产线",
+      "description": "Provider-neutral AI short drama & short film director pipeline: story diagnosis, canon, dual-timescale blocks, model routing, anti-slop QA, and NLE delivery.",
+      "skills": ["dramake", "dramake-en"]
+    },
+    {
+      "title": "Pre-Production & Storyboarding / 前期改编与分镜",
+      "description": "Standalone modular skills for novel/IP adaptation, character/prop/voice bibles, and spatial blocking + prompt compilation.",
+      "skills": ["dramake-novel-adapt", "dramake-character-bible", "dramake-storyboard"]
+    },
+    {
+      "title": "Model Routing & Anti-Slop Delivery QA / 模型路由与防“水片”交付",
+      "description": "Capability routing for Wan 3, Seedance 2.5, and MiniMax H3 plus four-gate anti-slop review and offline rough-cut/Jianying/EDL/shot-manifest.json delivery.",
+      "skills": [
+        "dramake-wan3",
+        "dramake-seedance25",
+        "dramake-minimax-h3",
+        "dramake-anti-slop-review",
+        "dramake-delivery-qa"
+      ]
+    }
+  ]
+}

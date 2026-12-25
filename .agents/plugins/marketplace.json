@@ -1,0 +1,30 @@
+{
+  "name": "dramake",
+  "interface": {
+    "displayName": "Dramake — AI Short Drama Director Suite"
+  },
+  "owner": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "plugins": [
+    {
+      "name": "dramake",
+      "version": "1.0.0",
+      "description": "Director-level, provider-neutral AI short drama and short film production pipeline: 10 modular skills, 24 bilingual guides, 18 CSV/Markdown templates, and zero-API local Python/FFmpeg QA, phone-frame review, EDL, Jianying, and shot-manifest.json v1.0 delivery.",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Video Production",
+      "homepage": "https://xixihhhh.github.io/ai-short-drama-skill/",
+      "repository": "https://github.com/xixihhhh/ai-short-drama-skill",
+      "license": "MIT",
+      "icon": "docs/brand/icon.svg"
+    }
+  ]
+}

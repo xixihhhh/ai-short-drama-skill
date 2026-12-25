@@ -1,0 +1,41 @@
+{
+  "name": "dramake",
+  "version": "1.0.0",
+  "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Codex. Includes the full bilingual dramake skill plus 9 standalone modular sub-skills, 18 production templates, and local Python/FFmpeg QA, rough-cut, Jianying/EDL, and shot-manifest.json v1.0 delivery tools.",
+  "author": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "homepage": "https://xixihhhh.github.io/ai-short-drama-skill/",
+  "repository": "https://github.com/xixihhhh/ai-short-drama-skill",
+  "license": "MIT",
+  "keywords": [
+    "ai-video",
+    "short-drama",
+    "storyboard",
+    "continuity",
+    "wan-3",
+    "seedance-2.5",
+    "minimax-h3",
+    "kling-3-omni",
+    "jianying",
+    "shot-manifest",
+    "ffmpeg",
+    "mcp"
+  ],
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Dramake",
+    "shortDescription": "Turn one piece of text into a coherent, evidence-gated AI short drama.",
+    "longDescription": "Provider-neutral AI short drama and short film production pipeline with story diagnosis, character/prop/voice canon, dual-timescale storyboarding, Wan 3 / Seedance 2.5 / MiniMax H3 / Kling 3 Omni routing, anti-slop QA, offline phone-frame review, and unified shot-manifest.json v1.0 handoff.",
+    "developerName": "xixihhhh",
+    "category": "Video Production",
+    "capabilities": ["Interactive", "Write"],
+    "websiteURL": "https://xixihhhh.github.io/ai-short-drama-skill/",
+    "privacyPolicyURL": "https://github.com/xixihhhh/ai-short-drama-skill/blob/main/PRIVACY.md",
+    "defaultPrompt": "Use Dramake to turn my premise into a 90-second 9:16 short drama with cold-viewer story diagnosis, character/prop/voice bibles, dual-timescale block manifest, model routing, and anti-slop QA gates.",
+    "brandColor": "#6366F1",
+    "composerIcon": "./docs/brand/icon-512.png",
+    "logo": "./docs/brand/icon.svg"
+  }
+}

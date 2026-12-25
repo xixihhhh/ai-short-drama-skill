@@ -1,0 +1,38 @@
+{
+  "name": "dramake",
+  "version": "1.0.0",
+  "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Claude Code. Ships the full bilingual dramake skill plus 9 standalone modular sub-skills covering novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, Wan 3 / Seedance 2.5 / MiniMax H3 routing, anti-slop QA, and rough-cut/Jianying/EDL/shot-manifest.json v1.0 delivery.",
+  "author": {
+    "name": "xixihhhh",
+    "url": "https://github.com/xixihhhh"
+  },
+  "homepage": "https://xixihhhh.github.io/ai-short-drama-skill/",
+  "repository": "https://github.com/xixihhhh/ai-short-drama-skill",
+  "license": "MIT",
+  "keywords": [
+    "ai-video",
+    "short-drama",
+    "storyboard",
+    "continuity",
+    "wan-3",
+    "seedance-2.5",
+    "minimax-h3",
+    "kling-3-omni",
+    "jianying",
+    "shot-manifest",
+    "ffmpeg",
+    "mcp"
+  ],
+  "skills": [
+    "./skills/dramake",
+    "./skills/dramake-en",
+    "./skills/dramake-novel-adapt",
+    "./skills/dramake-character-bible",
+    "./skills/dramake-storyboard",
+    "./skills/dramake-seedance25",
+    "./skills/dramake-wan3",
+    "./skills/dramake-minimax-h3",
+    "./skills/dramake-anti-slop-review",
+    "./skills/dramake-delivery-qa"
+  ]
+}

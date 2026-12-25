@@ -27,8 +27,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Run unit tests
+      - name: Run unit tests (including plugins, standalone sub-skills & README CLI)
         run: python3 -m unittest discover -s tests -v
+
+      - name: Run explicit suite upgrade checks (plugins, sub-skills, README CLI)
+        run: python3 -m unittest tests/test_plugins.py tests/test_subskills_standalone.py tests/test_readme_cli.py -v
 
       - name: Check bilingual documentation and version parity
         run: python3 scripts/check_bilingual.py
