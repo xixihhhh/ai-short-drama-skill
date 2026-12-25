@@ -32,3 +32,19 @@
 - Hero Insert：用高控制短模型生成 5–8 秒爪子抓住布环的微距镜头。
 
 执行入口由用户选择。
+
+## 可运行生产清单（离线校验）
+
+本目录随包提供完整生产清单：
+- [`block-manifest.csv`](block-manifest.csv) —— 3 个 30 秒写实长段（`B01`–`B03`，共 90.0 秒），含喜剧宏观目标与物理接触合同
+- [`shot-plan.csv`](shot-plan.csv) —— 12 个内部镜头（`PET01`–`PET12`），含完整 6 字段物理向量与 6 字段静音笑点合同
+- [`edit-timeline.csv`](edit-timeline.csv) —— 无缝衔接的 90.0 秒 9:16 主视频时间线
+
+克隆后可直接离线校验：
+
+```bash
+python3 scripts/validate_plan.py \
+  --block-manifest examples/standalone-90s/block-manifest.csv \
+  --shot-plan examples/standalone-90s/shot-plan.csv \
+  --timeline examples/standalone-90s/edit-timeline.csv
+```

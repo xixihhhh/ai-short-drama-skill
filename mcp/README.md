@@ -1,0 +1,69 @@
+# `dramake-mcp` — Zero-Dependency Local MCP Server
+
+`dramake-mcp` completes the **Open AI Video Suite** three-repo MCP triangle alongside [`clipforge-mcp`](https://github.com/xixihhhh/clipforge) and [`hotclip-mcp`](https://github.com/xixihhhh/hotclip).
+
+It is a **pure Python 3 stdlib** MCP stdio JSON-RPC 2.0 server (`mcp/dramake_mcp.py`, `0755`) with **zero third-party pip packages, zero cloud API keys, and zero telemetry**. Every tool directly delegates to Dramake's real offline scripts in `skills/dramake/scripts/` so CLI and MCP behavior stay 100% identical.
+
+## 6 Deterministic Tools
+
+| Tool | Backing Script | What It Does Offline |
+|---|---|---|
+| `init_project` | `skills/dramake/scripts/init_project.py` | Scaffolds `script` / `pack` / `full` project folders, isolates `deliverables/` from `qa/`, and strips QA tables (`clean_script`) |
+| `validate_plan` | `skills/dramake/scripts/validate_plan.py` | Cross-validates all 13 production CSVs (`project_dir` auto-discovery or explicit paths) plus `--delivery` SHA-256, speed & dissolve gates |
+| `estimate_cost` | `skills/dramake/scripts/estimate_cost.py` | Computes best, expected, and capped request counts and spend from `cost-plan.csv` before any paid API call |
+| `render_roughcut` | `skills/dramake/scripts/render_roughcut.py` | One-shot `out_dir` bundle producing `roughcut.mp4`, zero-CDN phone-frame `storyboard.html`, `edit.edl`, `jianying/`, and `shot-manifest.json` v1.0 |
+| `check_export` | `skills/dramake/scripts/check_export.py` | Verifies exported video display orientation (rotation + SAR), required audio, UTF-8 SRT bounds, and PySceneDetect hard-cut parity |
+| `reference_frames` | `skills/dramake/scripts/reference_frames.py` | Generates paged 12-frame per-cell timecoded review contact sheets through the final frame (`sheets`) or extracts exact decoded tail frames (`tail`) |
+
+## Quick MCP Client Setup
+
+Works out of the box with **Claude Code** (`.mcp.json`), **OpenAI Codex**, **Cursor**, and **OpenClaw** over standard MCP stdio (`2024-11-05` / `2025-03-26` newline-delimited JSON-RPC, plus automatic `Content-Length` framing fallback):
+
+```json
+{
+  "mcpServers": {
+    "dramake": {
+      "command": "python3",
+      "args": ["mcp/dramake_mcp.py"]
+    }
+  }
+}
+```
+
+> Run from the repository root (or replace `"mcp/dramake_mcp.py"` with the absolute path to `mcp/dramake_mcp.py`). Media tools (`render_roughcut`, `check_export`, `reference_frames`, and `validate_plan` with `delivery: true`) require local `ffmpeg` and `ffprobe` on `PATH`.
+
+## Pairing with Sibling Open AI Video Suite MCP Servers
+
+```json
+{
+  "mcpServers": {
+    "dramake": {
+      "command": "python3",
+      "args": ["mcp/dramake_mcp.py"]
+    },
+    "clipforge": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "--package",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
+        "clipforge-mcp"
+      ]
+    },
+    "hotclip": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "https://github.com/xixihhhh/hotclip/releases/download/v0.38.1/hotclip-mcp-0.38.1.tgz"
+      ]
+    }
+  }
+}
+```
+
+## Verify Locally
+
+```bash
+python3 mcp/dramake_mcp.py --version
+python3 -m unittest tests/test_mcp_server.py -v
+```

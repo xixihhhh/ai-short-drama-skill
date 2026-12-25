@@ -27,3 +27,23 @@
 - 对白容量，禁止反复解释；
 - 全场统一底噪和有连接的音乐结构；
 - 冷观众必须理解第二只碗为什么出现，以及关系发生了什么变化。
+
+## 可运行生产清单（离线校验）
+
+本目录随包提供完整生产清单：
+- [`block-manifest.csv`](block-manifest.csv) —— 4 个双时间尺度生成段（`B01`–`B04`，共 90.0 秒）
+- [`shot-plan.csv`](shot-plan.csv) —— 14 个内部镜头（`LA01`–`LA14`），含物理接触合同与说话人绑定
+- [`edit-timeline.csv`](edit-timeline.csv) —— 无缝衔接的 90.0 秒 9:16 主视频时间线
+- [`cost-plan.csv`](cost-plan.csv) —— `plan-only` 预估预算表
+
+克隆后可直接离线校验并估算请求量：
+
+```bash
+python3 scripts/validate_plan.py \
+  --block-manifest examples/live-action-90s/block-manifest.csv \
+  --shot-plan examples/live-action-90s/shot-plan.csv \
+  --timeline examples/live-action-90s/edit-timeline.csv \
+  --cost examples/live-action-90s/cost-plan.csv
+
+python3 scripts/estimate_cost.py examples/live-action-90s/cost-plan.csv
+```

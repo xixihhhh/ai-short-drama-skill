@@ -34,5 +34,11 @@
     "./skills/dramake-minimax-h3",
     "./skills/dramake-anti-slop-review",
     "./skills/dramake-delivery-qa"
-  ]
+  ],
+  "mcpServers": {
+    "dramake": {
+      "command": "python3",
+      "args": ["mcp/dramake_mcp.py"]
+    }
+  }
 }

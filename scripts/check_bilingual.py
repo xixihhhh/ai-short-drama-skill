@@ -49,6 +49,7 @@ def main() -> None:
         (ROOT / "CONTRIBUTING.md", ROOT / "CONTRIBUTING.en.md"),
         (ROOT / "benchmarks/tested-observations.md", ROOT / "benchmarks/tested-observations.en.md"),
         (ROOT / "evals/benchmark-report.md", ROOT / "evals/benchmark-report.en.md"),
+        (ROOT / "docs/evaluation.md", ROOT / "docs/evaluation.zh-CN.md"),
         (ROOT / "skills/dramake/SKILL.md", ROOT / "skills/dramake/SKILL.en.md"),
     ]
 
@@ -81,12 +82,42 @@ def main() -> None:
     readme_en = ROOT / "README.en.md"
     if not readme_en.is_file() or readme_en.stat().st_size == 0:
         errors.append("missing or empty README.en.md compatibility mirror")
+    elif readme_en.read_text(encoding="utf-8") != (ROOT / "README.md").read_text(encoding="utf-8"):
+        errors.append("README.en.md is out of sync with README.md")
 
-    # Structural H2 heading parity on key bilingual pairs
+    # Multilingual READMEs (JA / KO / ES) + 5-language switcher bar
+    multilingual_readmes = (
+        ROOT / "README.md",
+        ROOT / "README.zh-CN.md",
+        ROOT / "README.ja.md",
+        ROOT / "README.ko.md",
+        ROOT / "README.es.md",
+    )
+    switcher_tokens = (
+        "[English](README.md)",
+        "[简体中文](README.zh-CN.md)",
+        "[日本語](README.ja.md)",
+        "[한국어](README.ko.md)",
+        "[Español](README.es.md)",
+    )
+    for rpath in multilingual_readmes:
+        if not rpath.is_file() or rpath.stat().st_size == 0:
+            errors.append(f"missing or empty multilingual README: {rpath.name}")
+            continue
+        rtext = rpath.read_text(encoding="utf-8")
+        for token in switcher_tokens:
+            if token not in rtext:
+                errors.append(f"{rpath.name} missing language switcher entry {token}")
+
+    # Structural H2 heading parity on key bilingual & multilingual pairs
     heading_parity_pairs = (
         (ROOT / "README.md", ROOT / "README.zh-CN.md"),
+        (ROOT / "README.md", ROOT / "README.ja.md"),
+        (ROOT / "README.md", ROOT / "README.ko.md"),
+        (ROOT / "README.md", ROOT / "README.es.md"),
         (ROOT / "CHANGELOG.md", ROOT / "CHANGELOG.en.md"),
         (ROOT / "CONTRIBUTING.md", ROOT / "CONTRIBUTING.en.md"),
+        (ROOT / "docs/evaluation.md", ROOT / "docs/evaluation.zh-CN.md"),
         (ROOT / "evals/benchmark-report.md", ROOT / "evals/benchmark-report.en.md"),
         (ROOT / "skills/dramake/references/mcp-bridges.md", ROOT / "skills/dramake/references/en/mcp-bridges.md"),
     )
@@ -113,9 +144,17 @@ def main() -> None:
     if not re.search(rf"(?m)^version:\s*{re.escape(version)}\s*$", citation):
         errors.append(f"CITATION.cff version does not match SKILL {version}")
 
-    for readme in (ROOT / "README.md", ROOT / "README.zh-CN.md", ROOT / "README.en.md"):
+    for readme in (*multilingual_readmes, ROOT / "README.en.md"):
         if readme.is_file() and f"Skill-v{version}" not in readme.read_text(encoding="utf-8"):
             errors.append(f"README badge version mismatch: {readme.name}")
+
+    mcp_server_json = ROOT / "mcp/server.json"
+    if mcp_server_json.is_file():
+        mcp_meta = json.loads(mcp_server_json.read_text(encoding="utf-8"))
+        if mcp_meta.get("version") != version:
+            errors.append(f"mcp/server.json version does not match {version}")
+    else:
+        errors.append("missing mcp/server.json")
 
     # Modular sub-skill version parity
     for skill_name in MODULAR_SKILLS:

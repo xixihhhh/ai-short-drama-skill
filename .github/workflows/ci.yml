@@ -8,9 +8,12 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   validate:
-    name: Validate Dramake templates, tests, bilingual docs & package
+    name: Validate Dramake templates, MCP, evals, tests, multilingual docs & package
     runs-on: ubuntu-latest
 
     steps:
@@ -27,13 +30,23 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Run unit tests (including plugins, standalone sub-skills & README CLI)
+      - name: Validate structured evals schema and file references
+        run: python3 evals/check_evals.py
+
+      - name: Run unit tests (MCP server, evals, 6 example packs, plugins, sub-skills & CLI)
         run: python3 -m unittest discover -s tests -v
 
-      - name: Run explicit suite upgrade checks (plugins, sub-skills, README CLI)
-        run: python3 -m unittest tests/test_plugins.py tests/test_subskills_standalone.py tests/test_readme_cli.py -v
+      - name: Run explicit suite checks (MCP, evals, examples, plugins, sub-skills, README CLI)
+        run: >
+          python3 -m unittest
+          tests/test_mcp_server.py
+          tests/test_evals_schema.py
+          tests/test_examples.py
+          tests/test_plugins.py
+          tests/test_subskills_standalone.py
+          tests/test_readme_cli.py -v
 
-      - name: Check bilingual documentation and version parity
+      - name: Check bilingual & 5-language README documentation and version parity
         run: python3 scripts/check_bilingual.py
 
       - name: Validate all 13 production templates

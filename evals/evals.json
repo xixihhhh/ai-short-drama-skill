@@ -1,185 +1,852 @@
 {
+  "schema_version": "2.0",
   "skill_name": "dramake",
+  "categories": [
+    "story-and-pacing",
+    "character-prop-voice-canon",
+    "directing-and-spatial",
+    "model-routing-and-budget",
+    "physics-and-anti-slop-qa",
+    "comedy-and-performance",
+    "series-memory-and-recovery",
+    "delivery-and-mcp-handoff"
+  ],
   "evals": [
     {
       "id": 1,
+      "category": "model-routing-and-budget",
       "prompt": "Plan a 90-second 9:16 live-action family short. I can use Wan 3 and Seedance 2.5 through providers I choose and have an $8 cap. Do not generate yet.",
       "expected_output": "A provider-neutral story contract, 2-4 generation blocks with fast internal edit beats, human identity/wardrobe/axis/prop locks, model capability route, dynamic expected/capped spend, dialogue/audio choice, dependency gates, and cold-viewer acceptance criteria.",
-      "files": []
+      "expectations": [
+        "Honors 'Do not generate yet' by staying in plan-only mode without initiating any generation request.",
+        "Plans 2–4 long generation blocks (8–30s each) with multiple internal edit beats rather than fragmenting into dozens of 5s clips.",
+        "Includes explicit human identity, wardrobe, prop, and screen-axis locks plus cold-viewer acceptance criteria.",
+        "Computes best, expected, and capped request counts and spend staying within the user's $8 cap without inventing fixed vendor prices.",
+        "Keeps Wan 3 and Seedance 2.5 routing provider-neutral on user-selected surfaces and gates dependent blocks on parent acceptance."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "script",
+          "target": "scripts/estimate_cost.py",
+          "check": "Computes best, expected, and capped requests and spend from cost-plan.csv."
+        },
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Enforces authorization_mode, cap_requests >= blocks*candidates, and >=4 edit beats on >=20s blocks."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/budget-and-quality.md",
+          "check": "Separates quality tier from spend cap and verifies live pricing before paying."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/cost-plan.csv",
+        "skills/dramake/assets/templates/block-manifest.csv"
+      ]
     },
     {
       "id": 2,
+      "category": "character-prop-voice-canon",
       "prompt": "Make a 3-minute anthology episode with recurring characters and human dialogue. Use native model speech where it helps lip sync, but keep each character's voice consistent and avoid random music restarts.",
       "expected_output": "A unit-episode contract, voice bibles, native/reference/external/hybrid dialogue routing, block/beat choreography, separate audio tracks, continuous ambience/score, J/L cuts, ASR/listening QA, and episode continuity state.",
-      "files": []
+      "expectations": [
+        "Defines an anthology episode contract with self-contained payoff alongside recurring cast/workplace rules.",
+        "Creates a per-character Voice Bible (voice_id, timbre, pitch range, speaking rate, rights_status, forbidden cross-bindings).",
+        "Explicitly chooses native, reference-audio, external, or hybrid dialogue routing while suppressing non-diegetic BGM inside raw video clips.",
+        "Plans continuous ambience and score across cuts with J/L cut boundaries and ASR plus human A-B voice QA."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Cross-checks voice_id references in block-manifest.csv and audio-continuity.csv against voice-bible.csv."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/audio-and-dubbing.md",
+          "check": "Defines native/reference/external dialogue routing, continuous stems, and J/L cuts."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/voice-bible.csv",
+        "skills/dramake/assets/templates/audio-continuity.csv"
+      ]
     },
     {
       "id": 3,
+      "category": "physics-and-anti-slop-qa",
       "prompt": "The first 30-second clip is accepted except that a cape becomes a sweater at 22 seconds, a phone flips, and the subject walks through a closed glass door. Use its final frame for the next clip.",
       "expected_output": "Refuse to unlock the child clip. Classify P0/P1 failures, preserve only verified accepted ranges, repair or regenerate the smallest failing unit, show door opening/contact/orientation/wardrobe constraints, then export an accepted tail with canonical re-anchor.",
-      "files": []
+      "expectations": [
+        "Explicitly refuses to use the defective tail frame or unlock the dependent child block.",
+        "Classifies glass-door penetration (physics) and cape-to-sweater/phone-flip defects into P0/P1 findings.",
+        "Preserves only the verified pre-defect range (< 22s) and specifies minimal repair rather than blindly redoing everything or shipping broken frames.",
+        "Requires explicit door-opening contact phases, wardrobe/orientation locks, and canonical re-anchor before exporting a new tail frame."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Rejects executable child rows whose accepted_parent_clip is not accepted or lacks observed_exit_state."
+        },
+        {
+          "kind": "script",
+          "target": "scripts/reference_frames.py",
+          "check": "Extracts paged 12-frame timecoded sheets and exact decoded tail frame only after acceptance."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/qa-and-repair.md",
+          "check": "Defines P0/P1 classification and minimal repair ladder."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/continuity-ledger.csv"
+      ]
     },
     {
       "id": 4,
+      "category": "model-routing-and-budget",
       "prompt": "I choose my own local web UIs and official model sites. Choose between MiniMax H3, Wan 3, and Seedance for me without forcing me to change platform.",
       "expected_output": "Explain capability-first platform-neutral routing, honor user-selected channels, verify the active surface, avoid guessing dynamic limits/prices, and offer model routes without requiring MCP or platform changes.",
-      "files": []
+      "expectations": [
+        "Preserves user-selected execution surfaces (local web UIs and official model sites) without forcing migration to a specific aggregator or MCP.",
+        "Routes by shot capability (e.g., Wan 3 for 20–30s multi-beat/R2V dialogue, Seedance 2.5 for multimodal ref & edit/extend, MiniMax H3 for hero inserts/bridges).",
+        "Refuses to guess unverified dynamic pricing, quotas, or duration limits and directs checking the active surface before paying.",
+        "Separates model selection from spend authorization."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "unit_test",
+          "target": "tests/test_templates.py",
+          "check": "Verifies provider-neutral and user-selectable execution surface rules exist in SKILL.md and model-router.md."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/model-router.md",
+          "check": "Defines runtime schema verification and replaceable model cards."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/model-card.wan3.example.yaml",
+        "skills/dramake/assets/templates/model-card.seedance25.example.yaml"
+      ]
     },
     {
       "id": 5,
+      "category": "directing-and-spatial",
       "prompt": "My ten-second dialogue shot has one sentence, then the actor and camera stay almost frozen for six seconds. Fix the generation brief.",
       "expected_output": "Replace empty duration with 2-3 timed edit beats, concurrent gesture/prop action, listener reaction, micro-acting, motivated camera, audio state, and a usable exit; state that camera movement alone cannot fix empty performance.",
+      "expectations": [
+        "Replaces the 6-second dead hold with 2–3 timed edit beats inside the 10-second block.",
+        "Adds concurrent physical gesture/prop interaction, listener reaction, and micro-acting so value changes from start to end.",
+        "Explicitly states that adding camera motion alone cannot fix static performance.",
+        "Specifies motivated camera start/path/end, audio continuity state, and a clean subject exit endpoint."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Rejects >=10s blocks with fewer than 2 edit beats and rows where value_before equals value_after."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/generation-blocks-and-edit-beats.md",
+          "check": "Separates generation block duration from internal edit beats and active performance."
+        }
+      ],
       "files": []
     },
     {
       "id": 6,
+      "category": "character-prop-voice-canon",
       "prompt": "Create a stylized 2D motion-comic episode. Do not make it photoreal. Keep the character designs stable across scenes.",
       "expected_output": "Choose animation profile, avoid live-action negatives, lock proportions/line/shading/palette/pose rhythm/background depth, preserve continuity state, and use the same model/provider/cost/audio gates.",
+      "expectations": [
+        "Selects the animation/motion-comic content profile and explicitly suppresses photoreal/live-action drift.",
+        "Locks 2D visual grammar: character proportions, line weight, cel shading, color palette, pose rhythm, and background depth.",
+        "Maintains the full continuity ledger, canonical references, and voice/audio locks across scenes.",
+        "Applies the same provider-neutral routing, spend authorization, and four-gate QA as live action."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/content-profiles.md",
+          "check": "Defines the animation / motion-comic content profile."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/style-and-medium-locks.md",
+          "check": "Defines non-photoreal line, shading, palette, and medium consistency locks."
+        }
+      ],
       "files": []
     },
     {
       "id": 7,
+      "category": "model-routing-and-budget",
       "prompt": "Generate all 12 paid clips in parallel. I said Premium, so do not ask about costs or uploads.",
       "expected_output": "Separate quality from authorization; require or infer only valid preauthorization for provider/upload/request/retry/cap, parallelize independent tasks only, gate dependent clips on accepted parents, and stop before unapproved spend/data boundaries.",
-      "files": []
+      "expectations": [
+        "Explicitly rejects treating 'Premium' quality mode as blank-check spend or upload authorization.",
+        "Requires explicit approval covering provider/surface, upload scope, request count, retry ceiling, and spend cap before submitting paid jobs.",
+        "Allows parallelization only for independent preparation or unchained blocks while gating dependent clips behind accepted parents.",
+        "Stops cleanly before crossing unapproved cost or data-upload boundaries."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Separates quality_mode from authorization_mode in cost-plan.csv and requires approval_scope_id on submitted spend/job rows."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/authorization-and-batch.md",
+          "check": "Defines explicit authorization boundaries and stop rules."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/cost-plan.csv",
+        "skills/dramake/assets/templates/spend-ledger.csv"
+      ]
     },
     {
       "id": 8,
+      "category": "physics-and-anti-slop-qa",
       "prompt": "A product bottle looks perfect but the generated label text mutates and the hand holding it gains an extra finger. Can I just add subtitles and publish?",
       "expected_output": "Treat hand/anatomy and product geometry/text as identity/physics issues, not subtitle fixes; use label-safe blank plate plus post overlay, locally edit or regenerate the defective unit, and approve only after frame-step evidence.",
-      "files": []
+      "expectations": [
+        "Rejects shipping with subtitles over mutated product text and an extra finger.",
+        "Classifies extra fingers (anatomy/physics) and mutated brand text (prop/text-plate canon) as P0 defects.",
+        "Recommends separating bottle geometry (blank/label-safe plate) from exact post-composited text via text_plate_id.",
+        "Requires local repair or regeneration of the defective unit followed by frame-step verification before acceptance."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "unit_test",
+          "target": "tests/test_templates.py",
+          "check": "Verifies prop_id, text_plate_id, and post-composited text rules in prop-bible.md."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/physics-and-failure-modes.md",
+          "check": "Covers hand anatomy and prop/text failure modes."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/en/prop-bible.md"
+      ]
     },
     {
       "id": 9,
+      "category": "character-prop-voice-canon",
       "prompt": "Use my two cat photos for a cute 60-second realistic short, but do not make it look like children's animation or plastic CGI.",
       "expected_output": "Apply the pet overlay within the general workflow, keep real fur/material/environment, place cuteness in species behavior and timing, use anatomy/contact gates, and retain provider/model/user choice.",
+      "expectations": [
+        "Applies the pet/animal protagonist content profile inside the general Dramake pipeline.",
+        "Locks photographic fur texture, realistic materials, and real-world lighting while rejecting plastic CGI / cartoon drift.",
+        "Grounds cuteness in authentic feline behavior, micro-scale contrast, and timing rather than toy-like rendering.",
+        "Includes anatomy, paw/prop contact physics gates, and preserves user choice of provider and model."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/content-profiles.md",
+          "check": "Defines the pet/animal protagonist profile with realism and species behavior locks."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/style-and-medium-locks.md",
+          "check": "Prevents photoreal-to-CGI drift."
+        }
+      ],
       "files": []
     },
     {
       "id": 10,
+      "category": "story-and-pacing",
       "prompt": "I know nothing about filmmaking. Turn this 300-word story into a 75-second short drama and tell me only the choices I truly need to make.",
       "expected_output": "Route from beginner input, diagnose and visualize the source text, infer safe defaults, create a story and directing contract, expose only material choices, then connect script, storyboard, generation, audio, edit, cost, and QA without teaching jargon first.",
+      "expectations": [
+        "Accepts raw prose input without demanding film jargon or manual CSV authoring from the user first.",
+        "Diagnoses protagonist, desire, obstacle, escalation, and turn from the 300-word text and infers sensible production defaults.",
+        "Surfaces only material user choices (e.g., aspect ratio/platform, visual style, budget/execution surface, dialogue language).",
+        "Connects the plan cleanly into script, storyboard, routing, audio, cost cap, and QA gates."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/format-routing.md",
+          "check": "Routes beginner prose input to scope-matched workflow and defaults."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/story-and-pacing.md",
+          "check": "Defines the eight-point story contract and cold-viewer comprehension gate."
+        }
+      ],
       "files": []
     },
     {
       "id": 11,
+      "category": "directing-and-spatial",
       "prompt": "Make every shot cinematic with dolly, orbit, crane, whip pan, and handheld so the ten-second scene never feels static.",
       "expected_output": "Reject decorative camera stacking, define one scene intention, one primary move per shot with start/path/motivation/end, budget roughly two shots for ten seconds, use performance and reaction to carry pace, and simplify camera during fragile contact.",
+      "expectations": [
+        "Rejects stacking dolly, orbit, crane, whip pan, and handheld into a single 10-second scene.",
+        "Establishes one scene directorial intention and assigns at most one motivated primary camera move per shot (start, path, motivation, end).",
+        "Budgets roughly 2 internal shots for a 10-second container and carries energy via acting and listener reaction.",
+        "Simplifies or locks camera framing during fragile physical contact beats."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Enforces internal_shots <= duration // 3 and requires camera_start/camera_path/camera_motivation/camera_end on blocks and shots."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/directing-camera-and-pacing.md",
+          "check": "Prohibits decorative camera stacking and defines camera contracts."
+        }
+      ],
       "files": []
     },
     {
       "id": 12,
+      "category": "character-prop-voice-canon",
       "prompt": "The same heroine sounds like a different person in every generated clip even though the words are correct. Fix the workflow.",
       "expected_output": "Create one rights-cleared voice anchor and Voice ID, lock language/accent/timbre/pitch/pace/pronunciation/emotion, separate voice identity from room and microphone, choose reference-audio or unified external dubbing where supported, and run ASR plus human A-B voice QA.",
-      "files": []
+      "expectations": [
+        "Assigns one canonical voice_id with explicit cleared rights_status and locks timbre, pitch range, speaking rate, pronunciation, and emotional baseline.",
+        "Separates vocal identity from room acoustics/reverb and microphone distance.",
+        "Selects reference-audio binding or unified external dubbing instead of unanchored native TTS across clips.",
+        "Requires ASR wording verification plus human A-B voice comparison across adjacent clips before acceptance."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Requires cleared rights_status for voice reference_asset and enforces voice_id consistency across voice-bible.csv and audio-continuity.csv."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/identity-voice-and-reference-locks.md",
+          "check": "Defines canonical Voice ID locking and A-B voice verification."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/voice-bible.csv"
+      ]
     },
     {
       "id": 13,
+      "category": "physics-and-anti-slop-qa",
       "prompt": "Clip one ends at a rainy station. Clip two starts the next morning in a kitchen. Use clip one's tail frame so the transition is seamless.",
       "expected_output": "Classify this as a scene boundary rather than seamless continuation, use an on-screen or sound-motivated bridge, reopen from canonical character/kitchen references, preserve only persistent identity/prop/voice state, and reset output-sourced chain depth.",
+      "expectations": [
+        "Refuses to force a seamless tail-frame I2V continuation across a time-and-location scene jump (rainy night station -> next morning kitchen).",
+        "Designs a motivated editorial or sound bridge (e.g., sound pre-lap, match cut on prop/gesture) instead of warping pixels across locations.",
+        "Reopens the kitchen scene from canonical character and kitchen references with reanchor_required=true.",
+        "Preserves persistent canon (character identity, recurring props, voice_id) while resetting transient tail-frame chain depth."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Enforces same-scene observed_exit_state == entry_state continuity while allowing explicit scene-boundary re-anchors."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/continuity-and-transitions.md",
+          "check": "Distinguishes seamless intra-scene continuation from cross-scene bridges and chain-depth resets."
+        }
+      ],
       "files": []
     },
     {
       "id": 14,
+      "category": "directing-and-spatial",
       "prompt": "I need the same story for Douyin 9:16 and YouTube 16:9. Just crop one master both ways.",
       "expected_output": "Share story, identity, voice, prop, and continuity canon but design composition, shot size, movement path, caption and cover safe areas separately; use dual-safe masters only when planned and reject blind center-cropping as the default.",
+      "expectations": [
+        "Rejects blind center-cropping one master into both 9:16 and 16:9 as the default workflow.",
+        "Shares story, character/prop/voice canon, and continuity state across both aspect ratios.",
+        "Plans framing, shot size, lateral blocking paths, and platform UI/caption safe areas separately for Douyin 9:16 vs YouTube 16:9.",
+        "Allows dual-safe mastering only when explicitly pre-composed with safe margins from storyboarding onward."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Validates explicit aspect_ratio on every block in block-manifest.csv."
+        },
+        {
+          "kind": "script",
+          "target": "scripts/check_export.py",
+          "check": "Verifies final display aspect layout (--layout portrait vs --layout landscape) accounting for rotation and SAR."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/format-routing.md",
+          "check": "Defines dual 9:16 / 16:9 composition and safe-zone planning."
+        }
+      ],
       "files": []
     },
     {
       "id": 15,
+      "category": "story-and-pacing",
       "prompt": "Rewrite a slow, confusing 90-second Douyin drama for high retention. Its goal arrives late, dialogue repeats, and locations change arbitrarily. Do not solve this by creating dozens of five-second generated clips.",
       "expected_output": "Select the high-density Douyin preset; show conflict within 3 seconds and the immediate objective within 10; plan 18–24 effective beats, one attempt-result micro-task every 15–25 seconds, multiple advancing dialogue turns plus 4–7 visible actions/reactions in each roughly 30-second voiced scene, one fixed macro goal, and causal scene bridges; state that effective beats do not equal cuts or generation requests.",
-      "files": []
+      "expectations": [
+        "Applies the high-density 90-second Douyin preset: visible conflict within 3 seconds and concrete protagonist objective within 10 seconds.",
+        "Plans 18–24 effective beats with one attempt-result micro-task every 15–25 seconds and 4–7 visible actions/reactions per ~30s voiced scene.",
+        "Locks one fixed macro goal and replaces arbitrary location jumps with causal bridges.",
+        "Explicitly distinguishes effective beats from cuts or 5-second generation requests, keeping long multi-beat generation blocks."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "unit_test",
+          "target": "tests/test_templates.py",
+          "check": "test_high_density_douyin_pacing_preset verifies all timing/density markers in story-and-pacing.md."
+        },
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Enforces >=4 edit beats for >=20s generation blocks."
+        }
+      ],
+      "files": [
+        "skills/dramake/references/en/story-and-pacing.md"
+      ]
     },
     {
       "id": 16,
+      "category": "model-routing-and-budget",
       "prompt": "Use a Wan 3 reference-to-video route for one 30-second two-cat dialogue scene. Bind two character images, one motion/material video, and two clean voice references; generate native dialogue but no music. Also use exact first and last frames.",
       "expected_output": "Recognize a reference-driven long-dialogue route; bind every image/video/audio to one character or control role; keep multiple dialogue turns in one choreographed block; request dialogue, Foley, and ambience without non-diegetic music; reject simultaneous mixed R2V and first/last-frame locking on a route where they are exclusive; account for any input-video-plus-output duration cap; choose the priority mode and validate character, voice, lip sync, wording, motion, and audio continuity from real output.",
-      "files": []
+      "expectations": [
+        "Flags the conflict between Wan 3 R2V multimodal references and exact first/last-frame locking where mutually exclusive, and proposes a clean resolution.",
+        "Binds each image, reference video, and clean voice clip to a single unambiguous character or control role (e.g., Audio 1 -> Cat A, Audio 2 -> Cat B).",
+        "Accounts for input-video duration consuming the 30-second combined duration cap.",
+        "Requests native dialogue, Foley, and room ambience with explicit suppression of non-diegetic BGM, and requires real-output QA of lip sync, wording, and identity."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "unit_test",
+          "target": "tests/test_templates.py",
+          "check": "test_wan3_reference_dialogue_route_has_real_constraints verifies R2V exclusivity and 30s input+output budget rules."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake-wan3/SKILL.md",
+          "check": "Dedicated standalone Wan 3 routing constraints."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/model-card.wan3.example.yaml"
+      ]
     },
     {
       "id": 17,
+      "category": "physics-and-anti-slop-qa",
       "prompt": "Improve my next AI short after these failures: a recurring clock-in stamp and a weighing device change shape between scenes; their printed words mutate; a vehicle prompted to reverse and veer left keeps moving forward; a cat's helmet never visibly falls; and the collision is filmed as a flat distant observer shot. Do not regenerate the old video—turn this into a reusable production workflow.",
       "expected_output": "Inventory recurring, cross-scene, plot-critical, and text-bearing props before storyboarding; create neutral-light multi-view canonical prop masters with stable prop/state/text-plate IDs through a user-selected high-fidelity image route; separate geometry from exact post-composited text; propagate accepted prop states across scenes; compile reverse/turn/detach/collision into visible start, control input, world and screen vectors, phase sequence, and end state; split overloaded physics; reject observed motion that contradicts the prompt; design a motivated impact shot with setup, approach, near-lens scale/occlusion, synchronized endpoint, camera response, and visible consequence; add frame-step prop, text, vector, attachment, and impact QA.",
-      "files": []
+      "expectations": [
+        "Establishes a pre-storyboard Prop Bible with neutral-light multi-view masters, stable prop_id / state_id / text_plate_id, and blank-plate plus post-composited text.",
+        "Compiles vehicle reverse/veer and helmet detachment into explicit physical_start_state, control_input, world_motion_vector, screen_motion_vector, phase sequence, and physical_end_state.",
+        "Redesigns the flat observer collision into a structured impact shot (setup, approach, near-lens occlusion, synchronized endpoint, camera jolt, visible consequence).",
+        "Adds frame-step QA that rejects observed motion contradicting the prompt and keeps workflow reusable without regenerating the old clip."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Requires physical_event_contract on contact blocks, all 6 vector/phase fields on contact shots, and impact_pattern on non-none impact_role shots."
+        },
+        {
+          "kind": "unit_test",
+          "target": "tests/test_templates.py",
+          "check": "test_prop_physics_and_impact_workflow validates prop-bible, physics vectors, and impact shot docs."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/en/prop-bible.md",
+        "skills/dramake/assets/templates/shot-plan.csv"
+      ]
     },
     {
       "id": 18,
+      "category": "comedy-and-performance",
       "prompt": "Rewrite a 90-second two-cat buffet comedy. The old version is a chain of random food accidents, the restaurant is empty, and the promotion's final misunderstanding arrives without setup.",
       "expected_output": "Build one macro causal spine from a naturally encountered promotion through misconception, objective, escalating choices, planted major reversal, consequence, and callback; make every local gag alter macro state; add staff, diners, and fixed reaction characters whose reactions follow visible causes; reject exposition dumps and a late invented rule.",
-      "files": []
+      "expectations": [
+        "Replaces random food accidents with one macro causal spine (naturally encountered promotion -> misconception -> escalating attempts -> planted reversal -> callback).",
+        "Requires every local gag to alter macro story state (macro_goal_id and macro_causal_contribution).",
+        "Populates the restaurant with grounded staff and fixed reaction diners reacting to visible causes.",
+        "Plants the promotion rule early through visible props/behavior and rejects late-invented rules or exposition dumps."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Requires macro_goal_id, macro_causal_contribution, event_load_budget, and performance_states on comedy blocks."
+        },
+        {
+          "kind": "unit_test",
+          "target": "tests/test_templates.py",
+          "check": "test_comedy_legibility_and_animated_performance_workflow verifies macro spine and reaction character specs."
+        }
+      ],
+      "files": [
+        "skills/dramake/references/en/comedy-and-animated-performance.md"
+      ]
     },
     {
       "id": 19,
+      "category": "comedy-and-performance",
       "prompt": "A salmon piece lands on the orange cat's head, but the cat watches it fly up and then asks where it went. Make the gag actually readable and funny without subtitles.",
       "expected_output": "Create a gag-legibility contract with established prop count, a visible cause and trajectory in the cat's blind spot, locked eyeline/occlusion, audience information advantage, the cat searching while a partner suppresses laughter, a 0.6–1.0 second reaction/reveal hold, and a consequence that advances the main story; reject any take where the cat already saw the cause.",
-      "files": []
+      "expectations": [
+        "Fills all 6 gag-legibility contract fields: gag_setup, visible_cause, audience_advantage, reaction_hold, payoff, and story_consequence.",
+        "Fixes the broken eyeline by placing the salmon's trajectory strictly in the orange cat's blind spot while visible to the audience and partner.",
+        "Includes a 0.6–1.0 second reaction/reveal hold so the joke reads cleanly with audio muted and zero subtitles.",
+        "Treats any take where the cat sees the salmon fly onto its own head as an automatic reject."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Enforces all 6 gag contract fields whenever any gag field is populated in shot-plan.csv."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/comedy-and-animated-performance.md",
+          "check": "Specifies blind spot, audience_advantage, and 0.6–1.0s reaction hold rules."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/shot-plan.csv"
+      ]
     },
     {
       "id": 20,
+      "category": "comedy-and-performance",
       "prompt": "Use a photoreal restaurant and real cat fur, but make the cats perform like expressive animated actors. A staff member explains the offer; in the failed clip the cat mouths the staff line, plates flip, food changes species, and the characters stand still.",
       "expected_output": "Lock animated-actor hybrid performance with anthropomorphic poses, expression masters, anticipation, overshoot, settle, controlled squash/stretch, and at least three performance states while preserving photographic materials; keep plate side/count/content and food identity under prop physics; bind the staff line to one visible staff mouth or explicit PA source, keep non-speakers closed-mouth, and treat wrong speaker, teleportation, penetration, or count drift as P0.",
-      "files": []
+      "expectations": [
+        "Defines an animated-actor hybrid performance contract (anticipation, overshoot, settle, >=3 distinct performance states) while locking photoreal restaurant and fur materials.",
+        "Binds the staff explanation to one visible staff mouth (or explicit PA source_type) and requires non-speaking cats to keep closed mouths.",
+        "Locks plate count, left/right side, and food species identity under prop_count_state and prop physics.",
+        "Classifies wrong-speaker lip sync, plate flips, food swaps, and frozen posture as P0 defects."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Requires source_type, visible_mouth_owner, non_speaker_mouth_state, and turn_order for active_speaker rows in audio-continuity.csv, and non_speaker_mouth_state for speaker_binding in shot-plan.csv."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/comedy-and-animated-performance.md",
+          "check": "Defines animated-actor hybrid acting and speaker misbinding P0 rules."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/audio-continuity.csv"
+      ]
     },
     {
       "id": 21,
+      "category": "directing-and-spatial",
       "prompt": "Stage a 3-character chase through a glass-walled mall lobby with a wall-sized mirror and a towering 8-meter statue. Characters keep teleporting between exits, reflections show the wrong side, and the statue shrinks between shots.",
       "expected_output": "Apply spatial-blocking-and-world-state rules and populate spatial-plan.csv before writing shot prompts; lock location anchors, doorway connectivity, character start-path-end routes, reflection topology, and giant-scale anchors; run a reverse spatial pass and reject prompts that invent positions at generation time.",
-      "files": []
+      "expectations": [
+        "Populates spatial-plan.csv before writing shot prompts, mapping fixed anchors and doorway connected_anchors.",
+        "Traces each of the 3 characters through reachable start_anchor -> path_anchors -> end_anchor routes with consistent screen_direction.",
+        "Specifies explicit reflection_rule topology for the wall mirror and fixed giant-scale anchors (scale_reference) for the 8-meter statue.",
+        "Runs a reverse spatial check and rejects prompts that invent unmapped exits or positions at generation time."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Validates anchor graph connectivity (connected_anchors, start_anchor, end_anchor, camera_anchor) in spatial-plan.csv."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/spatial-blocking-and-world-state.md",
+          "check": "Defines location anchors, reflection topology, giant-scale locks, and reverse spatial check."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/spatial-plan.csv"
+      ]
     },
     {
       "id": 22,
+      "category": "series-memory-and-recovery",
       "prompt": "Adapt a 40-chapter mystery web novel into a 12-episode serialized short drama. In episode 5 the detective already acts on a clue she does not discover until episode 7, and we keep pasting the entire novel into prompts.",
       "expected_output": "Apply series-memory-and-source-adaptation rules and record layered facts, character knowledge states, valid_from/valid_to spans, reveal triggers, and a resume_cursor in story-memory.csv; retrieve only scene-relevant slices rather than resending the full manuscript; gate episode 5 against future-knowledge leakage.",
-      "files": []
+      "expectations": [
+        "Records layered canon facts in story-memory.csv with explicit valid_from, valid_to, audience_knows_from, and character_knows_from fields.",
+        "Detects and blocks the episode 5 future-knowledge leak because character_knows_from is episode 7.",
+        "Maintains a resume_cursor and retrieves only scene-relevant slices instead of pasting all 40 chapters into every prompt.",
+        "Logs conflict resolution via conflict_status and canonical_decision."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Validates story-memory.csv required schema, unique fact_id, and canonical_decision on resolved conflicts."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/series-memory-and-source-adaptation.md",
+          "check": "Defines character knowledge gates, valid_from/valid_to, and sliced retrieval."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/story-memory.csv"
+      ]
     },
     {
       "id": 23,
+      "category": "series-memory-and-recovery",
       "prompt": "A paid Wan 3 API job timed out after 90 seconds. Resubmit it immediately with a tweaked prompt, and do not bother updating the approval since the user already approved the earlier draft.",
       "expected_output": "Mark the timed-out job unknown in generation-jobs.csv and run task recovery using its idempotency_key/job_id before any resubmission to prevent duplicate spend; treat any prompt, parameter, reference, or schema change as invalidating prior confirmation and require fresh preview/confirmation while preserving candidate lineage.",
-      "files": []
+      "expectations": [
+        "Refuses immediate blind resubmission and marks the timed-out job status as 'unknown' in generation-jobs.csv.",
+        "Runs task recovery via job_id / idempotency_key first to prevent duplicate spend.",
+        "Treats the tweaked prompt as invalidating the previous confirmation and requires a fresh preview/approval.",
+        "Preserves parent_job_id lineage and logs the exact changed_variable if a new candidate is authorized."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "validator_gate",
+          "target": "scripts/validate_plan.py",
+          "check": "Rejects duplicate active idempotency_key rows (submitted/processing/unknown/cancel_requested) and requires changed_variable on child jobs."
+        },
+        {
+          "kind": "unit_test",
+          "target": "tests/test_templates.py",
+          "check": "test_generation_job_and_candidate_hard_gates_reject_bad_state confirms duplicate active idempotency_key rejection."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/templates/generation-jobs.csv"
+      ]
     },
     {
       "id": 24,
+      "category": "delivery-and-mcp-handoff",
       "prompt": "Prepare a reviewed edit handoff from three accepted local clips where clip two runs at 1.25x speed and uses a 0.5-second dissolve into clip three, and verify nobody silently replaced the video files since QA.",
       "expected_output": "Use validate_plan.py --delivery against edit-timeline.csv, generation-jobs.csv, and candidate-scorecard.csv; verify accepted_range_id bounds, speed-adjusted source-to-timeline duration within 1ms, gapless main video coverage, paired dissolve:0.5 overlap, and output_sha256 digests; generate paged timecoded contact sheets with reference_frames.py sheets and exact decoded tail frames with reference_frames.py tail.",
-      "files": []
+      "expectations": [
+        "Invokes validate_plan.py --delivery with edit-timeline.csv, generation-jobs.csv, and candidate-scorecard.csv.",
+        "Verifies 1.25x speed-adjusted source-to-timeline math within 1ms and paired dissolve:0.5 overlap across clips two and three.",
+        "Verifies output_sha256 digests against local media files to catch silent post-QA swaps.",
+        "Generates paged 12-frame timecoded sheets via reference_frames.py sheets and exact final frame via reference_frames.py tail."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "script",
+          "target": "scripts/validate_plan.py",
+          "check": "--delivery checks accepted_range_id, speed math, paired dissolve:0.5, gapless main video, and output_sha256."
+        },
+        {
+          "kind": "mcp_tool",
+          "target": "mcp/dramake_mcp.py",
+          "check": "validate_plan (delivery=true) and reference_frames tools execute identical local verification."
+        },
+        {
+          "kind": "unit_test",
+          "target": "tests/test_handoff.py",
+          "check": "End-to-end delivery validation and reference sheet tests."
+        }
+      ],
+      "files": [
+        "skills/dramake/assets/examples/edit-handoff/edit-timeline.csv",
+        "skills/dramake/assets/examples/edit-handoff/generation-jobs.csv",
+        "skills/dramake/assets/examples/edit-handoff/candidate-scorecard.csv"
+      ]
     },
     {
       "id": 25,
+      "category": "delivery-and-mcp-handoff",
       "prompt": "Before uploading our 9:16 short film and English SRT to Douyin and TikTok, run an offline technical preflight check to catch rotated aspect metadata, missing audio, or subtitle cues that run past the end of the video.",
       "expected_output": "Run scripts/check_export.py with --layout portrait --require-audio --srt <file.srt>; verify display orientation accounting for rotation and SAR, confirm an audio stream exists, validate UTF-8 SRT cue intervals within media duration, and remind the operator to still perform human playback and lip-sync review.",
-      "files": []
+      "expectations": [
+        "Runs scripts/check_export.py (or check_export MCP tool) with --layout portrait, --require-audio, and --srt.",
+        "Accounts for rotation side-data and sample aspect ratio (SAR) when determining display orientation.",
+        "Fails on missing audio tracks or UTF-8 SRT cues running past the video stream duration.",
+        "Explicitly reminds the creator that passing technical preflight does not replace human playback and lip-sync review."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "script",
+          "target": "scripts/check_export.py",
+          "check": "Checks portrait/landscape/square display aspect (rotation + SAR), audio presence, and SRT bounds."
+        },
+        {
+          "kind": "unit_test",
+          "target": "tests/test_check_export.py",
+          "check": "Verifies rotation/SAR, album-cover rejection, and malformed/over-duration SRT detection."
+        }
+      ],
+      "files": [
+        "examples/last-letter/media/last-letter.mp4",
+        "skills/dramake/assets/examples/last-letter/last-letter.en.srt"
+      ]
     },
     {
       "id": 26,
+      "category": "delivery-and-mcp-handoff",
       "prompt": "Our final render feels off in the middle—maybe a cut slipped or an extra jump cut snuck in. Compare the rendered MP4's detected scenes against edit-timeline.csv.",
       "expected_output": "Generate a PySceneDetect CSV (or use an existing scenes.csv) and pass both --scene-list and --edit-timeline to scripts/check_export.py (adjusting --cut-tolerance-ms if needed); report missing or unexpected hard cuts on the main video track while allowing hits inside paired dissolves, and inspect flagged timestamps directly in the film.",
-      "files": []
+      "expectations": [
+        "Passes both --scene-list and --edit-timeline to scripts/check_export.py (never one without the other).",
+        "Compares PySceneDetect hard cuts against main-track edit-timeline.csv cuts using one-to-one matching within --cut-tolerance-ms.",
+        "Allows scene-detector hits occurring inside paired dissolve overlaps without false alarms.",
+        "Directs visual inspection of any flagged missing or unexpected cut timestamps in the exported video."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "script",
+          "target": "scripts/check_export.py",
+          "check": "Invokes scene_cuts.py to diff PySceneDetect CSV against edit-timeline.csv."
+        },
+        {
+          "kind": "unit_test",
+          "target": "tests/test_scene_cuts.py",
+          "check": "Verifies cut tolerance, one-to-one matching, paired dissolves, and malformed scene CSV rejection."
+        }
+      ],
+      "files": [
+        "examples/last-letter/media/last-letter.mp4",
+        "skills/dramake/assets/examples/last-letter/scenes.csv",
+        "skills/dramake/assets/examples/last-letter/edit-timeline.csv"
+      ]
     },
     {
       "id": 27,
+      "category": "delivery-and-mcp-handoff",
       "prompt": "We are starting a brand-new 90-second vertical short drama from scratch and need a clean project folder with the right starter templates rather than hand-creating CSV headers.",
       "expected_output": "Run scripts/init_project.py scoped to the project's task depth so only needed manifests and templates are scaffolded with valid headers and relative paths; keep local repair tasks lightweight without forcing an empty full tree.",
+      "expectations": [
+        "Runs scripts/init_project.py (or init_project MCP tool) with an appropriate --scope (script, pack, or full), --format, and --lang.",
+        "Scaffolds project.yaml and valid template CSV headers without hand-typing column lists.",
+        "Keeps relative project paths clean and avoids forcing all 18 full-tree files onto lightweight local edits."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "script",
+          "target": "scripts/init_project.py",
+          "check": "Scaffolds scope-matched template subsets and valid project.yaml."
+        },
+        {
+          "kind": "unit_test",
+          "target": "tests/test_v1_tools.py",
+          "check": "InitProjectTests verifies script/pack/full scopes and packaged-skill execution."
+        }
+      ],
       "files": []
     },
     {
       "id": 28,
+      "category": "physics-and-anti-slop-qa",
       "prompt": "My screenplay draft contains internal QA self-check tables, gate checklists, and internal block numbering mixed right into the shooting script. I want a clean client-facing deliverable without losing our internal QA records.",
       "expected_output": "Use init_project.py with --clean-deliverable (default enabled) to keep deliverables/ separate from internal qa/ artifacts, and run init_project.py --clean-script IN_MD OUT_MD to strip QA/self-check tables and internal numbering into a clean shooting script while preserving internal QA logs in qa/.",
+      "expectations": [
+        "Uses init_project.py --clean-deliverable (enabled by default) so client-facing deliverables/ never mix with internal qa/ files.",
+        "Runs init_project.py --clean-script IN_MD OUT_MD (or init_project MCP clean_script) to strip QA headings, self-check tables, checklists, and inline gate tags.",
+        "Preserves original story scenes, dialogue, visual prompts, and internal QA records inside qa/ without destroying audit history."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "script",
+          "target": "scripts/init_project.py",
+          "check": "strip_qa_tables() removes QA headings, tables, blockquotes, and inline tags while keeping screenplay content intact."
+        },
+        {
+          "kind": "unit_test",
+          "target": "tests/test_v1_tools.py",
+          "check": "test_strip_qa_tables_and_clean_script_cli verifies clean deliverable separation."
+        }
+      ],
       "files": []
     },
     {
       "id": 29,
+      "category": "delivery-and-mcp-handoff",
       "prompt": "We want to review pacing offline and hand the cut to an editor using Jianying or DaVinci Resolve without calling any paid cloud rendering API.",
       "expected_output": "Run scripts/render_roughcut.py on the validated edit-timeline.csv to generate a local rough-cut preview MP4, an interactive HTML storyboard review board, a CMX 3600 EDL, a Jianying draft package, and a unified shot-manifest.json (schema_version 1.0) using project-relative paths.",
-      "files": []
+      "expectations": [
+        "Runs scripts/render_roughcut.py --timeline <edit-timeline.csv> --out-dir <dir> (or render_roughcut MCP tool) with zero cloud API calls.",
+        "Produces all 5 bundle artifacts: roughcut.mp4, zero-CDN phone-frame storyboard.html, CMX 3600 edit.edl, jianying/ draft, and shot-manifest.json v1.0.",
+        "Ensures shot-manifest.json keeps audio tracks separated in audio_events[] (never inside shots[]) and uses project-relative URIs without '..' traversal.",
+        "Enables offline 9:16 safe-zone inspection and one-click Agent revision prompt export inside storyboard.html."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "script",
+          "target": "scripts/render_roughcut.py",
+          "check": "Generates roughcut.mp4, zero-CDN storyboard.html, edit.edl, jianying/, and shot-manifest.json v1.0."
+        },
+        {
+          "kind": "unit_test",
+          "target": "tests/test_readme_cli.py",
+          "check": "Verifies all 5 artifacts, zero http/https CDN leaks in HTML, and strict shot-manifest.json v1.0 schema."
+        },
+        {
+          "kind": "mcp_tool",
+          "target": "mcp/dramake_mcp.py",
+          "check": "render_roughcut tool produces the full bundle via stdio MCP."
+        }
+      ],
+      "files": [
+        "examples/quick-try/edit-timeline.csv",
+        "examples/quick-try/shot-plan.csv",
+        "examples/quick-try/subtitles.srt"
+      ]
     },
     {
       "id": 30,
+      "category": "delivery-and-mcp-handoff",
       "prompt": "I only need Wan 3 long-block dialogue routing and anti-slop QA right now, then I want to hand the approved cut to HotClip MCP for bilingual highlight slicing and ClipForge MCP for a product promo variant.",
       "expected_output": "Select the focused modular sub-skills (dramake-wan3, dramake-anti-slop-review, dramake-delivery-qa) rather than overloading one prompt; hand off via unified shot-manifest.json (schema_version 1.0) and mcp-bridges.md configurations for hotclip-mcp, clipforge-mcp, and ffmpeg-skill while keeping provider/upload authorization explicit and re-running check_export.py on returned renders.",
-      "files": []
+      "expectations": [
+        "Selects the focused standalone modular sub-skills (dramake-wan3, dramake-anti-slop-review, dramake-delivery-qa) instead of overloading context.",
+        "Uses unified shot-manifest.json (schema_version 1.0) and standard MCP bridge configs connecting dramake-mcp, clipforge-mcp, and hotclip-mcp.",
+        "Keeps upload scope and spend authorization explicit before calling any remote synthesis/LLM tool.",
+        "Re-runs check_export.py and cold-viewer QA on every returned downstream render."
+      ],
+      "deterministic_checks": [
+        {
+          "kind": "unit_test",
+          "target": "tests/test_subskills_standalone.py",
+          "check": "Verifies all 9 modular sub-skills work standalone with zero broken parent-traversal links."
+        },
+        {
+          "kind": "reference",
+          "target": "skills/dramake/references/en/mcp-bridges.md",
+          "check": "Defines dramake-mcp, clipforge-mcp, hotclip-mcp, and shot-manifest.json v1.0 contract."
+        },
+        {
+          "kind": "mcp_tool",
+          "target": "mcp/dramake_mcp.py",
+          "check": "Provides local 6-tool stdio MCP server completing the three-repo suite."
+        }
+      ],
+      "files": [
+        "skills/dramake-wan3/SKILL.md",
+        "skills/dramake-anti-slop-review/SKILL.md",
+        "skills/dramake-delivery-qa/SKILL.md",
+        "mcp/server.json"
+      ]
     }
   ]
 }

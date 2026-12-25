@@ -1,0 +1,5 @@
+event_id,track_type,block_id,job_id,source_uri,source_in_s,source_out_s,timeline_in_s,timeline_out_s,speed,frame_transform,transition_in,transition_out,audio_route,caption_id,title_layer_id,grade_id,accepted_range_id,provenance_note,qa_status,track_id
+E01,video,B01,J_LA_01,media/b01_unclaimed_bowl.mp4,0,24,0,24,1,fit,cut,cut,mix,C01,,G_WARM_NIGHT,R_B01_FULL,B01 hook: server places second bowl and hides as bell rings,planned,main
+E02,video,B02,J_LA_02,media/b02_stored_coat.mp4,0,28,24,52,1,fit,cut,cut,mix,C02,,G_WARM_NIGHT,R_B02_FULL,B02 conflict: customer blocks chair until server unfolds stitched coat,planned,main
+E03,video,B03,J_LA_03,media/b03_shared_table.mp4,0,26,52,78,1,fit,cut,cut,mix,C03,,G_WARM_NIGHT,R_B03_FULL,B03 turn: keychain reveals plan and customer pulls chair open,planned,main
+E04,video,B04,J_LA_04,media/b04_warm_bowls.mp4,0,12,78,90,1,fit,cut,cut,mix,C04,,G_WARM_NIGHT,R_B04_FULL,B04 button: mirrored bowl-warming gesture and restrained relief,planned,main

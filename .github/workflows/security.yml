@@ -1,0 +1,133 @@
+name: Security
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-security:
+    name: Python Static Security, Secret Scan & Workflow Hardening
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Python AST unsafe-call & subprocess shell=True check
+        run: |
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          import sys
+
+          roots = [Path("mcp"), Path("scripts"), Path("evals"), Path("skills/dramake/scripts")]
+          forbidden_calls = {"eval", "exec", "compile", "__import__"}
+          errors = []
+
+          for base in roots:
+              for path in sorted(base.rglob("*.py")):
+                  source = path.read_text(encoding="utf-8")
+                  tree = ast.parse(source, filename=str(path))
+                  for node in ast.walk(tree):
+                      if isinstance(node, ast.Call):
+                          if isinstance(node.func, ast.Name) and node.func.id in forbidden_calls:
+                              errors.append(f"{path}:{node.lineno}: forbidden builtin {node.func.id}()")
+                          if isinstance(node.func, ast.Attribute) and node.func.attr in {"loads", "load"}:
+                              if isinstance(node.func.value, ast.Name) and node.func.value.id in {"pickle", "marshal"}:
+                                  errors.append(f"{path}:{node.lineno}: unsafe deserialization {node.func.value.id}.{node.func.attr}()")
+                          for kw in node.keywords:
+                              if kw.arg == "shell" and isinstance(kw.value, ast.Constant) and kw.value.value is True:
+                                  errors.append(f"{path}:{node.lineno}: subprocess shell=True is forbidden")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print("AST static security check passed across mcp/, scripts/, evals/, and skills/dramake/scripts/")
+          PY
+
+      - name: Repository secret & credential pattern scan
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+
+          patterns = [
+              ("private_key", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")),
+              ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+              ("github_pat", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b")),
+              ("github_fine_pat", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{30,}\b")),
+              ("openai_key", re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}\b")),
+              ("slack_token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{16,}\b")),
+          ]
+          text_suffixes = {
+              ".py", ".md", ".json", ".yaml", ".yml", ".csv", ".sh",
+              ".html", ".css", ".js", ".txt", ".xml", ".cff", ".srt",
+          }
+
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          findings = []
+          for rel in tracked:
+              if rel == ".github/workflows/security.yml":
+                  continue
+              p = Path(rel)
+              if not p.is_file() or p.suffix.lower() not in text_suffixes:
+                  continue
+              content = p.read_text(encoding="utf-8", errors="ignore")
+              for label, regex in patterns:
+                  for match in regex.finditer(content):
+                      line_no = content.count("\n", 0, match.start()) + 1
+                      findings.append(f"{rel}:{line_no}: potential {label} matched")
+
+          if findings:
+              print("\n".join(findings), file=sys.stderr)
+              sys.exit(1)
+          print(f"Secret pattern scan passed across {len(tracked)} tracked files")
+          PY
+
+      - name: GitHub Actions workflow hardening check
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          untrusted_expr = re.compile(
+              r"\$\{\{\s*github\.event\.(?:issue|pull_request|comment|review|head_commit|discussion)\."
+          )
+          errors = []
+          workflows = sorted(Path(".github/workflows").glob("*.yml"))
+          if not workflows:
+              errors.append("no workflows found in .github/workflows/")
+          for wf in workflows:
+              text = wf.read_text(encoding="utf-8")
+              if not re.search(r"(?m)^permissions:\s*", text):
+                  errors.append(f"{wf}: missing explicit top-level permissions block")
+              if untrusted_expr.search(text):
+                  errors.append(f"{wf}: unsafe direct interpolation of untrusted github.event.* payload")
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"Workflow hardening check passed ({len(workflows)} workflows)")
+          PY
+
+      - name: Run Bandit Python security linter
+        run: |
+          python3 -m pip install --no-cache-dir bandit
+          python3 -m bandit -r mcp scripts evals skills/dramake/scripts -ll -ii --skip B404,B603

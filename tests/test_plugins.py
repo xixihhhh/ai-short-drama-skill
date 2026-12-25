@@ -57,6 +57,10 @@ class PluginManifestTests(unittest.TestCase):
         self.assertTrue(openai_ext.get("interface", {}).get("displayName"))
         self._assert_exists(openai_ext["interface"]["composerIcon"])
         self._assert_exists(openai_ext["interface"]["logo"])
+        mcp_cfg = data.get("mcpServers", {}).get("dramake", {})
+        self.assertEqual(mcp_cfg.get("command"), "python3")
+        self.assertEqual(mcp_cfg.get("args"), ["mcp/dramake_mcp.py"])
+        self._assert_exists(mcp_cfg["args"][0])
 
     def test_claude_plugin_and_marketplace(self):
         plugin = load_json(".claude-plugin/plugin.json")
@@ -65,6 +69,10 @@ class PluginManifestTests(unittest.TestCase):
         self.assertEqual({Path(p).name for p in plugin["skills"]}, EXPECTED_SKILLS)
         for rel in plugin["skills"]:
             self._assert_exists(f"{rel}/SKILL.md")
+        mcp_cfg = plugin.get("mcpServers", {}).get("dramake", {})
+        self.assertEqual(mcp_cfg.get("command"), "python3")
+        self.assertEqual(mcp_cfg.get("args"), ["mcp/dramake_mcp.py"])
+        self._assert_exists(mcp_cfg["args"][0])
 
         market = load_json(".claude-plugin/marketplace.json")
         self.assertEqual(market["plugins"][0]["version"], self.version)
@@ -116,6 +124,12 @@ class PluginManifestTests(unittest.TestCase):
         self.assertEqual(clawhub["id"], "xixihhhh/dramake")
         self.assertEqual(clawhub["version"], self.version)
         self.assertIn("shot-manifest@1.0", clawhub.get("interop", {}).get("produces", []))
+        claw_mcp = clawhub.get("interop", {}).get("mcp_server", {})
+        self.assertEqual(claw_mcp.get("name"), "dramake-mcp")
+        self.assertEqual(claw_mcp.get("command"), "python3")
+        self.assertEqual(claw_mcp.get("args"), ["mcp/dramake_mcp.py"])
+        self._assert_exists(claw_mcp["args"][0])
+        self._assert_exists(claw_mcp["manifest"])
         self.assertEqual({s["name"] for s in clawhub["skills"]}, EXPECTED_SKILLS)
         for s in clawhub["skills"]:
             self._assert_exists(s["path"])
@@ -144,9 +158,16 @@ class PluginManifestTests(unittest.TestCase):
             ".github/ISSUE_TEMPLATE/agent-spec-issue.yml",
             "docs/brand/icon.svg",
             "docs/brand/icon-512.png",
+            "docs/assets/social-preview.png",
             "docs/index.html",
             "docs/zh.html",
             "docs/llms.txt",
+            "docs/evaluation.md",
+            "docs/evaluation.zh-CN.md",
+            "mcp/dramake_mcp.py",
+            "mcp/server.json",
+            "mcp/README.md",
+            "evals/check_evals.py",
             "assets/last-letter-preview.gif",
             "assets/dramake-cover.zh.webp",
             "assets/dramake-cover.en.svg",
@@ -160,6 +181,15 @@ class PluginManifestTests(unittest.TestCase):
         self.assertLess((ROOT / "assets/last-letter-preview.gif").stat().st_size, 1500 * 1024)
         self.assertLess((ROOT / "assets/dramake-cover.zh.webp").stat().st_size, 250 * 1024)
         self.assertLess((ROOT / "assets/dramake-cover.en.svg").stat().st_size, 200 * 1024)
+        self.assertLess((ROOT / "docs/assets/social-preview.png").stat().st_size, 250 * 1024)
+
+        # Verify social-preview.png og:image and twitter:image tags in GitHub Pages
+        expected_og = "https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png"
+        for html_rel in ("docs/index.html", "docs/zh.html"):
+            html_text = (ROOT / html_rel).read_text(encoding="utf-8")
+            self.assertIn(f'property="og:image" content="{expected_og}"', html_text, html_rel)
+            self.assertIn(f'name="twitter:image" content="{expected_og}"', html_text, html_rel)
+            self.assertIn("dramake-mcp", html_text, html_rel)
 
         # Verify PRIVACY.md has 'What Runs Where' table
         privacy = (ROOT / "PRIVACY.md").read_text(encoding="utf-8")

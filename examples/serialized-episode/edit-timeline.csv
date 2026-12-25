@@ -1,0 +1,5 @@
+event_id,track_type,block_id,job_id,source_uri,source_in_s,source_out_s,timeline_in_s,timeline_out_s,speed,frame_transform,transition_in,transition_out,audio_route,caption_id,title_layer_id,grade_id,accepted_range_id,provenance_note,qa_status,track_id
+E01,video,B01,J_SE_01,media/b01_ten_min_hook.mp4,0,24,0,24,1,fit,cut,cut,mix,C01,,G_NIGHT_FLUOR,R_SE_B01,B01 hook: 20:50 closing clock and brother spots estranged sister outside glass,planned,main
+E02,video,B02,J_SE_02,media/b02_rule_pressure.mp4,0,26,24,50,1,fit,cut,cut,mix,C02,,G_NIGHT_FLUOR,R_SE_B02,B02 escalation: senior clerk blocks forge attempt upholding non-intervention rule,planned,main
+E03,video,B03,J_SE_03,media/b03_door_choice.mp4,0,24,50,74,1,fit,cut,cut,mix,C03,,G_WARM_DOOR,R_SE_B03,B03 payoff: brother opens door; sister signs slip and leaves folded blue note,planned,main
+E04,video,B04,J_SE_04,media/b04_debt_hook.mp4,0,16,74,90,1,fit,cut,cut,mix,C04,,G_NIGHT_FLUOR,R_SE_B04,B04 season tag: shutter locks at 21:00 and junior clerk sees senior clerk's name on blue note,planned,main

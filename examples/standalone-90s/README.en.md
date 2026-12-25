@@ -30,3 +30,19 @@ Each block must include exact contact points and a verified tail state. Text, ti
 - Hero insert: 5–8s macro paw/claw catching the fabric loop with a high-control short model.
 
 Providers remain user-selectable.
+
+## Runnable Production Pack (Offline Validation)
+
+Bundled manifests in this directory:
+- [`block-manifest.csv`](block-manifest.csv) — 3 photoreal 30s blocks (`B01`–`B03`, 90.0s total) with comedy & contact contracts
+- [`shot-plan.csv`](shot-plan.csv) — 12 internal shots (`PET01`–`PET12`) with 6-field physics vectors & 6-field muted gag contracts
+- [`edit-timeline.csv`](edit-timeline.csv) — gapless 90.0s 9:16 main video timeline
+
+Validate offline right after cloning:
+
+```bash
+python3 scripts/validate_plan.py \
+  --block-manifest examples/standalone-90s/block-manifest.csv \
+  --shot-plan examples/standalone-90s/shot-plan.csv \
+  --timeline examples/standalone-90s/edit-timeline.csv
+```

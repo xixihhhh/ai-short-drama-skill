@@ -14,9 +14,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dramake — Director-Level AI Short Drama Agent Skill Pack">
 <meta property="og:description" content="Turn one piece of text into a coherent, evidence-gated AI short drama. 10 modular skills, Wan 3 / Seedance 2.5 / MiniMax H3 routing, and zero-API offline QA, rough-cut &amp; Jianying handoff.">
-<meta property="og:image" content="https://xixihhhh.github.io/ai-short-drama-skill/brand/icon-512.png">
+<meta property="og:image" content="https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Dramake — Script to Character Bible, Storyboard, 4-Gate QA, and Jianying / shot-manifest.json">
 <meta property="og:url" content="https://xixihhhh.github.io/ai-short-drama-skill/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -58,9 +62,10 @@
     </a>
     <div class="nav-links">
       <a href="#sample">Sample</a>
-      <a href="#pipeline">7-Stage Pipeline</a>
-      <a href="#models">Model Routing</a>
-      <a href="#qa">Offline QA &amp; NLE</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#models">Models</a>
+      <a href="#qa">MCP &amp; QA</a>
+      <a href="#examples">6 Packs</a>
       <a href="#suite">Video Suite</a>
     </div>
     <div class="nav-actions">
@@ -86,6 +91,7 @@
           <button type="button" class="install-tab" data-cmd="/plugin marketplace add xixihhhh/ai-short-drama-skill && /plugin install dramake@dramake">Claude Code</button>
           <button type="button" class="install-tab" data-cmd="codex plugin add xixihhhh/ai-short-drama-skill">Codex</button>
           <button type="button" class="install-tab" data-cmd="/add-plugin xixihhhh/ai-short-drama-skill">Cursor</button>
+          <button type="button" class="install-tab" data-cmd="python3 mcp/dramake_mcp.py">dramake-mcp</button>
           <button type="button" class="install-tab" data-cmd="npx skills add xixihhhh/ai-short-drama-skill --skill dramake">ClawHub / CN</button>
         </div>
         <div class="install-body">
@@ -240,9 +246,9 @@
 <section class="sec" id="qa">
   <div class="wrap">
     <div class="sec-head">
-      <p class="sec-kicker">ZERO-API OFFLINE TOOLCHAIN</p>
-      <h2>30-second rough cut, phone-frame review &amp; Jianying bridge</h2>
-      <p>Clone the repo and run one command with Python 3 + FFmpeg. Zero cloud API keys, zero CDNs, zero telemetry.</p>
+      <p class="sec-kicker">ZERO-API OFFLINE TOOLCHAIN &amp; MCP SERVER</p>
+      <h2>Zero-dependency <code>dramake-mcp</code>, 30s rough cut &amp; Jianying bridge</h2>
+      <p>Run locally with Python 3 stdlib + FFmpeg—either from the CLI or via the built-in 6-tool stdio MCP server (<code>mcp/dramake_mcp.py</code>). Zero pip packages, zero cloud API keys, zero telemetry.</p>
     </div>
 
     <div class="term-box">
@@ -255,26 +261,86 @@
   --out-dir /tmp/dramake-try</pre>
     </div>
 
+    <div class="term-box">
+      <div class="term-head">
+        <span>mcp/dramake_mcp.py — Zero-Dep 6-Tool Local MCP Server (Claude Code / Codex / Cursor)</span>
+        <button type="button" class="copy-mini" data-copy-target="mcp-cmd" data-copied="Copied!">Copy</button>
+      </div>
+      <pre id="mcp-cmd">{
+  "mcpServers": {
+    "dramake": { "command": "python3", "args": ["mcp/dramake_mcp.py"] }
+  }
+}</pre>
+    </div>
+
     <div class="cards-grid">
       <article class="card">
+        <span class="card-num">MCP · 6 TOOLS</span>
+        <h3><code>dramake-mcp</code></h3>
+        <p>Exposes <code>init_project</code>, <code>validate_plan</code>, <code>estimate_cost</code>, <code>render_roughcut</code>, <code>check_export</code>, and <code>reference_frames</code> over standard stdio JSON-RPC 2.0.</p>
+      </article>
+      <article class="card">
         <span class="card-num">OUTPUT 01</span>
-        <h3><code>roughcut.mp4</code></h3>
-        <p>Playable H.264 + AAC rough cut honoring source trims, speed ramps, and paired FFmpeg <code>xfade</code> dissolves.</p>
+        <h3><code>roughcut.mp4</code> &amp; <code>storyboard.html</code></h3>
+        <p>Playable H.264 + AAC rough cut plus zero-CDN phone-frame review page with 9:16 safe-zone toggles, live captions, and one-click Agent revision prompt copy.</p>
       </article>
       <article class="card">
         <span class="card-num">OUTPUT 02</span>
-        <h3><code>storyboard.html</code></h3>
-        <p>Offline phone-frame review page with <code>&lt;video controls&gt;</code>, 9:16 safe-zone toggles, live captions, and one-click Agent revision prompt copy.</p>
-      </article>
-      <article class="card">
-        <span class="card-num">OUTPUT 03</span>
         <h3><code>jianying/</code> &amp; <code>edit.edl</code></h3>
         <p>Editable Jianying/CapCut draft (<code>draft_content.json</code>) + CMX 3600 EDL ready for DaVinci Resolve or Premiere Pro.</p>
       </article>
       <article class="card">
-        <span class="card-num">OUTPUT 04</span>
-        <h3><code>shot-manifest.json</code></h3>
-        <p>Strict v1.0 cross-repo contract: standardized <code>tracks[]</code>, visual-only <code>shots[]</code>, separate <code>audio_events[]</code>, and <code>extensions.dramake</code>.</p>
+        <span class="card-num">OUTPUT 03</span>
+        <h3><code>shot-manifest.json</code> &amp; Evals</h3>
+        <p>Strict v1.0 cross-repo contract + <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.md" style="text-decoration:underline;">honest offline evaluation</a> (30 structured evals, 119 objective checks, 8 deterministically blocked failure modes).</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="examples">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-kicker">6 RUNNABLE PRODUCTION PACKS</p>
+      <h2>Every bundled example validates offline right after cloning</h2>
+      <p>No unreviewed clips passed off as finished films: two bundled local-media verification packs plus four full production-manifest packs—all CI-verified via <code>validate_plan.py</code>.</p>
+    </div>
+    <div class="cards-grid-3">
+      <article class="card">
+        <span class="card-num">PACK 01 · BUNDLED FILM</span>
+        <h3><a href="https://github.com/xixihhhh/ai-short-drama-skill/tree/main/examples/last-letter">The Last Letter (8s, 9:16) →</a></h3>
+        <p>Bundled MP4, storyboard, bilingual SRTs, <code>--delivery</code> validation, and PySceneDetect cut-diff check via <code>check_export.py</code>.</p>
+        <span class="gate-tag">✓ Media + Cut QA</span>
+      </article>
+      <article class="card">
+        <span class="card-num">PACK 02 · BUNDLED MEDIA</span>
+        <h3><a href="https://github.com/xixihhhh/ai-short-drama-skill/tree/main/examples/edit-handoff">Reviewed Edit Handoff (36s) →</a></h3>
+        <p>3-clip local media handoff verifying 1.25x speed math, paired <code>dissolve:0.5</code>, <code>output_sha256</code>, and 12-frame timecoded sheets.</p>
+        <span class="gate-tag">✓ Delivery SHA-256</span>
+      </article>
+      <article class="card">
+        <span class="card-num">PACK 03 · LIVE ACTION</span>
+        <h3><a href="https://github.com/xixihhhh/ai-short-drama-skill/tree/main/examples/live-action-90s">The Unclaimed Dinner (90s) →</a></h3>
+        <p>4 dual-timescale blocks, 14 internal shots, gapless 90s timeline, and <code>cost-plan.csv</code> for human acting &amp; silent prop reveals.</p>
+        <span class="gate-tag">✓ validate_plan + cost</span>
+      </article>
+      <article class="card">
+        <span class="card-num">PACK 04 · PET PHOTOREAL</span>
+        <h3><a href="https://github.com/xixihhhh/ai-short-drama-skill/tree/main/examples/standalone-90s">The Cats Steal Back the Sun (90s) →</a></h3>
+        <p>3 photoreal feline blocks &amp; 12 shots carrying full 6-field physics contact vectors and 6-field muted gag contracts.</p>
+        <span class="gate-tag">✓ Physics + Gag Gates</span>
+      </article>
+      <article class="card">
+        <span class="card-num">PACK 05 · ANTHOLOGY</span>
+        <h3><a href="https://github.com/xixihhhh/ai-short-drama-skill/tree/main/examples/anthology-episode">Night Shift Lost-and-Found (120s) →</a></h3>
+        <p>4 blocks &amp; 15 shots with recurring workplace rules, post text plate (<code>TP_TICKET_01</code>), multi-speaker binding, and closing ritual.</p>
+        <span class="gate-tag">✓ Prop &amp; Voice Locks</span>
+      </article>
+      <article class="card">
+        <span class="card-num">PACK 06 · SERIALIZED</span>
+        <h3><a href="https://github.com/xixihhhh/ai-short-drama-skill/tree/main/examples/serialized-episode">Ten Minutes Before Closing (90s) →</a></h3>
+        <p>4 blocks, 14 shots, and cross-episode <code>story-memory.csv</code> tracking <code>valid_from/valid_to</code>, character knowledge &amp; season hooks.</p>
+        <span class="gate-tag">✓ Series Memory Gate</span>
       </article>
     </div>
   </div>
@@ -283,16 +349,16 @@
 <section class="sec" id="suite">
   <div class="wrap">
     <div class="sec-head">
-      <p class="sec-kicker">OPEN AI VIDEO SUITE</p>
+      <p class="sec-kicker">OPEN AI VIDEO SUITE · FULL 3-REPO MCP TRIANGLE</p>
       <h2>Unified three-repo video production flywheel</h2>
-      <p>Dramake, ClipForge, and HotClip exchange timelines cleanly through <code>shot-manifest.json</code> v1.0 and zero-clone MCP release tarballs.</p>
+      <p><code>dramake-mcp</code>, <code>clipforge-mcp</code>, and <code>hotclip-mcp</code> exchange timelines cleanly through <code>shot-manifest.json</code> v1.0.</p>
     </div>
     <div class="suite-grid">
       <article class="suite-card featured">
-        <span class="suite-role">01 · Direct &amp; Storyboard</span>
-        <h3>Dramake</h3>
+        <span class="suite-role">01 · Direct, Storyboard &amp; QA</span>
+        <h3>Dramake MCP (6 Tools)</h3>
         <p>Turn text, novels, or scripts into locked cast/prop canon, dual-timescale blocks, anti-slop QA, rough cuts, and <code>shot-manifest.json</code> v1.0.</p>
-        <code>npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en</code>
+        <code>python3 mcp/dramake_mcp.py</code>
       </article>
       <article class="suite-card">
         <span class="suite-role">02 · Synthesize &amp; Variant Matrix</span>

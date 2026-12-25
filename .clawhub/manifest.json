@@ -10,7 +10,22 @@
   "description": "Provider-neutral AI short drama and short film production skill pack: story diagnosis, novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, Wan 3 / Seedance 2.5 / MiniMax H3 / Kling 3 Omni routing, anti-slop QA, offline phone-frame review, rough-cut/EDL/Jianying delivery, and unified shot-manifest.json v1.0 MCP bridges.",
   "interop": {
     "produces": ["shot-manifest@1.0", "jianying-draft@5.9", "cmx3600-edl"],
-    "compatible_with": ["clipforge", "hotclip"]
+    "compatible_with": ["clipforge", "hotclip"],
+    "mcp_server": {
+      "name": "dramake-mcp",
+      "transport": "stdio",
+      "command": "python3",
+      "args": ["mcp/dramake_mcp.py"],
+      "manifest": "mcp/server.json",
+      "tools": [
+        "init_project",
+        "validate_plan",
+        "estimate_cost",
+        "render_roughcut",
+        "check_export",
+        "reference_frames"
+      ]
+    }
   },
   "tags": [
     "ai-video",

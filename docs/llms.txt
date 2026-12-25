@@ -10,7 +10,9 @@
 - [AI Agent Installation & Troubleshooting Guide](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/install.md)
 - [Full English Skill Spec](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/SKILL.en.md)
 - [中文主 Skill 规范](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/SKILL.md)
+- [MCP Server (`dramake-mcp`, 6 tools)](https://github.com/xixihhhh/ai-short-drama-skill/tree/main/mcp)
 - [MCP Bridges & Unified shot-manifest.json v1.0](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/mcp-bridges.md)
+- [Evaluation & Deterministic Verification](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.md)
 - [Privacy & What Runs Where](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/PRIVACY.md)
 - [Security Policy](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/SECURITY.md)
 - [Sitemap](https://xixihhhh.github.io/ai-short-drama-skill/sitemap.xml)
@@ -49,6 +51,7 @@
 ## Open AI Video Suite & Unified `shot-manifest.json` v1.0
 
 - **Schema**: `schema_version: "1.0"`, `source_tool: "dramake"`, `tracks[]` with `{id, kind: "video" | "audio" | "subtitle" | "overlay", label}`, visual-only `shots[]` (`media_kind: "video" | "image"`), separate `audio_events[]`, and `extensions.dramake`.
+- **Dramake MCP** (`mcp/dramake_mcp.py`, `mcp/server.json`): zero-dependency Python 3 stdlib stdio MCP server exposing 6 deterministic tools (`init_project`, `validate_plan`, `estimate_cost`, `render_roughcut`, `check_export`, `reference_frames`) via `python3 mcp/dramake_mcp.py`.
 - **ClipForge** (`https://github.com/xixihhhh/clipforge`): zero-clone MCP `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp`
 - **HotClip** (`https://github.com/xixihhhh/hotclip`): zero-clone MCP `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.1/hotclip-mcp-0.38.1.tgz`
 - **Suite Hub**: `https://xixihhhh.github.io/`

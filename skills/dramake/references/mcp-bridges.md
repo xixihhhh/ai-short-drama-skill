@@ -8,17 +8,22 @@ Dramake 保持服务商中立，不强制绑定任何单一平台或 MCP 服务�
 
 | 下游工具 | 承担环节 | 交接介质 |
 |---|---|---|
+| **`dramake-mcp`** ([xixihhhh/ai-short-drama-skill `mcp/`](https://github.com/xixihhhh/ai-short-drama-skill/tree/main/mcp)) | 零外部依赖的 Python 3 标准库本地 MCP 服务，提供 6 个确定性离线工具（`init_project`、`validate_plan`、`estimate_cost`、`render_roughcut`、`check_export`、`reference_frames`） | 13 份制片 CSV、`roughcut.mp4`、手机框 `storyboard.html`、`edit.edl`、`jianying/`、`shot-manifest.json` |
 | **`clipforge-mcp`** ([xixihhhh/clipforge](https://github.com/xixihhhh/clipforge)) | 品牌/带货剧情的零成本素材合成、商品原图锁定、配音、字幕与快速预览出片（`clipforge_import_shot_manifest` / `clipforge_export_shot_manifest`） | `shot-manifest.json`、角色/商品参考图、分镜台词 |
 | **`hotclip-mcp`** ([xixihhhh/hotclip](https://github.com/xixihhhh/hotclip)) | 成片或长集本地转写（SenseVoice / Paraformer / FireRedASR / Qwen3-ASR）、高光切片、9:16 竖屏重排、离线审片页与可编辑字幕导出 | 已验收成片 MP4、`shot-manifest.json`、`edit-timeline.csv`、双语 SRT |
 | **`ffmpeg-skill`**（本地 FFmpeg / ffprobe 技能或 CLI） | 代理转码、响度标准化（`-16 LUFS`）、无损封装、烧录/外挂字幕、自定义滤镜与横竖屏双母版交付 | `shot-manifest.json`、`edit-timeline.csv`、分轨音视频 |
 
 ## 开箱即用的零克隆 MCP 客户端配置
 
-将下面的片段合并进 Claude Code（`.mcp.json`）、Codex CLI、Cursor 或 OpenClaw 的 MCP 配置中。以下均采用官方 GitHub Release 压缩包，**无需克隆仓库即可零配置启动**；只启用你实际授权的服务，密钥永远不要提交到仓库。
+将下面的片段合并进 Claude Code（`.mcp.json`）、Codex CLI、Cursor 或 OpenClaw 的 MCP 配置中。`dramake-mcp` 直接以零第三方依赖的 `python3 mcp/dramake_mcp.py` 启动，同生态服务采用官方 GitHub Release 压缩包**无需克隆仓库即可零配置启动**；只启用你实际授权的服务，密钥永远不要提交到仓库。
 
 ```json
 {
   "mcpServers": {
+    "dramake": {
+      "command": "python3",
+      "args": ["mcp/dramake_mcp.py"]
+    },
     "clipforge": {
       "command": "npx",
       "args": [

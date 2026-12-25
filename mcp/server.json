@@ -1,0 +1,55 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.xixihhhh/dramake-mcp",
+  "title": "Dramake MCP Server",
+  "description": "Zero-dependency local MCP server exposing 6 deterministic offline AI short-drama production tools: project scaffolding, 13-CSV & delivery validation, cost estimation, FFmpeg rough-cut/phone-frame/Jianying/EDL/shot-manifest.json v1.0 export, export QA, and 12-frame timecoded contact sheets.",
+  "version": "1.1.0",
+  "websiteUrl": "https://xixihhhh.github.io/ai-short-drama-skill/",
+  "repository": {
+    "url": "https://github.com/xixihhhh/ai-short-drama-skill",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "dramake-mcp",
+      "version": "1.1.0",
+      "runtimeHint": "python3",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp/dramake_mcp.py",
+          "description": "Zero-external-dependency Python 3.10+ stdlib stdio server entrypoint inside the repository"
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.github.xixihhhh/dramake": {
+      "localCommand": {
+        "command": "python3",
+        "args": ["mcp/dramake_mcp.py"],
+        "transport": "stdio"
+      },
+      "zeroExternalDependencies": true,
+      "pythonRequires": ">=3.10",
+      "optionalBinaries": ["ffmpeg", "ffprobe"],
+      "tools": [
+        "init_project",
+        "validate_plan",
+        "estimate_cost",
+        "render_roughcut",
+        "check_export",
+        "reference_frames"
+      ],
+      "interop": {
+        "produces": ["shot-manifest@1.0", "jianying-draft@5.9", "cmx3600-edl"],
+        "suite": ["dramake-mcp", "clipforge-mcp", "hotclip-mcp"]
+      }
+    }
+  }
+}

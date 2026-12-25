@@ -8,17 +8,22 @@ Dramake remains provider-neutral and never binds you to one platform or MCP serv
 
 | Downstream tool | Role in the pipeline | Handoff artifacts |
 |---|---|---|
+| **`dramake-mcp`** ([xixihhhh/ai-short-drama-skill `mcp/`](https://github.com/xixihhhh/ai-short-drama-skill/tree/main/mcp)) | Zero-dependency Python 3 stdlib local MCP server exposing 6 deterministic offline tools (`init_project`, `validate_plan`, `estimate_cost`, `render_roughcut`, `check_export`, `reference_frames`) | 13 production CSVs, `roughcut.mp4`, phone-frame `storyboard.html`, `edit.edl`, `jianying/`, `shot-manifest.json` |
 | **`clipforge-mcp`** ([xixihhhh/clipforge](https://github.com/xixihhhh/clipforge)) | Keyless stock/TTS rough synthesis, locked-product commerce narratives, captions, BGM, and rapid preview renders (`clipforge_import_shot_manifest` / `clipforge_export_shot_manifest`) | `shot-manifest.json`, character/product references, beat dialogue |
 | **`hotclip-mcp`** ([xixihhhh/hotclip](https://github.com/xixihhhh/hotclip)) | Local ASR transcription (SenseVoice / Paraformer / FireRedASR / Qwen3-ASR), highlight extraction from full episodes, 9:16 reframing, offline phone-frame review, and editable SRT export | Accepted master MP4, `shot-manifest.json`, `edit-timeline.csv`, bilingual SRTs |
 | **`ffmpeg-skill`** (local FFmpeg / ffprobe skill or CLI) | Proxy normalization, `-16 LUFS` loudness leveling, lossless remuxing, soft/burned subtitles, custom filter graphs, and dual-aspect mastering | `shot-manifest.json`, `edit-timeline.csv`, separated audio/video stems |
 
 ## Zero-Clone Ready-to-Use MCP Client Configuration
 
-Merge the snippet below into your Claude Code (`.mcp.json`), Codex CLI, Cursor, or OpenClaw MCP configuration. Both servers launch directly from official GitHub Release tarballs with **zero repo cloning**; enable only services you have authorized, and never commit API keys.
+Merge the snippet below into your Claude Code (`.mcp.json`), Codex CLI, Cursor, or OpenClaw MCP configuration. `dramake-mcp` runs directly via `python3 mcp/dramake_mcp.py` with zero external packages, while sibling servers launch directly from official GitHub Release tarballs with **zero repo cloning**; enable only services you have authorized, and never commit API keys.
 
 ```json
 {
   "mcpServers": {
+    "dramake": {
+      "command": "python3",
+      "args": ["mcp/dramake_mcp.py"]
+    },
     "clipforge": {
       "command": "npx",
       "args": [

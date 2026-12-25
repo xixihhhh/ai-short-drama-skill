@@ -14,9 +14,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dramake — 导演级 AI 短剧 Agent Skill 套件">
 <meta property="og:description" content="把一段文字拍成能看懂、能衔接、能发布的 AI 短剧：10 个独立模块化 Skill、Wan 3 / Seedance 2.5 / MiniMax H3 路由、零 API 本地离线粗剪与剪映交接。">
-<meta property="og:image" content="https://xixihhhh.github.io/ai-short-drama-skill/brand/icon-512.png">
+<meta property="og:image" content="https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Dramake — 从剧本、角色圣经、分镜与四门质检到剪映与 shot-manifest.json">
 <meta property="og:url" content="https://xixihhhh.github.io/ai-short-drama-skill/zh.html">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png">
 </head>
 <body>
 
@@ -43,10 +47,11 @@
     </a>
     <div class="nav-links">
       <a href="#sample">实拍样片</a>
-      <a href="#pipeline">7 阶段导演流</a>
+      <a href="#pipeline">7 阶段流</a>
       <a href="#models">模型路由</a>
-      <a href="#qa">离线质检与剪映</a>
-      <a href="#suite">开源视频套件</a>
+      <a href="#qa">MCP 与质检</a>
+      <a href="#examples">6 大示例</a>
+      <a href="#suite">视频套件</a>
     </div>
     <div class="nav-actions">
       <a class="pill-btn" href="index.html">English</a>
@@ -71,6 +76,7 @@
           <button type="button" class="install-tab" data-cmd="/plugin marketplace add xixihhhh/ai-short-drama-skill && /plugin install dramake@dramake">Claude Code</button>
           <button type="button" class="install-tab" data-cmd="codex plugin add xixihhhh/ai-short-drama-skill">Codex</button>
           <button type="button" class="install-tab" data-cmd="/add-plugin xixihhhh/ai-short-drama-skill">Cursor</button>
+          <button type="button" class="install-tab" data-cmd="python3 mcp/dramake_mcp.py">dramake-mcp</button>
           <button type="button" class="install-tab" data-cmd="npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en">English Pack</button>
         </div>
         <div class="install-body">
@@ -225,9 +231,9 @@
 <section class="sec" id="qa">
   <div class="wrap">
     <div class="sec-head">
-      <p class="sec-kicker">零 API 离线交付工具链</p>
-      <h2>30 秒生成粗剪、离线手机框审片页与剪映草稿</h2>
-      <p>克隆仓库后仅需本机 Python 3 + FFmpeg，一条命令即可体验全套交付产物——零云端 Key、零 CDN、零遥测。</p>
+      <p class="sec-kicker">零 API 离线交付工具链与 MCP 服务</p>
+      <h2>零外部依赖 <code>dramake-mcp</code>、30 秒粗剪与剪映桥接</h2>
+      <p>克隆仓库后仅需本机 Python 3 标准库 + FFmpeg，既可 CLI 直跑，也可接入内置 6 工具 stdio MCP 服务（<code>mcp/dramake_mcp.py</code>）——零第三方依赖、零云端 Key、零遥测。</p>
     </div>
 
     <div class="term-box">
@@ -240,26 +246,86 @@
   --out-dir /tmp/dramake-try</pre>
     </div>
 
+    <div class="term-box">
+      <div class="term-head">
+        <span>mcp/dramake_mcp.py — 零依赖 6 工具本地 MCP 服务（Claude Code / Codex / Cursor）</span>
+        <button type="button" class="copy-mini" data-copy-target="mcp-cmd" data-copied="已复制！">复制</button>
+      </div>
+      <pre id="mcp-cmd">{
+  "mcpServers": {
+    "dramake": { "command": "python3", "args": ["mcp/dramake_mcp.py"] }
+  }
+}</pre>
+    </div>
+
     <div class="cards-grid">
       <article class="card">
+        <span class="card-num">MCP · 6 大工具</span>
+        <h3><code>dramake-mcp</code></h3>
+        <p>基于标准 stdio JSON-RPC 2.0 暴露 <code>init_project</code>、<code>validate_plan</code>、<code>estimate_cost</code>、<code>render_roughcut</code>、<code>check_export</code> 与 <code>reference_frames</code>。</p>
+      </article>
+      <article class="card">
         <span class="card-num">产物 01</span>
-        <h3><code>roughcut.mp4</code></h3>
-        <p>直接可播的 H.264 + AAC 粗剪成片，精确还原入出点裁剪、变速与成对 FFmpeg 溶解转场。</p>
+        <h3><code>roughcut.mp4</code> 与 <code>storyboard.html</code></h3>
+        <p>直接可播的 H.264 + AAC 粗剪成片与零 CDN 手机框审片页：含 9:16 平台安全区开关、实时字幕与一键复制修改指令给 Agent。</p>
       </article>
       <article class="card">
         <span class="card-num">产物 02</span>
-        <h3><code>storyboard.html</code></h3>
-        <p>零 CDN 离线手机框审片页：内嵌 <code>&lt;video controls&gt;</code>、抖音/TikTok/Reels/Shorts 安全区开关、实时字幕与一键复制修改指令给 Agent。</p>
-      </article>
-      <article class="card">
-        <span class="card-num">产物 03</span>
         <h3><code>jianying/</code> 与 <code>edit.edl</code></h3>
         <p>可直接导入的可编辑剪映草稿（<code>draft_content.json</code>）及标准 CMX 3600 EDL（达芬奇 / Premiere）。</p>
       </article>
       <article class="card">
-        <span class="card-num">产物 04</span>
-        <h3><code>shot-manifest.json</code></h3>
-        <p>三仓统一 v1.0 交接契约：规范 <code>tracks[]</code>、纯视觉 <code>shots[]</code>、独立 <code>audio_events[]</code> 与 <code>extensions.dramake</code>。</p>
+        <span class="card-num">产物 03</span>
+        <h3><code>shot-manifest.json</code> 与确定性评测</h3>
+        <p>三仓统一 v1.0 交接契约 + <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.zh-CN.md" style="text-decoration:underline;">诚实可复现评测文档</a>（30 项结构化用例、119 条客观检查点、8 类 100% 离线拦截翻车场景）。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="examples">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-kicker">6 大可运行生产示例包</p>
+      <h2>全部 6 个示例均可在克隆后离线实测通过</h2>
+      <p>绝不拿未验收素材冒充成片：包含 2 个随包实媒交付包 + 4 个贴合剧情的完整生产清单包，全部接入 CI 由 <code>validate_plan.py</code> 持续校验。</p>
+    </div>
+    <div class="cards-grid-3">
+      <article class="card">
+        <span class="card-num">示例 01 · 随包样片</span>
+        <h3><a href="https://github.com/xixihhhh/ai-short-drama-skill/tree/main/examples/last-letter">《末班信》（8 秒 9:16） →</a></h3>
+        <p>随包实媒 MP4、分镜图、中英 SRT、<code>--delivery</code> 校验与 PySceneDetect 切点核对（<code>check_export.py</code>）。</p>
+        <span class="gate-tag">✓ 实媒 + 切点质检</span>
+      </article>
+      <article class="card">
+        <span class="card-num">示例 02 · 随包实媒</span>
+        <h3><a href="https://github.com/xixihhhh/ai-short-drama-skill/tree/main/examples/edit-handoff">剪辑交接包（36 秒） →</a></h3>
+        <p>3 段本地素材完整验证 1.25x 变速、成对 <code>dissolve:0.5</code>、<code>output_sha256</code> 哈希与 12 帧带时间码参考板。</p>
+        <span class="gate-tag">✓ 交付哈希门禁</span>
+      </article>
+      <article class="card">
+        <span class="card-num">示例 03 · 真人家庭剧</span>
+        <h3><a href="https://github.com/xixihhhh/ai-short-drama-skill/tree/main/examples/live-action-90s">《没人认领的晚餐》（90 秒） →</a></h3>
+        <p>4 个双尺度生成段、14 个内部镜头、无缝 90 秒时间线与 <code>cost-plan.csv</code> 预算表，演示真人表演与道具反转。</p>
+        <span class="gate-tag">✓ 计划 + 费用校验</span>
+      </article>
+      <article class="card">
+        <span class="card-num">示例 04 · 写实宠物短片</span>
+        <h3><a href="https://github.com/xixihhhh/ai-short-drama-skill/tree/main/examples/standalone-90s">《猫咪偷回太阳》（90 秒） →</a></h3>
+        <p>3 个写实萌宠长段与 12 个镜头，完整填写 6 字段物理接触向量与 6 字段静音笑点合同。</p>
+        <span class="gate-tag">✓ 物理 + 喜剧门禁</span>
+      </article>
+      <article class="card">
+        <span class="card-num">示例 05 · 单元剧</span>
+        <h3><a href="https://github.com/xixihhhh/ai-short-drama-skill/tree/main/examples/anthology-episode">《夜班失物招领》（120 秒） →</a></h3>
+        <p>4 长段 15 镜头，覆盖固定职场规则、后期文字板（<code>TP_TICKET_01</code>）、多人说话人绑定与固定收尾仪式。</p>
+        <span class="gate-tag">✓ 道具与声线锁</span>
+      </article>
+      <article class="card">
+        <span class="card-num">示例 06 · 连续短剧</span>
+        <h3><a href="https://github.com/xixihhhh/ai-short-drama-skill/tree/main/examples/serialized-episode">《打烊前十分钟》（90 秒） →</a></h3>
+        <p>4 长段 14 镜头配跨集 <code>story-memory.csv</code>，锁定 <code>valid_from/valid_to</code>、人物知识边界与季线钩子。</p>
+        <span class="gate-tag">✓ 系列记忆门禁</span>
       </article>
     </div>
   </div>
@@ -268,16 +334,16 @@
 <section class="sec" id="suite">
   <div class="wrap">
     <div class="sec-head">
-      <p class="sec-kicker">OPEN AI VIDEO SUITE</p>
+      <p class="sec-kicker">OPEN AI VIDEO SUITE · 三仓完整 MCP 矩阵</p>
       <h2>三仓协同：一套 <code>shot-manifest.json</code> 打通全链路</h2>
-      <p>Dramake、ClipForge 与 HotClip 通过统一 v1.0 交接协议与零克隆 MCP Release 压缩包直接串联。</p>
+      <p><code>dramake-mcp</code>、<code>clipforge-mcp</code> 与 <code>hotclip-mcp</code> 通过统一 v1.0 交接协议直接串联。</p>
     </div>
     <div class="suite-grid">
       <article class="suite-card featured">
-        <span class="suite-role">01 · 导演与分镜质检</span>
-        <h3>Dramake</h3>
+        <span class="suite-role">01 · 导演、分镜与质检</span>
+        <h3>Dramake MCP（6 工具）</h3>
         <p>把点子、小说或剧本拍成有记忆、有母版锁、有防“水片”门禁的 AI 短剧，并输出标准 <code>shot-manifest.json</code> v1.0。</p>
-        <code>npx skills add xixihhhh/ai-short-drama-skill --skill dramake</code>
+        <code>python3 mcp/dramake_mcp.py</code>
       </article>
       <article class="suite-card">
         <span class="suite-role">02 · 合成与带货变体</span>
