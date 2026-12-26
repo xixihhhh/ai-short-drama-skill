@@ -188,6 +188,10 @@ Dramake 补齐了 **Open AI Video Suite** 三仓 MCP 闭环，通过统一 **`sh
 
 同时无缝配合 **`ffmpeg-skill` 与主流剪辑软件** —— 直接将 `shot-manifest.json`、CMX 3600 `edit.edl`、`jianying/` 剪映草稿交给 FFmpeg（`-16 LUFS` 响度、J/L cut 混音）、剪映、OpenCut 或 DaVinci Resolve。
 
+**配套开源工程工具（原生兼容 `shot-manifest.json` v1.0）：**
+- **[MuxGate](https://github.com/xixihhhh/muxgate)**（[官网](https://xixihhhh.github.io/muxgate/)）—— 单二进制 Go 异步媒体网关：为 Seedance / 可灵 Kling / 万相 Wan / Veo 提供**零重复计费 SHA-256 缓存**、**资产自动镜像金库**、`shot-manifest.json` 并发批渲染与**美元预算硬熔断**（`brew install xixihhhh/tap/muxgate`）。
+- **[CutBridge](https://github.com/xixihhhh/cutbridge)**（[官网](https://xixihhhh.github.io/cutbridge/)）—— 无损双向剪辑工程转换器：打通 **`shot-manifest.json` ↔ DaVinci Resolve（FCPXML v1.10）/ Premiere Pro / 剪映与 CapCut / OTIO**，附带时间轴可视化 `git diff` 与 8 条交付前预审（`npx cutbridge`）。
+
 <a id="examples"></a>
 
 ## 6 大可运行生产示例包

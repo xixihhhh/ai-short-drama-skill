@@ -189,6 +189,10 @@ Dramake completes the **Open AI Video Suite** three-repo MCP triangle—connecti
 
 Also pairs cleanly with **`ffmpeg-skill` & NLEs** — hand `shot-manifest.json`, CMX 3600 `edit.edl`, and `jianying/` drafts straight into FFmpeg (`-16 LUFS`, J/L cut stem mixing), Jianying/CapCut, OpenCut, or DaVinci Resolve.
 
+**Companion Open-Source DevTools (`shot-manifest.json` v1.0 native):**
+- **[MuxGate](https://github.com/xixihhhh/muxgate)** ([Website](https://xixihhhh.github.io/muxgate/)) — Single static Go async media gateway with **zero double-billing SHA-256 cache**, **auto-mirror asset vault**, `shot-manifest.json` batch execution & **hard USD budget guard** for Seedance / Kling / Wan / Veo (`brew install xixihhhh/tap/muxgate`).
+- **[CutBridge](https://github.com/xixihhhh/cutbridge)** ([Website](https://xixihhhh.github.io/cutbridge/)) — Lossless bidirectional converter for **`shot-manifest.json` ↔ DaVinci Resolve (FCPXML v1.10) / Premiere Pro / CapCut & Jianying / OTIO** + visual timeline `git diff` & 8-rule pre-delivery linter (`npx cutbridge`).
+
 <a id="examples"></a>
 
 ## 6 Runnable Production Packs
