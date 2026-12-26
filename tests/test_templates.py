@@ -207,7 +207,7 @@ class RepositoryTests(unittest.TestCase):
             self.assertTrue(text.startswith(f"---\nname: {skill_name}\n"), f"bad frontmatter start in {skill_name}")
             frontmatter = text.split("---", 2)[1]
             self.assertIn("description:", frontmatter)
-            self.assertIn("version: 1.1.0", frontmatter)
+            self.assertIn("version: 1.2.0", frontmatter)
             self.assertLessEqual(len(text.splitlines()), 200, f"{skill_name} should stay focused and concise")
 
     def test_ecosystem_manifests_and_mcp_bridges(self):
@@ -224,12 +224,12 @@ class RepositoryTests(unittest.TestCase):
             "dramake-delivery-qa",
         }
         marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
-        self.assertEqual(marketplace["plugins"][0]["version"], "1.1.0")
+        self.assertEqual(marketplace["plugins"][0]["version"], "1.2.0")
         listed_marketplace = {item.lstrip("./") for item in marketplace["plugins"][0]["skills"]}
         self.assertEqual(listed_marketplace, expected_skills)
 
         clawhub = json.loads((ROOT / ".clawhub/manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(clawhub["version"], "1.1.0")
+        self.assertEqual(clawhub["version"], "1.2.0")
         self.assertTrue(clawhub.get("tags"))
         listed_clawhub = {entry["name"] for entry in clawhub["skills"]}
         self.assertEqual(listed_clawhub, expected_skills)

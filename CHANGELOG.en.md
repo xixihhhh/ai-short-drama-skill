@@ -2,6 +2,14 @@
 
 [简体中文](CHANGELOG.md)
 
+## 1.2.0 - 2026-12-26
+
+- **Zero-external-dependency 6-tool `dramake-mcp` & stdio E2E tests**: Added the pure Python 3 stdlib stdio JSON-RPC 2.0 MCP server `mcp/dramake_mcp.py` (supporting both NDJSON and `Content-Length` framing), `mcp/server.json`, and `mcp/README.md`, exposing all 6 deterministic offline tools (`init_project`, `validate_plan`, `estimate_cost`, `render_roughcut`, `check_export`, `reference_frames`). Registered `dramake-mcp` in `plugin.json`, `.claude-plugin/plugin.json`, and `.clawhub/manifest.json`, backed by `tests/test_mcp_server.py`, completing the Open AI Video Suite three-repo MCP triangle.
+- **Structured `evals/` v2.0 & bilingual honest evaluation docs**: Upgraded `evals/evals.json` to schema v2.0 with 30 scenarios across 8 production categories, 119 objective pass/fail expectations, 66 mapped deterministic checks, and 36 verified repository file references; added `evals/check_evals.py`, `tests/test_evals_schema.py`, and bilingual `docs/evaluation.md` / `docs/evaluation.zh-CN.md` separating 8 offline deterministic gates from human cold-viewer media judgment.
+- **6 runnable production packs with real CSV manifests**: Added plot-matched production CSVs (`block-manifest.csv`, `shot-plan.csv`, `edit-timeline.csv`, plus `cost-plan.csv` / `story-memory.csv` where applicable) to `standalone-90s`, `live-action-90s`, `anthology-episode`, and `serialized-episode`, uniting with `last-letter` and `lowfps-demo` into 6 CI-verified offline production packs tested by `tests/test_examples.py`.
+- **1280×640 director monitor social preview, 5-language READMEs & `security.yml` CI**: Shipped `docs/assets/social-preview.png` wired into `og:image`/`twitter:image` on the bilingual GitHub Pages site; added Japanese (`README.ja.md`), Korean (`README.ko.md`), and Spanish (`README.es.md`) READMEs with a 5-language switcher verified by `check_bilingual.py`; added `.github/workflows/security.yml` covering Python AST unsafe-call/`shell=True` checks, secret pattern scanning, workflow hardening, and Bandit analysis.
+- **Synchronized sibling Open AI Video Suite zero-clone MCP tarballs**: Updated all 5-language READMEs, `install.md`, `mcp/README.md`, `mcp-bridges.md`, `dramake-delivery-qa`, and the GitHub Pages site to `clipforge-mcp v0.3.2` (`v0.13.2/clipforge-mcp-0.3.2.tgz`) and `hotclip-mcp v0.39.0` (`v0.39.0/hotclip-mcp-0.39.0.tgz`).
+
 ## 1.1.0 - 2026-12-25
 
 - **One-shot offline rough-cut & phone-frame review bundle**: Upgraded `render_roughcut.py` with `--timeline` and `--out-dir` to output `roughcut.mp4`, a zero-CDN 9:16 phone-frame `storyboard.html` review board (with Douyin/TikTok/Reels/Shorts safe-zone toggles, live synced subtitles, and one-click "Copy Revision Prompt for Agent"), CMX 3600 `edit.edl`, `jianying/` draft, and unified `shot-manifest.json` (`schema_version: "1.0"`) in one pass.

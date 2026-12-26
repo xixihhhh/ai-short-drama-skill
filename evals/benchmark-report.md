@@ -1,10 +1,10 @@
-# Dramake v1.1.0 验证报告
+# Dramake v1.2.0 验证报告
 
 [English](benchmark-report.en.md)
 
-日期：2026-12-25
+日期：2026-12-26
 
-本版本使用 30 个代表性场景检查指令覆盖，并通过 GitHub Actions CI 与本地确定性测试验证文档结构、10 个主/子 Skill、生态分发清单、13 份生产模板校验、离线粗剪/交接/切点工具、安装包完整性与中英文版本同步。
+本版本使用结构化 `evals/evals.json` v2.0（30 个代表性场景、119 项客观可判检查点、66 项确定性检查映射、36 个已验证仓内文件引用），并通过 GitHub Actions CI（`ci.yml` + `security.yml`）与本地确定性测试验证 6 工具零依赖 `dramake-mcp`、6 大可运行生产示例包、5 语 README 与双语文档同步、10 个主/子 Skill、生态分发清单、13 份生产模板校验、离线粗剪/交接/切点工具与安装包完整性。
 
 ## 覆盖场景（30 项）
 
@@ -43,10 +43,15 @@
 
 GitHub Actions CI（`.github/workflows/ci.yml`）与本地仓库测试检查：
 
-- 英文主 `README.md`、完整中文 `README.zh-CN.md`、兼容镜像 `README.en.md` 以及全部参考/模板/示例/报告的双语与版本同步；
+- 英文主 `README.md`、完整中文 `README.zh-CN.md`、兼容镜像 `README.en.md`、多语 `README.ja.md` / `README.ko.md` / `README.es.md`（5 语切换栏）以及全部参考/模板/示例/报告的双语与版本同步；
 - 主 Skill `SKILL.md` 与 `SKILL.en.md` 均不超过 500 行，且覆盖通用内容范围与核心参考路由；
-- 9 个模块化子 Skill（`skills/dramake-*/SKILL.md`）格式、版本（`1.1.0`）、描述与独立目录自包含隔离测试（无 `../` 断链）全部通过；
-- 全客户端插件清单（`plugin.json`、`.claude-plugin/`、`.agents/plugins/`、`.codex-plugin/`、`.cursor-plugin/`、`.clawhub/manifest.json`、`skills.sh.json`）JSON 合法、版本（`1.1.0`）与全部 10 个 Skill 一致；
+- 9 个模块化子 Skill（`skills/dramake-*/SKILL.md`）格式、版本（`1.2.0`）、描述与独立目录自包含隔离测试（无 `../` 断链）全部通过；
+- 全客户端插件清单（`plugin.json`、`.claude-plugin/`、`.agents/plugins/`、`.codex-plugin/`、`.cursor-plugin/`、`.clawhub/manifest.json`、`skills.sh.json`）与 `mcp/server.json` JSON 合法、版本（`1.2.0`）与全部 10 个 Skill 一致；
+- 零外部依赖 Python 3 标准库 `mcp/dramake_mcp.py` 6 工具 stdio JSON-RPC 2.0 端到端单测（`tests/test_mcp_server.py`，覆盖 NDJSON 与 Content-Length 双协议帧）；
+- 结构化 `evals/evals.json` v2.0 通过 `evals/check_evals.py` 与 `tests/test_evals_schema.py` 校验（30 用例、119 项检查点、66 项确定性检查、36 个仓内文件引用），并附双语诚实评测说明 `docs/evaluation.md` / `docs/evaluation.zh-CN.md`；
+- 全部 6 大生产示例包（`last-letter`、`lowfps-demo`、`standalone-90s`、`live-action-90s`、`anthology-episode`、`serialized-episode`）+ 30 秒体验包通过 `tests/test_examples.py` 与 `validate_plan.py` 离线校验；
+- 1280×640 导演监控台社交分享卡 `docs/assets/social-preview.png` 及 GitHub Pages `og:image`/`twitter:image` 元标签检查通过；
+- 安全扫描工作流 `.github/workflows/security.yml`（Python AST 不安全调用与 `shell=True` 检查、密钥正则扫描、Workflow 权限与表达式加固、Bandit 静态分析）；
 - README 离线命令端到端测试（`--out-dir` 粗剪/手机框审片页/EDL/剪映/`shot-manifest.json` v1.0 契约，验证 `shots[]` 严禁混入音轨）全部通过；
 - 全部 13 份 CSV 生产模板通过 `validate_plan.py` 全参数校验；
 - 未验收父段不得解锁、20–30 秒长段节拍不能过稀、镜头不得超过生成段时长、引用声线必须存在；

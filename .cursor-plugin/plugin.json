@@ -1,7 +1,7 @@
 {
   "name": "dramake",
   "displayName": "Dramake",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Cursor: 10 modular skills, 24 bilingual guides, offline rough-cut/phone-frame review, Jianying/EDL export, and unified shot-manifest.json v1.0 MCP bridges.",
   "author": {
     "name": "xixihhhh",

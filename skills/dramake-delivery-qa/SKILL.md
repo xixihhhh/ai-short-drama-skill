@@ -4,7 +4,7 @@ description: Validate reviewed media handoffs, render local rough-cut previews, 
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.1.0
+  version: 1.2.0
   category: video-production
   tags: ai-video, delivery, roughcut, edl, jianying, ffmpeg, scene-cuts, mcp, shot-manifest
 ---
@@ -67,8 +67,8 @@ python3 scripts/check_export.py final.mp4 \
 ```
 
 5. **Zero-Clone MCP Handoff** (pass `shot-manifest.json` or master MP4 to sibling tools):
-   - **ClipForge MCP (`v0.13.1`)**: `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp`
-   - **HotClip MCP (`v0.38.1`)**: `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.1/hotclip-mcp-0.38.1.tgz`
+   - **ClipForge MCP (`v0.13.2`)**: `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp`
+   - **HotClip MCP (`v0.39.0`)**: `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz`
    - **Local `ffmpeg-skill`**: `-16 LUFS` loudness normalization, J/L cut stem mixing, dual-aspect encoding.
 
 ## Full Suite & Reference Library

@@ -1,10 +1,10 @@
-# Dramake v1.1.0 Validation Report
+# Dramake v1.2.0 Validation Report
 
 [简体中文](benchmark-report.md)
 
-Date: 2026-12-25
+Date: 2026-12-26
 
-This release checks instruction coverage across 30 representative scenarios and uses GitHub Actions CI plus local deterministic tests to verify documentation structure, all 10 main/modular skills, ecosystem distribution manifests, all 13 production templates, offline rough-cut/handoff/cut-diff tooling, packaged archive integrity, and English/Chinese version parity.
+This release validates structured `evals/evals.json` v2.0 (30 representative scenarios, 119 objective pass/fail expectations, 66 mapped deterministic checks, 36 verified repository file references) and uses GitHub Actions CI (`ci.yml` + `security.yml`) plus local deterministic tests to verify the zero-dependency 6-tool `dramake-mcp` server, all 6 runnable production packs, 5-language READMEs and bilingual parity, all 10 main/modular skills, ecosystem distribution manifests, all 13 production templates, offline rough-cut/handoff/cut-diff tooling, and packaged archive integrity.
 
 ## Covered Scenarios (30 Cases)
 
@@ -43,10 +43,15 @@ This release checks instruction coverage across 30 representative scenarios and 
 
 GitHub Actions CI (`.github/workflows/ci.yml`) and the local unit test suite verify:
 
-- Synchronization and version parity across English-first `README.md`, Simplified Chinese `README.zh-CN.md`, compatible `README.en.md`, and all reference/template/example/report pairs;
+- Synchronization and version parity across English-first `README.md`, Simplified Chinese `README.zh-CN.md`, compatible `README.en.md`, Japanese/Korean/Spanish READMEs (`README.ja.md`, `README.ko.md`, `README.es.md` with 5-language switcher), and all reference/template/example/report pairs;
 - Both `skills/dramake/SKILL.md` and `skills/dramake/SKILL.en.md` stay at or under 500 lines and route every core capability;
-- All 9 modular sub-skills (`skills/dramake-*/SKILL.md`) carry valid YAML frontmatter, version `1.1.0`, concise instructions, and pass standalone isolation checks (zero `../` parent-traversal links);
-- Multi-client plugin manifests (`plugin.json`, `.claude-plugin/`, `.agents/plugins/`, `.codex-plugin/`, `.cursor-plugin/`, `.clawhub/manifest.json`, `skills.sh.json`) are valid JSON matching version `1.1.0` and listing all 10 skills;
+- All 9 modular sub-skills (`skills/dramake-*/SKILL.md`) carry valid YAML frontmatter, version `1.2.0`, concise instructions, and pass standalone isolation checks (zero `../` parent-traversal links);
+- Multi-client plugin manifests (`plugin.json`, `.claude-plugin/`, `.agents/plugins/`, `.codex-plugin/`, `.cursor-plugin/`, `.clawhub/manifest.json`, `skills.sh.json`) and `mcp/server.json` are valid JSON matching version `1.2.0` and listing all 10 skills;
+- End-to-end stdio JSON-RPC 2.0 tests (`tests/test_mcp_server.py`) for the zero-external-dependency Python 3 stdlib `mcp/dramake_mcp.py` 6-tool server (both NDJSON and `Content-Length` framing);
+- Structured `evals/evals.json` v2.0 passes `evals/check_evals.py` and `tests/test_evals_schema.py` (30 evals, 119 objective expectations, 66 deterministic checks, 36 verified file references), documented in bilingual `docs/evaluation.md` / `docs/evaluation.zh-CN.md`;
+- All 6 runnable production packs (`last-letter`, `lowfps-demo`, `standalone-90s`, `live-action-90s`, `anthology-episode`, `serialized-episode`) plus the 30-second quick-try pack pass `tests/test_examples.py` and `validate_plan.py` offline;
+- The 1280×640 director monitor social card (`docs/assets/social-preview.png`) and GitHub Pages `og:image`/`twitter:image` meta tags pass automated asset and budget checks;
+- Security CI workflow `.github/workflows/security.yml` runs Python AST unsafe-call / `shell=True` inspection, repository secret pattern scanning, workflow permission/expression hardening checks, and Bandit static analysis;
 - End-to-end README CLI tests (`--out-dir` roughcut/phone-frame review/EDL/Jianying/`shot-manifest.json` v1.0 contract verifying audio tracks never leak into `shots[]`) pass;
 - All 13 CSV templates validate cleanly through `validate_plan.py`;
 - Unaccepted parents, sparse 20–30s blocks, overlong shots, unknown voices, missing physics/impact/comedy/speaker contracts, duplicate active `idempotency_key` rows, failed-MUST-HIT acceptances, and unauthorized spend plans are rejected;

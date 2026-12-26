@@ -2,12 +2,12 @@
 
 ## Supported Versions
 
-Security fixes are applied to the latest `main` branch and latest tagged release (`v1.1.x`).
+Security fixes are applied to the latest `main` branch and latest tagged release (`v1.2.x`).
 
 | Version | Supported |
 | --- | --- |
-| `1.1.x` (`main`) | Yes |
-| `< 1.1.0` | No — please upgrade to the latest release |
+| `1.2.x` (`main`) | Yes |
+| `< 1.2.0` | No — please upgrade to the latest release |
 
 ## Reporting a Vulnerability
 

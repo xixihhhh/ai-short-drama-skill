@@ -29,7 +29,7 @@ Dramake 保持服务商中立，不强制绑定任何单一平台或 MCP 服务�
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz",
         "clipforge-mcp"
       ],
       "env": {
@@ -43,7 +43,7 @@ Dramake 保持服务商中立，不强制绑定任何单一平台或 MCP 服务�
       "command": "npx",
       "args": [
         "-y",
-        "https://github.com/xixihhhh/hotclip/releases/download/v0.38.1/hotclip-mcp-0.38.1.tgz"
+        "https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz"
       ],
       "env": {
         "HOTCLIP_LLM_BASE_URL": "http://127.0.0.1:11434/v1",

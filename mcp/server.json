@@ -3,7 +3,7 @@
   "name": "io.github.xixihhhh/dramake-mcp",
   "title": "Dramake MCP Server",
   "description": "Zero-dependency local MCP server exposing 6 deterministic offline AI short-drama production tools: project scaffolding, 13-CSV & delivery validation, cost estimation, FFmpeg rough-cut/phone-frame/Jianying/EDL/shot-manifest.json v1.0 export, export QA, and 12-frame timecoded contact sheets.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "websiteUrl": "https://xixihhhh.github.io/ai-short-drama-skill/",
   "repository": {
     "url": "https://github.com/xixihhhh/ai-short-drama-skill",
@@ -14,7 +14,7 @@
     {
       "registryType": "pypi",
       "identifier": "dramake-mcp",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "runtimeHint": "python3",
       "transport": {
         "type": "stdio"

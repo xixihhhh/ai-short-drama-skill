@@ -4,7 +4,7 @@ description: Route high-value dialogue, rich multimodal image/video/audio refere
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.1.0
+  version: 1.2.0
   category: video-production
   tags: ai-video, seedance, seedance-2.5, multimodal-r2v, native-audio, edit-extend, model-routing
 ---

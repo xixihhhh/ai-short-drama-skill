@@ -4,7 +4,7 @@ description: Run Dramake's four-gate anti-slop QA review—narrative comprehensi
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.1.0
+  version: 1.2.0
   category: video-production
   tags: ai-video, qa, anti-slop, physics-check, continuity, comedy-legibility, clean-deliverable
 ---

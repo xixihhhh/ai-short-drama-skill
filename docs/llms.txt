@@ -1,6 +1,6 @@
 # Dramake
 
-> Dramake (`xixihhhh/ai-short-drama-skill`, v1.1.0) is an open-source (MIT), provider-neutral, director-level AI short drama and short film production Agent Skill pack for Claude Code, OpenAI Codex, Cursor, OpenClaw, and WorkBuddy. It turns a premise, novel, screenplay, or existing footage into a coherent, evidence-gated final cut across 7 stages: cold-viewer story diagnosis, character/prop/voice canon, spatial blocking and dual-timescale storyboarding, live capability routing (Wan 3 / 3.0 Prime, Seedance 2.5 / 2.0, MiniMax H3 / H3 Max, Kling 3 Omni, self-hosted LTX-2.5, CPU KittenTTS 2 Mini), idempotent execution, four-gate anti-slop QA, and zero-API local rough-cut / phone-frame review / CMX 3600 EDL / Jianying draft / unified `shot-manifest.json` v1.0 delivery. Part of the Open AI Video Suite alongside ClipForge and HotClip.
+> Dramake (`xixihhhh/ai-short-drama-skill`, v1.2.0) is an open-source (MIT), provider-neutral, director-level AI short drama and short film production Agent Skill pack for Claude Code, OpenAI Codex, Cursor, OpenClaw, and WorkBuddy. It turns a premise, novel, screenplay, or existing footage into a coherent, evidence-gated final cut across 7 stages: cold-viewer story diagnosis, character/prop/voice canon, spatial blocking and dual-timescale storyboarding, live capability routing (Wan 3 / 3.0 Prime, Seedance 2.5 / 2.0, MiniMax H3 / H3 Max, Kling 3 Omni, self-hosted LTX-2.5, CPU KittenTTS 2 Mini), idempotent execution, four-gate anti-slop QA, and zero-API local rough-cut / phone-frame review / CMX 3600 EDL / Jianying draft / unified `shot-manifest.json` v1.0 delivery. Part of the Open AI Video Suite alongside ClipForge and HotClip.
 
 ## Links
 
@@ -52,6 +52,6 @@
 
 - **Schema**: `schema_version: "1.0"`, `source_tool: "dramake"`, `tracks[]` with `{id, kind: "video" | "audio" | "subtitle" | "overlay", label}`, visual-only `shots[]` (`media_kind: "video" | "image"`), separate `audio_events[]`, and `extensions.dramake`.
 - **Dramake MCP** (`mcp/dramake_mcp.py`, `mcp/server.json`): zero-dependency Python 3 stdlib stdio MCP server exposing 6 deterministic tools (`init_project`, `validate_plan`, `estimate_cost`, `render_roughcut`, `check_export`, `reference_frames`) via `python3 mcp/dramake_mcp.py`.
-- **ClipForge** (`https://github.com/xixihhhh/clipforge`): zero-clone MCP `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp`
-- **HotClip** (`https://github.com/xixihhhh/hotclip`): zero-clone MCP `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.1/hotclip-mcp-0.38.1.tgz`
+- **ClipForge** (`https://github.com/xixihhhh/clipforge`): zero-clone MCP `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp`
+- **HotClip** (`https://github.com/xixihhhh/hotclip`): zero-clone MCP `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz`
 - **Suite Hub**: `https://xixihhhh.github.io/`

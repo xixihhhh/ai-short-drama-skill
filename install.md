@@ -126,7 +126,7 @@ Dramake ships its own **zero-external-dependency Python 3 stdlib MCP server** (`
       "args": [
         "-y",
         "--package",
-        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz",
+        "https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz",
         "clipforge-mcp"
       ]
     },
@@ -134,7 +134,7 @@ Dramake ships its own **zero-external-dependency Python 3 stdlib MCP server** (`
       "command": "npx",
       "args": [
         "-y",
-        "https://github.com/xixihhhh/hotclip/releases/download/v0.38.1/hotclip-mcp-0.38.1.tgz"
+        "https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz"
       ]
     }
   }

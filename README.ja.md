@@ -22,7 +22,7 @@
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.1.0-2563eb?style=flat-square" alt="Skill v1.1.0"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.2.0-2563eb?style=flat-square" alt="Skill v1.2.0"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-6_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 6 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
@@ -182,8 +182,8 @@ Dramake は **Open AI Video Suite** 最後のピースである `dramake-mcp` �
 | スイート内リポジトリ | MCP サーバー | 起動コマンド | 制作ループ内の役割 |
 |---|---|---|---|
 | **Dramake**（本リポジトリ） | **[`dramake-mcp`](mcp/README.md)**（[`server.json`](mcp/server.json)） | `python3 mcp/dramake_mcp.py` | 外部依存ゼロ 6 ツール：初期化、13 CSV / `--delivery` 検証、予算計算、仮編集・スマホ審片・剪映・EDL・`shot-manifest.json` v1.0 |
-| **[ClipForge](https://github.com/xixihhhh/clipforge)** | `clipforge-mcp v0.3.1` | `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp` | API キー不要の素材/TTS 仮合成、商品固定コマース動画、N×M A/B バリエーション量産 |
-| **[HotClip](https://github.com/xixihhhh/hotclip)** | `hotclip-mcp v0.38.1` | `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.1/hotclip-mcp-0.38.1.tgz` | ローカル ASR 文字起こし、見どころ自動抽出、9:16 縦型リフレーム＆編集可能バイリンガル SRT |
+| **[ClipForge](https://github.com/xixihhhh/clipforge)** | `clipforge-mcp v0.3.2` | `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp` | API キー不要の素材/TTS 仮合成、商品固定コマース動画、N×M A/B バリエーション量産 |
+| **[HotClip](https://github.com/xixihhhh/hotclip)** | `hotclip-mcp v0.39.0` | `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz` | ローカル ASR 文字起こし、見どころ自動抽出、9:16 縦型リフレーム＆編集可能バイリンガル SRT |
 
 **`ffmpeg-skill` や主要 NLE** とも直結し、`shot-manifest.json`、CMX 3600 `edit.edl`、`jianying/` を FFmpeg（`-16 LUFS`・J/L カット混音）、CapCut / 剪映、OpenCut、DaVinci Resolve にそのまま渡せます。
 

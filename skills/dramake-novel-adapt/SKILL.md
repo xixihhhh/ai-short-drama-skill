@@ -4,7 +4,7 @@ description: Adapt a novel chapter, web-fiction IP, one-line premise, or prose o
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.1.0
+  version: 1.2.0
   category: video-production
   tags: ai-video, novel-adaptation, screenwriting, short-drama, hooks, pacing, series-memory
 ---

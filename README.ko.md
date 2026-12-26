@@ -22,7 +22,7 @@
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.1.0-2563eb?style=flat-square" alt="Skill v1.1.0"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.2.0-2563eb?style=flat-square" alt="Skill v1.2.0"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-6_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 6 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
@@ -182,8 +182,8 @@ Dramake는 `dramake-mcp`를 더해 **Open AI Video Suite** 3개 저장소 MCP �
 | 스위트 저장소 | MCP 서버 | 실행 명령 | 제작 플라이휠 내 역할 |
 |---|---|---|---|
 | **Dramake** (본 저장소) | **[`dramake-mcp`](mcp/README.md)** ([`server.json`](mcp/server.json)) | `python3 mcp/dramake_mcp.py` | 외부 의존성 0개 6대 로컬 도구: 초기화, 13 CSV/`--delivery` 검증, 비용 추산, 가편집/폰 프레임/CapCut/EDL & `shot-manifest.json` v1.0 |
-| **[ClipForge](https://github.com/xixihhhh/clipforge)** | `clipforge-mcp v0.3.1` | `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.1/clipforge-mcp-0.3.1.tgz clipforge-mcp` | 키리스 스톡/TTS 합성, 상품 고정 커머스 스토리, 자막 & N×M A/B 변형 매트릭스 |
-| **[HotClip](https://github.com/xixihhhh/hotclip)** | `hotclip-mcp v0.38.1` | `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.38.1/hotclip-mcp-0.38.1.tgz` | 로컬 ASR 자막 추출, 하이라이트 슬라이싱, 9:16 리프레이밍 & 편집 가능 이중 언어 SRT |
+| **[ClipForge](https://github.com/xixihhhh/clipforge)** | `clipforge-mcp v0.3.2` | `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp` | 키리스 스톡/TTS 합성, 상품 고정 커머스 스토리, 자막 & N×M A/B 변형 매트릭스 |
+| **[HotClip](https://github.com/xixihhhh/hotclip)** | `hotclip-mcp v0.39.0` | `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz` | 로컬 ASR 자막 추출, 하이라이트 슬라이싱, 9:16 리프레이밍 & 편집 가능 이중 언어 SRT |
 
 **`ffmpeg-skill` 및 NLE**와도 매끄럽게 연동되어 `shot-manifest.json`, CMX 3600 `edit.edl`, `jianying/`을 FFmpeg (`-16 LUFS`, J/L 컷 믹싱), CapCut/젠잉, OpenCut, DaVinci Resolve로 바로 넘길 수 있습니다.
 

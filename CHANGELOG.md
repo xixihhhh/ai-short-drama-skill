@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.en.md)
 
+## 1.2.0 - 2026-12-26
+
+- **零外部依赖 6 工具 `dramake-mcp` 与端到端单测**：新增纯 Python 3 标准库 stdio JSON-RPC 2.0 本地 MCP 服务 `mcp/dramake_mcp.py`（支持 NDJSON 与 `Content-Length` 双帧协议）、标准清单 `mcp/server.json` 与说明文档 `mcp/README.md`，直接代理 `init_project`、`validate_plan`、`estimate_cost`、`render_roughcut`、`check_export`、`reference_frames` 全部 6 个确定性离线工具，同步注册到 `plugin.json`、`.claude-plugin/plugin.json`、`.clawhub/manifest.json`，并配套端到端单测 `tests/test_mcp_server.py`，补齐 Open AI Video Suite 三仓 MCP 闭环。
+- **结构化 `evals/` v2.0 与双语诚实评测文档**：将 `evals/evals.json` 升级至 v2.0 结构化规范（30 个场景、8 大制片分类、119 项客观可判检查点、66 项确定性检查映射、36 个已校验仓内文件引用），新增 `evals/check_evals.py` 校验器、`tests/test_evals_schema.py` 单元测试及双语诚实评测说明 `docs/evaluation.md` / `docs/evaluation.zh-CN.md`（清晰区分可离线复现的 8 类确定性拦截与必须人工审片的成片质量边界）。
+- **6 大可运行生产示例包全部补齐真实 CSV**：为 `standalone-90s`、`live-action-90s`、`anthology-episode`、`serialized-episode` 4 套示例补齐贴合剧情的多段真实生产清单（`block-manifest.csv`、`shot-plan.csv`、`edit-timeline.csv`，按需配套 `cost-plan.csv` / `story-memory.csv`），与 `last-letter`、`lowfps-demo` 共同组成 6 大可离线验证的生产包，并由 `tests/test_examples.py` 纳入 CI 持续守护。
+- **导演监控台社交分享卡、5 语 README 与 `security.yml` 扫描**：新增 1280×640 导演监控台分享卡 `docs/assets/social-preview.png` 并接入官网 `og:image`/`twitter:image`；新增日语 `README.ja.md`、韩语 `README.ko.md`、西班牙语 `README.es.md` 与全站 5 语切换栏（由 `check_bilingual.py` 校验标题结构与版本同步）；新增 `.github/workflows/security.yml`（Python AST 不安全调用/`shell=True` 检查、密钥正则扫描、Workflow 权限与不可信表达式加固及 Bandit 静态扫描）。
+- **同步升级 Open AI Video Suite 兄弟仓 MCP 零克隆压缩包**：同步升级为 `clipforge-mcp v0.3.2`（`v0.13.2/clipforge-mcp-0.3.2.tgz`）与 `hotclip-mcp v0.39.0`（`v0.39.0/hotclip-mcp-0.39.0.tgz`），覆盖全部 5 语 README、`install.md`、`mcp/README.md`、`mcp-bridges.md`、`dramake-delivery-qa` 及 GitHub Pages 双语官网。
+
 ## 1.1.0 - 2026-12-25
 
 - **离线粗剪与手机框审片页升级**：`render_roughcut.py` 新增 `--timeline` 别名与一键 `--out-dir` 打包输出，单条命令即可产出 `roughcut.mp4`、零 CDN 9:16 离线手机框审片页 `storyboard.html`（内置抖音 / TikTok / Reels / Shorts 安全区遮罩、实时同步字幕与「一键复制修改指令给 Agent」）、CMX 3600 `edit.edl`、`jianying/` 剪映草稿与跨仓统一 `shot-manifest.json`（`schema_version: "1.0"`）。

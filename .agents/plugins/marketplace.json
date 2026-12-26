@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "dramake",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Director-level, provider-neutral AI short drama and short film production pipeline: 10 modular skills, 24 bilingual guides, 18 CSV/Markdown templates, and zero-API local Python/FFmpeg QA, phone-frame review, EDL, Jianying, and shot-manifest.json v1.0 delivery.",
       "source": {
         "source": "local",

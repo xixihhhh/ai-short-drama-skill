@@ -4,7 +4,7 @@ description: Build consistent character, creature, recurring-prop, location, and
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.1.0
+  version: 1.2.0
   category: video-production
   tags: ai-video, character-consistency, prop-bible, voice-bible, reference-graph, short-drama
 ---
