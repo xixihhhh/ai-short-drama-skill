@@ -106,11 +106,15 @@ class DramakeMcpServerTests(unittest.TestCase):
         self.assertTrue(MCP_SERVER.stat().st_mode & stat.S_IXUSR, "mcp/dramake_mcp.py must be executable (0755)")
 
         server_json = json.loads((ROOT / "mcp" / "server.json").read_text(encoding="utf-8"))
-        self.assertIn("server.schema.json", server_json.get("$schema", ""))
+        self.assertEqual(server_json["$schema"], "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json")
+        self.assertTrue(1 <= len(server_json["description"]) <= 100)
+        self.assertTrue(server_json["websiteUrl"].startswith("https://github.com/xixihhhh/ai-short-drama-skill/"))
+        publisher_key = "io.modelcontextprotocol.registry/publisher-provided"
+        self.assertEqual(set(server_json["_meta"]), {publisher_key})
         self.assertEqual(server_json["name"], "io.github.xixihhhh/dramake-mcp")
         self.assertTrue(server_json.get("version"))
         self.assertEqual(
-            set(server_json["_meta"]["io.github.xixihhhh/dramake"]["tools"]),
+            set(server_json["_meta"][publisher_key]["tools"]),
             EXPECTED_TOOLS,
         )
 
