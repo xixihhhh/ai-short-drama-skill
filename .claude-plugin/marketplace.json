@@ -1,5 +1,8 @@
 {
   "name": "dramake",
+  "metadata": {
+    "description": "Dramake skills for planning, checking and delivering short films."
+  },
   "owner": {
     "name": "xixihhhh",
     "url": "https://github.com/xixihhhh"
