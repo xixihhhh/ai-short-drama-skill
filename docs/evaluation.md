@@ -23,7 +23,7 @@ Every failure class below is caught locally with zero cloud API keys before paid
 
 ## Structured Eval Suite Coverage (`evals/evals.json` v2.0)
 
-`evals/evals.json` defines **30** scenario evals spanning **8** production categories, containing **119** concrete pass/fail `expectations` (3–5 per scenario), **66** mapped `deterministic_checks`, and **36** verified repository file references—all continuously validated by `evals/check_evals.py` in GitHub Actions CI.
+`evals/evals.json` defines **32** scenario evals spanning **8** production categories, containing **127** concrete pass/fail `expectations` (3–5 per scenario), **70** mapped `deterministic_checks`, and **39** verified repository file references—all continuously validated by `evals/check_evals.py` in GitHub Actions CI.
 
 | Category | Evals | What the Objective Expectations Check |
 |---|---:|---|
@@ -33,14 +33,14 @@ Every failure class below is caught locally with zero cloud API keys before paid
 | `model-routing-and-budget` | 4 | Provider-neutral routing, Wan 3 R2V exclusivity & 30s input-video budget, separating quality tier from spend/upload authorization |
 | `physics-and-anti-slop-qa` | 5 | Parent gating on glass penetration/wardrobe drift, extra-finger/label-text separation, cross-scene re-anchor, reverse/impact vectors, clean deliverables |
 | `comedy-and-performance` | 3 | Macro causal spine, 6-field muted gag legibility (`0.6–1.0s` hold), animated-actor hybrid performance & closed-mouth non-speaker locks |
-| `series-memory-and-recovery` | 2 | Cross-episode `story-memory.csv` character-knowledge gating (`valid_from/valid_to`), timeout `unknown` job recovery via `idempotency_key` |
-| `delivery-and-mcp-handoff` | 6 | `--delivery` SHA-256 & dissolve verification, export orientation/SRT preflight, PySceneDetect cut diff, `init_project.py`, offline rough-cut/Jianying/`shot-manifest.json`, modular sub-skills + MCP bridges |
+| `series-memory-and-recovery` | 3 | `continuity-bible.json`, Cross-episode `story-memory.csv` character-knowledge gating (`valid_from/valid_to`), timeout `unknown` job recovery via `idempotency_key` |
+| `delivery-and-mcp-handoff` | 7 | `dialogues.v1.json`, `--delivery` SHA-256 & dissolve verification, export orientation/SRT preflight, PySceneDetect cut diff, `init_project.py`, offline rough-cut/Jianying/`shot-manifest.json`, modular sub-skills + MCP bridges |
 
-Breakdown of the **66** mapped deterministic checks (`python3 evals/check_evals.py --json`):
-- `validator_gate`: **17** CSV/cross-file/delivery gates
-- `unit_test`: **14** automated `unittest` suites
+Breakdown of the **70** mapped deterministic checks (`python3 evals/check_evals.py --json`):
+- `validator_gate`: **18** CSV/cross-file/delivery gates
+- `unit_test`: **16** automated `unittest` suites
 - `script`: **9** local Python/FFmpeg CLI tools
-- `mcp_tool`: **3** end-to-end `dramake-mcp` stdio JSON-RPC tool bindings
+- `mcp_tool`: **4** end-to-end `dramake-mcp` stdio JSON-RPC tool bindings
 - `reference`: **23** bilingual directing/routing specification documents
 
 ## Reproducible Verification Commands
@@ -48,7 +48,7 @@ Breakdown of the **66** mapped deterministic checks (`python3 evals/check_evals.
 Clone the repository and run every verification check locally with zero cloud API keys:
 
 ```bash
-# 1. Validate structured evals schema, 119 expectations & all 36 file references
+# 1. Validate structured evals schema, 127 expectations & all 39 file references
 python3 evals/check_evals.py --json
 
 # 2. Run the full automated unit & end-to-end test suite (MCP server, 6 example packs, plugins, CLI, handoff)

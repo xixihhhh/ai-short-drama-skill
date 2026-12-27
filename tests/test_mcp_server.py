@@ -267,6 +267,46 @@ class DramakeMcpServerTests(unittest.TestCase):
                     self.assertTrue(sheet_out.is_file())
                     self.assertTrue(Path(payload_ref["manifest_csv"]).is_file())
 
+    def test_continuity_and_dialogues_over_both_transports(self):
+        example = ROOT / "skills/dramake/assets/examples/continuity-bible.json"
+        for framing in ("ndjson", "content-length"):
+            with self.subTest(framing=framing), tempfile.TemporaryDirectory() as tmp, McpClient(framing) as client:
+                def call(name, **args):
+                    result = client.request("tools/call", {"name": name, "arguments": args})["result"]
+                    payload = json.loads(result["content"][0]["text"])
+                    self.assertEqual(result["isError"], not payload["ok"])
+                    return payload
+
+                props = {tool["name"]: tool["inputSchema"]["properties"]
+                         for tool in client.request("tools/list")["result"]["tools"]}
+                self.assertIn("continuity_bible", props["validate_plan"])
+                self.assertIn("output_dialogues", props["render_roughcut"])
+                passed = call("validate_plan", continuity_bible=str(example))
+                self.assertTrue(passed["continuity_report"]["ok"])
+                self.assertIn("PASS", passed["continuity_markdown"])
+                broken = json.loads(example.read_text(encoding="utf-8"))
+                broken["episodes"][1]["shots"][0]["characters"]["mei"]["injuries"] = []
+                (Path(tmp) / example.name).write_text(json.dumps(broken))
+                failed = call("validate_plan", project_dir=tmp)
+                self.assertFalse(failed["ok"])
+                self.assertEqual(failed["continuity_report"]["issues"][0]["code"], "injuries_mismatch")
+                self.assertIn("ep02", failed["continuity_markdown"])
+                self.assertEqual(len(list(Path(tmp).iterdir())), 1)  # readOnlyHint is accurate
+                output = Path(tmp) / "shot-manifest.json"
+                response = call("render_roughcut", timeline="examples/quick-try/edit-timeline.csv",
+                                continuity_bible=str(example), episode_id="ep01", revision="r2",
+                                project_id="episode-test", output_manifest=str(output))
+                self.assertTrue(response["ok"], response)
+                table = json.loads(Path(response["artifacts"]["dialogues"]).read_text())
+                self.assertEqual(table, json.loads(output.read_text())["dialogues"])
+                self.assertEqual((table["projectId"], table["revision"]), ("episode-test", "r2"))
+                self.assertEqual(table["cues"][0]["dialogueId"], "ep01.promise")
+                self.assertEqual(len(table["cues"][0]["segments"]), 2)
+                bad = call("render_roughcut", timeline="examples/quick-try/edit-timeline.csv",
+                           continuity_bible=str(example), episode_id="missing", output_manifest=str(output))
+                self.assertFalse(bad["ok"])
+                self.assertEqual(bad["artifacts"], {})
+
     def test_content_length_framing_and_error_handling(self):
         with McpClient(framing="content-length") as client:
             init = client.request(

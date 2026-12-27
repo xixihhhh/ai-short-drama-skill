@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Check version and offline archive
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "v$(python3 mcp/dramake_mcp.py --version | awk '{print $NF}')"
+          test -s "docs/releases/$GITHUB_REF_NAME.md"
+          python3 scripts/check_bilingual.py
+          python3 scripts/package_skill.py --verify
+          python3 evals/check_evals.py
+      - name: Verify and export the cross-cut sample
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python3 -m unittest discover -s tests -v
+          python3 scripts/render_roughcut.py skills/dramake/assets/examples/last-letter/edit-timeline.csv \
+            --media-root examples/last-letter/media --title "The Last Letter" \
+            --continuity-bible skills/dramake/assets/examples/continuity-bible.json --episode-id ep01 \
+            --output-manifest dist/shot-manifest.json
+          cp examples/last-letter/media/last-letter.mp4 dist/
+          cd dist
+          sha256sum dramake.skill last-letter.mp4 shot-manifest.json dialogues.v1.json > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Publish the verified tag and assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Dramake $GITHUB_REF_NAME" \
+            --notes-file "docs/releases/$GITHUB_REF_NAME.md" dist/dramake.skill dist/last-letter.mp4 \
+            dist/shot-manifest.json dist/dialogues.v1.json dist/SHA256SUMS

@@ -22,7 +22,7 @@
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.2.0-2563eb?style=flat-square" alt="Skill v1.2.0"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.3.0-2563eb?style=flat-square" alt="Skill v1.3.0"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-6_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 6 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
@@ -64,6 +64,8 @@ python3 scripts/render_roughcut.py \
 - そのまま開ける `edit.edl`、`jianying/`（CapCut / 剪映ドラフト）、三リポジトリ共通仕様の `shot-manifest.json`（`schema_version: "1.0"`）を一括出力。
 
 詳しい手順は [`examples/quick-try/README.en.md`](examples/quick-try/README.en.md) をご覧ください。
+
+**[エピソード間の連続性を確認](skills/dramake/references/en/episode-continuity.md)** · 衣装、傷、小道具、話者を照合します。`dialogues.v1.json` ではカットをまたぐ台詞も同じ ID で RevCut と CutBridge に渡せます。
 
 <a id="quick-start"></a>
 
@@ -209,7 +211,7 @@ Dramake は **Open AI Video Suite** 最後のピースである `dramake-mcp` �
 | エントリー | 用途 |
 |---|---|
 | [English Skill](skills/dramake/SKILL.en.md) · [中文主 Skill](skills/dramake/SKILL.md) | フル制作ワークフロー、10 の鉄則、トリガー仕様 |
-| [評価・決定的検証ドキュメント](docs/evaluation.md) · [中国語版](docs/evaluation.zh-CN.md) | オフラインで 100% 遮断できる 8 種の破綻パターン、30 件の構造化 eval（119 項目）、虚偽スコアなし |
+| [評価・決定的検証ドキュメント](docs/evaluation.md) · [中国語版](docs/evaluation.zh-CN.md) | オフラインで 100% 遮断できる 8 種の破綻パターン、32 件の構造化 eval（127 項目）、虚偽スコアなし |
 | [`dramake-mcp` ガイド](mcp/README.md) · [`mcp/server.json`](mcp/server.json) | 外部依存ゼロ Python 3 stdio MCP サーバー導入ガイド |
 | [演出・カメラ・ペーシング](skills/dramake/references/en/directing-camera-and-pacing.md) | 演出意図、カメラ契約、内部カット＆緩急設計 |
 | [コメディ可読性＆アニメ的演技](skills/dramake/references/en/comedy-and-animated-performance.md) | マクロ反転、無音ギャグ契約、リアクション間合い、ハイブリッド演技 |
@@ -219,7 +221,7 @@ Dramake は **Open AI Video Suite** 最後のピースである `dramake-mcp` �
 | [物理整合＆破綻パターン](skills/dramake/references/en/physics-and-failure-modes.md) · [QA＆最小修復](skills/dramake/references/en/qa-and-repair.md) | 接触物理、運動ベクトル、ブラインド候補評価、最小単位リペア |
 | [ジョブ復旧](skills/dramake/references/en/production-operations-and-recovery.md) · [編集＆公開](skills/dramake/references/en/editing-delivery-and-release.md) | 冪等キー、タイムアウト回収、編集可能納品、書き出し前検証 |
 | [MCP 連携＆ `shot-manifest.json`](skills/dramake/references/en/mcp-bridges.md) | `dramake-mcp`・`clipforge-mcp`・`hotclip-mcp`・`ffmpeg-skill` 設定と v1.0 仕様 |
-| [実測メモ](benchmarks/tested-observations.en.md) · [検証レポート](evals/benchmark-report.en.md) | 日付付き実測知見、30 ケース評価＆エビデンス境界 |
+| [実測メモ](benchmarks/tested-observations.en.md) · [検証レポート](evals/benchmark-report.en.md) | 日付付き実測知見、32 ケース評価＆エビデンス境界 |
 
 <details>
 <summary><strong>ローカル検証コマンド（GitHub Actions CI と同一）</strong></summary>

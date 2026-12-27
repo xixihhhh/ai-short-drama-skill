@@ -22,7 +22,7 @@ A director-level, provider-neutral Agent Skill pack & zero-dependency local MCP 
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.2.0-2563eb?style=flat-square" alt="Skill v1.2.0"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.3.0-2563eb?style=flat-square" alt="Skill v1.3.0"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-6_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 6 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
@@ -64,6 +64,8 @@ Open `/tmp/dramake-try/storyboard.html` in your browser to inspect:
 - Ready-to-open `edit.edl`, `jianying/` draft, and unified cross-repo `shot-manifest.json` (`schema_version: "1.0"`).
 
 See [`examples/quick-try/README.en.md`](examples/quick-try/README.en.md) for the full 30-second walkthrough.
+
+**[Check continuity across episodes](skills/dramake/references/en/episode-continuity.md)** · Track costumes, wounds, props and speakers. The rough cut also includes `dialogues.v1.json` for RevCut and CutBridge. A line crossing a cut keeps one ID.
 
 <a id="quick-start"></a>
 
@@ -215,7 +217,7 @@ All **6 Production Packs** (plus the [30-Second Quick-Try Pack](examples/quick-t
 | Entry | Purpose |
 |---|---|
 | [English Skill](skills/dramake/SKILL.en.md) · [中文主 Skill](skills/dramake/SKILL.md) | Full workflow, 10 iron rules, and trigger spec |
-| [Evaluation & Deterministic Verification](docs/evaluation.md) · [中文评测说明](docs/evaluation.zh-CN.md) | 8 offline-blocked short-drama failure modes, 30 structured evals (119 expectations) & zero fabricated scores |
+| [Evaluation & Deterministic Verification](docs/evaluation.md) · [中文评测说明](docs/evaluation.zh-CN.md) | 8 offline-blocked short-drama failure modes, 32 structured evals (127 expectations) & zero fabricated scores |
 | [`dramake-mcp` Server Guide](mcp/README.md) · [`mcp/server.json`](mcp/server.json) | Zero-dependency Python 3 stdio MCP server & client setup |
 | [Directing, camera & pacing](skills/dramake/references/en/directing-camera-and-pacing.md) | Directorial intention, camera contracts, internal cuts & pacing curves |
 | [Comedy & animated performance](skills/dramake/references/en/comedy-and-animated-performance.md) | Macro reversal, muted gag legibility, reaction holds & hybrid acting |
@@ -225,7 +227,7 @@ All **6 Production Packs** (plus the [30-Second Quick-Try Pack](examples/quick-t
 | [Physics & failure modes](skills/dramake/references/en/physics-and-failure-modes.md) · [QA & repair](skills/dramake/references/en/qa-and-repair.md) | Contact physics, motion vectors, blind candidate scoring & minimal repair |
 | [Job recovery](skills/dramake/references/en/production-operations-and-recovery.md) · [Editing & release](skills/dramake/references/en/editing-delivery-and-release.md) | Idempotency keys, timeout recovery, editable delivery & export preflight |
 | [MCP bridges & `shot-manifest.json`](skills/dramake/references/en/mcp-bridges.md) | `dramake-mcp`, `clipforge-mcp`, `hotclip-mcp`, `ffmpeg-skill` configs & v1.0 schema |
-| [Tested observations](benchmarks/tested-observations.en.md) · [Validation report](evals/benchmark-report.en.md) | Dated observations, 30 eval cases & evidence boundaries |
+| [Tested observations](benchmarks/tested-observations.en.md) · [Validation report](evals/benchmark-report.en.md) | Dated observations, 32 eval cases & evidence boundaries |
 
 <details>
 <summary><strong>Local validation commands (matches GitHub Actions CI)</strong></summary>

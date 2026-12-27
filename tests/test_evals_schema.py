@@ -31,7 +31,7 @@ class StructuredEvalsSchemaTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         summary = json.loads(proc.stdout)
-        self.assertEqual(summary["eval_count"], 30)
+        self.assertEqual(summary["eval_count"], 32)
         self.assertGreaterEqual(summary["total_expectations"], 90)
         self.assertGreaterEqual(summary["total_deterministic_checks"], 60)
         self.assertEqual(set(summary["categories"].keys()), check_evals.ALLOWED_CATEGORIES)

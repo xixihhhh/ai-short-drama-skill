@@ -1,5 +1,7 @@
 """Validate a local edit handoff against review decisions, media and edit geometry."""
 from collections import defaultdict
+from bisect import bisect_right
+from fractions import Fraction
 from functools import lru_cache
 import hashlib
 import json
@@ -8,10 +10,98 @@ from pathlib import Path
 import re
 import subprocess
 
+from continuity_bible import DIALOGUE_ID, label
+
 MEDIA_TRACKS = {"video", "dialogue", "ambience", "music", "sfx"}
 EPSILON = 0.001  # CSV timestamps rounded to milliseconds
 RANGE = re.compile(r"(?:(?P<label>[\w.-]+)=)?(?P<start>\d+(?:\.\d+)?)-(?P<end>\d+(?:\.\d+)?)")
 TRANSITION = re.compile(r"(dissolve|crossfade):(\d+(?:\.\d+)?)")
+
+
+def dialogue_clock(fps):
+    if not math.isfinite(fps) or not 0 < fps <= 1000:
+        raise ValueError("expected a frame rate in (0, 1000]")
+    for num in (24000, 30000, 60000, 120000):
+        if abs(fps - num / 1001) < 0.0005:
+            return {"num": num, "den": 1001, "dropFrame": num == 30000}
+    rate = Fraction(str(fps)).limit_denominator(int(1_000_000 / max(1, fps)))
+    if not 0 < rate.numerator <= 1_000_000:
+        raise ValueError("frame rate cannot be represented in dialogues.v1")
+    return {"num": rate.numerator, "den": rate.denominator, "dropFrame": False}
+
+
+def program_us(seconds):
+    if not math.isfinite(seconds) or not 0 <= seconds <= 9_007_199_254:
+        raise ValueError("time outside the supported microsecond range")
+    return round(seconds * 1_000_000)
+
+
+def project_dialogues(primary, cues, *, project_id, revision, fps, duration_s):
+    """Keep whole utterances in the master table and project only their visible windows.
+
+    load_timeline validates a monotone sequence of end times, including dissolves.
+    Bisect it so that a long episode does not scan every shot for every line.
+    """
+    if not label(project_id) or not label(revision):
+        raise ValueError("project_id and revision must each contain 1–256 characters")
+    if len(cues) > 100000:
+        raise ValueError("dialogues.v1 permits at most 100000 cues")
+    ends = [program_us(event.timeline_out_s) for event in primary]
+    duration = program_us(duration_s)
+    table = {"schema": "cutbridge.dialogues.v1", "projectId": project_id, "revision": revision,
+             "fps": dialogue_clock(fps), "durationUs": duration, "cues": []}
+    fragments = defaultdict(list)
+    seen = set()
+    for cue in cues:
+        start, end = program_us(cue.start_s), program_us(cue.end_s)
+        if not 0 <= start < end <= duration:
+            raise ValueError(f"Cue {cue.index}: invalid or out-of-program dialogue interval")
+        if not cue.text.strip() or len(cue.text) > 16384 or not label(cue.speaker):
+            raise ValueError(f"Cue {cue.index}: invalid text or speaker")
+        if type(cue.semantic_revision) is not int or not 1 <= cue.semantic_revision <= 9007199254740991:
+            raise ValueError(f"Cue {cue.index}: invalid semantic_revision")
+        # Plain SRT numbers are useful join keys but cannot authorize cross-revision reuse.
+        seed = f"{project_id}\0{cue.index}".encode()
+        did = cue.dialogue_id or "local-" + hashlib.sha256(seed).hexdigest()[:24]
+        if not DIALOGUE_ID.fullmatch(did) or did in seen or cue.dialogue_id.startswith("local-"):
+            raise ValueError(f"Cue {cue.index}: duplicate or invalid dialogue_id {did!r}")
+        seen.add(did)
+        segments = []
+        record = {"dialogueId": did, "speaker": cue.speaker, "semanticRevision": cue.semantic_revision,
+                  "text": cue.text, "startUs": start, "endUs": end, "segments": segments}
+        if not cue.dialogue_id:
+            record["identity"] = "local"
+        table["cues"].append(record)
+        piece = 0
+        for i in range(bisect_right(ends, start), len(primary)):
+            shot = primary[i]
+            shot_start = program_us(shot.timeline_in_s)
+            if shot_start >= end:
+                break
+            a, b = max(start, shot_start), min(end, ends[i])
+            if a >= b:
+                continue
+            fragments[shot.event_id].append({
+                "index": cue.index, "dialogue_id": did, "fragment_index": piece,
+                "start_s": a / 1_000_000, "end_s": b / 1_000_000, "text": cue.text,
+            })
+            piece += 1
+            if piece > 1024 or len(fragments[shot.event_id]) > 10000:
+                raise ValueError(f"Cue {cue.index}: too many dialogue projections")
+            # Round absolute endpoints once. A source in-point need not coincide with
+            # program zero, and a speed change is measured in source seconds.
+            src_end = program_us(shot.source_out_s)
+            src = [min(src_end, program_us(shot.source_in_s + (t - shot_start) * shot.speed / 1e6))
+                   for t in (a, b)]
+            if src[0] < src[1]:
+                asset = (shot.raw.get("asset_id") or "").strip()
+                if not asset:
+                    asset = "source-" + hashlib.sha256(shot.source_uri.encode()).hexdigest()[:24]
+                if not label(asset):
+                    raise ValueError(f"{shot.event_id}: invalid asset_id")
+                segments.append({"clipId": shot.event_id, "assetId": asset,
+                                 "timelineUs": [a, b], "sourceUs": src})
+    return table, fragments
 
 
 def positive_duration(value):

@@ -32,6 +32,29 @@ Works out of the box with **Claude Code** (`.mcp.json`), **OpenAI Codex**, **Cur
 
 > Run from the repository root (or replace `"mcp/dramake_mcp.py"` with the absolute path to `mcp/dramake_mcp.py`). Media tools (`render_roughcut`, `check_export`, `reference_frames`, and `validate_plan` with `delivery: true`) require local `ffmpeg` and `ffprobe` on `PATH`.
 
+## Check two episodes and export one
+
+Call `validate_plan` with the following arguments. `continuity_report` and `continuity_markdown` are returned inline, including on a conflict. This tool writes no files.
+
+```json
+{"continuity_bible":"skills/dramake/assets/examples/continuity-bible.json"}
+```
+
+Pass the same bible to `render_roughcut`. Inspect `artifacts.dialogues` and `artifacts.output_manifest`. Both contain the same logical cues. Use `output_dialogues` to change the sidecar path or export it alone.
+
+```json
+{
+  "timeline": "examples/quick-try/edit-timeline.csv",
+  "continuity_bible": "skills/dramake/assets/examples/continuity-bible.json",
+  "episode_id": "ep01",
+  "project_id": "last-letter",
+  "revision": "r2",
+  "output_manifest": "output/shot-manifest.json"
+}
+```
+
+For SRT input use `srt` and `dialogue_map` instead of the episode arguments. [Identity and timing rules](../skills/dramake/references/en/episode-continuity.md) explain how to keep speakers, IDs and semantic revisions stable.
+
 ## Pairing with Sibling Open AI Video Suite MCP Servers
 
 ```json

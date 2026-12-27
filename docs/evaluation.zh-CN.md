@@ -23,7 +23,7 @@ Dramake 严格区分两类证据：**本地离线可 100% 复现的确定性门�
 
 ## 结构化评测集覆盖矩阵（`evals/evals.json` v2.0）
 
-`evals/evals.json` 共定义 **30** 个典型短剧场景，覆盖 **8** 大生产类别，包含 **119** 条可客观判定的 `expectations` 检查点（每条场景 3–5 项）、**66** 项映射的 `deterministic_checks` 以及 **36** 处经校验真实存在的仓库文件引用——全部由 `evals/check_evals.py` 在 GitHub Actions CI 中持续校验。
+`evals/evals.json` 共定义 **32** 个典型短剧场景，覆盖 **8** 大生产类别，包含 **127** 条可客观判定的 `expectations` 检查点（每条场景 3–5 项）、**70** 项映射的 `deterministic_checks` 以及 **39** 处经校验真实存在的仓库文件引用——全部由 `evals/check_evals.py` 在 GitHub Actions CI 中持续校验。
 
 | 分类 | 用例数 | 客观检查点覆盖范围 |
 |---|---:|---|
@@ -33,14 +33,14 @@ Dramake 严格区分两类证据：**本地离线可 100% 复现的确定性门�
 | `model-routing-and-budget` | 4 | 服务商中立选路、Wan 3 R2V 互斥与 30 秒输入视频时长预算、画质档位与付费/上传授权严格分离 |
 | `physics-and-anti-slop-qa` | 5 | 玻璃穿透/换装父段门禁、多指/变异标签分离、跨场景重锚、倒车/冲击向量合同、纯净交付剧本隔离 |
 | `comedy-and-performance` | 3 | 宏观因果链主轴、6 字段静音笑点合同（`0.6–1.0s` 反应停顿）、写实材质下的动画化表演与闭嘴锁 |
-| `series-memory-and-recovery` | 2 | 跨集 `story-memory.csv` 人物知识防剧透门禁（`valid_from/valid_to`）、超时任务 `unknown` 幂等找回 |
-| `delivery-and-mcp-handoff` | 6 | `--delivery` 哈希与溶解核验、导出画幅/SRT 预检、PySceneDetect 切点比对、`init_project.py`、离线粗剪/剪映/`shot-manifest.json`、子 Skill 与 MCP 桥接 |
+| `series-memory-and-recovery` | 3 | `continuity-bible.json`, 跨集 `story-memory.csv` 人物知识防剧透门禁（`valid_from/valid_to`）、超时任务 `unknown` 幂等找回 |
+| `delivery-and-mcp-handoff` | 7 | `dialogues.v1.json`, `--delivery` 哈希与溶解核验、导出画幅/SRT 预检、PySceneDetect 切点比对、`init_project.py`、离线粗剪/剪映/`shot-manifest.json`、子 Skill 与 MCP 桥接 |
 
-**66** 项确定性检查类型实测分布（由 `python3 evals/check_evals.py --json` 输出）：
-- `validator_gate`：**17** 项 CSV / 跨表 / 实媒交付门禁
-- `unit_test`：**14** 项自动化 `unittest` 测试集
+**70** 项确定性检查类型实测分布（由 `python3 evals/check_evals.py --json` 输出）：
+- `validator_gate`：**18** 项 CSV / 跨表 / 实媒交付门禁
+- `unit_test`：**16** 项自动化 `unittest` 测试集
 - `script`：**9** 项本地 Python / FFmpeg 离线工具
-- `mcp_tool`：**3** 项 `dramake-mcp` stdio JSON-RPC 端到端工具绑定
+- `mcp_tool`：**4** 项 `dramake-mcp` stdio JSON-RPC 端到端工具绑定
 - `reference`：**23** 项双语导演与模型路由参考规范
 
 ## 一键可复现的实测命令
@@ -48,7 +48,7 @@ Dramake 严格区分两类证据：**本地离线可 100% 复现的确定性门�
 克隆仓库后无需任何云端 API Key，直接运行以下全部验证命令：
 
 ```bash
-# 1. 校验结构化 evals schema、119 条客观检查点与全部 36 处文件引用
+# 1. 校验结构化 evals schema、127 条客观检查点与全部 39 处文件引用
 python3 evals/check_evals.py --json
 
 # 2. 运行全量单元与端到端测试（含 dramake-mcp、6 大可运行示例包、插件清单、CLI 与交付交接）

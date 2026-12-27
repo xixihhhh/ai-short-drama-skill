@@ -22,7 +22,7 @@
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.2.0-2563eb?style=flat-square" alt="Skill v1.2.0"></a>
+  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.3.0-2563eb?style=flat-square" alt="Skill v1.3.0"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-6_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 6 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html"><img src="https://img.shields.io/badge/在线官网-GitHub_Pages-10b981?style=flat-square" alt="在线演示官网"></a>
@@ -64,6 +64,8 @@ python3 scripts/render_roughcut.py \
 - 同步产出可编辑 `edit.edl`、`jianying/` 剪映草稿与跨仓统一 `shot-manifest.json`（`schema_version: "1.0"`）。
 
 完整步骤见 [`examples/quick-try/README.md`](examples/quick-try/README.md)。
+
+**[校验跨集连续性](skills/dramake/references/episode-continuity.md)** · 核对服装、伤痕、道具和说话人。粗剪时同时生成 `dialogues.v1.json`，把一整句跨镜台词连同固定 ID 交给 RevCut 和 CutBridge。
 
 <a id="quick-start"></a>
 
@@ -214,7 +216,7 @@ Dramake 补齐了 **Open AI Video Suite** 三仓 MCP 闭环，通过统一 **`sh
 | 入口 | 用途 |
 |---|---|
 | [中文主 Skill](skills/dramake/SKILL.md) · [English Skill](skills/dramake/SKILL.en.md) | 完整工作流、十条铁律与触发说明 |
-| [评测与确定性验证说明](docs/evaluation.zh-CN.md) · [English Evaluation](docs/evaluation.md) | 8 类 100% 离线拦截翻车场景、30 项结构化用例（119 条检查点）与零虚构分数原则 |
+| [评测与确定性验证说明](docs/evaluation.zh-CN.md) · [English Evaluation](docs/evaluation.md) | 8 类 100% 离线拦截翻车场景、32 项结构化用例（127 条检查点）与零虚构分数原则 |
 | [`dramake-mcp` 服务说明](mcp/README.md) · [`mcp/server.json`](mcp/server.json) | 零依赖 Python 3 stdio MCP 服务与多客户端接入配置 |
 | [导演、镜头与节奏](skills/dramake/references/directing-camera-and-pacing.md) | 导演意图、运镜合同、内部切镜与节奏曲线 |
 | [喜剧可读性与动画化表演](skills/dramake/references/comedy-and-animated-performance.md) | 宏观反转、静音笑点合同、反应停顿与混合拟人表演 |
@@ -224,7 +226,7 @@ Dramake 补齐了 **Open AI Video Suite** 三仓 MCP 闭环，通过统一 **`sh
 | [物理与失败模式](skills/dramake/references/physics-and-failure-modes.md) · [QA 修复](skills/dramake/references/qa-and-repair.md) | 接触物理、运动向量、候选盲评与最小修复 |
 | [任务恢复与候选谱系](skills/dramake/references/production-operations-and-recovery.md) · [剪辑与发布](skills/dramake/references/editing-delivery-and-release.md) | 幂等键、超时找回、可编辑交付与导出预检 |
 | [MCP 桥接与 `shot-manifest.json`](skills/dramake/references/mcp-bridges.md) | `dramake-mcp`、`clipforge-mcp`、`hotclip-mcp`、`ffmpeg-skill` 配置与 v1.0 契约 |
-| [匿名实测记录](benchmarks/tested-observations.md) · [验证报告](evals/benchmark-report.md) | 带日期实测观察、30 项评估用例与证据边界 |
+| [匿名实测记录](benchmarks/tested-observations.md) · [验证报告](evals/benchmark-report.md) | 带日期实测观察、32 项评估用例与证据边界 |
 
 <details>
 <summary><strong>本地校验命令（与 GitHub Actions CI 一致）</strong></summary>

@@ -1,0 +1,4 @@
+cue_index,dialogue_id,speaker_id,semantic_revision
+1,letter.departure,narrator,1
+2,letter.seal,narrator,1
+3,letter.reply,narrator,1

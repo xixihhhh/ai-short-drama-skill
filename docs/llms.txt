@@ -1,6 +1,6 @@
 # Dramake
 
-> Dramake (`xixihhhh/ai-short-drama-skill`, v1.2.0) is an open-source (MIT), provider-neutral, director-level AI short drama and short film production Agent Skill pack for Claude Code, OpenAI Codex, Cursor, OpenClaw, and WorkBuddy. It turns a premise, novel, screenplay, or existing footage into a coherent, evidence-gated final cut across 7 stages: cold-viewer story diagnosis, character/prop/voice canon, spatial blocking and dual-timescale storyboarding, live capability routing (Wan 3 / 3.0 Prime, Seedance 2.5 / 2.0, MiniMax H3 / H3 Max, Kling 3 Omni, self-hosted LTX-2.5, CPU KittenTTS 2 Mini), idempotent execution, four-gate anti-slop QA, and zero-API local rough-cut / phone-frame review / CMX 3600 EDL / Jianying draft / unified `shot-manifest.json` v1.0 delivery. Part of the Open AI Video Suite alongside ClipForge and HotClip.
+> Dramake (`xixihhhh/ai-short-drama-skill`, v1.3.0) is an open-source (MIT), provider-neutral, director-level AI short drama and short film production Agent Skill pack for Claude Code, OpenAI Codex, Cursor, OpenClaw, and WorkBuddy. It turns a premise, novel, screenplay, or existing footage into a coherent, evidence-gated final cut across 7 stages: cold-viewer story diagnosis, character/prop/voice canon, spatial blocking and dual-timescale storyboarding, live capability routing (Wan 3 / 3.0 Prime, Seedance 2.5 / 2.0, MiniMax H3 / H3 Max, Kling 3 Omni, self-hosted LTX-2.5, CPU KittenTTS 2 Mini), idempotent execution, four-gate anti-slop QA, and zero-API local rough-cut / phone-frame review / CMX 3600 EDL / Jianying draft / unified `shot-manifest.json` v1.0 delivery. Part of the Open AI Video Suite alongside ClipForge and HotClip.
 
 ## Links
 
@@ -11,6 +11,7 @@
 - [Full English Skill Spec](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/SKILL.en.md)
 - [中文主 Skill 规范](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/SKILL.md)
 - [MCP Server (`dramake-mcp`, 6 tools)](https://github.com/xixihhhh/ai-short-drama-skill/tree/main/mcp)
+- [Multi-episode continuity, dialogue IDs and RevCut / CutBridge export](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/episode-continuity.md)
 - [MCP Bridges & Unified shot-manifest.json v1.0](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/mcp-bridges.md)
 - [Evaluation & Deterministic Verification](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.md)
 - [Privacy & What Runs Where](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/PRIVACY.md)
@@ -41,7 +42,7 @@
 
 ## Zero-API Offline Toolchain (Python 3 stdlib + FFmpeg)
 
-- `python3 scripts/render_roughcut.py --timeline examples/quick-try/edit-timeline.csv --out-dir /tmp/dramake-try` — renders `roughcut.mp4`, zero-CDN phone-frame `storyboard.html` (with 9:16 Douyin/TikTok/Reels/Shorts safe zones and one-click Agent revision prompt copy), `edit.edl`, `jianying/`, and `shot-manifest.json` (`schema_version: "1.0"`).
+- `python3 scripts/render_roughcut.py --timeline examples/quick-try/edit-timeline.csv --out-dir /tmp/dramake-try` — renders `roughcut.mp4`, zero-CDN phone-frame `storyboard.html` (with 9:16 Douyin/TikTok/Reels/Shorts safe zones and one-click Agent revision prompt copy), `edit.edl`, `jianying/`, `shot-manifest.json` (`schema_version: "1.0"`) and `dialogues.v1.json`.
 - `python3 scripts/init_project.py my-drama --scope pack --lang en --clean-deliverable` — scaffolds templates and isolates `deliverables/` from `qa/`.
 - `python3 scripts/estimate_cost.py skills/dramake/assets/templates/cost-plan.csv` — pre-spend request & cost cap audit.
 - `python3 scripts/validate_plan.py --delivery ...` — cross-file validator across 13 CSV templates plus local media duration, speed/dissolve math, accepted ranges, and `output_sha256` verification.

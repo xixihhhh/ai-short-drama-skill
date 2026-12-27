@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.en.md)
 
+## 1.3.0 - 2026-12-27
+
+- 跨集核对剧本和分镜，输出 JSON 与 Markdown 报告，定位服装、伤痕、道具状态与归属、说话人和时间线冲突。
+- 镜头清单附带 `dialogues.v1.json`，保留跨镜原句、台词 ID 和按变速换算的素材区间。剧本 ID 与 SRT 映射可跨语言沿用。
+- 两集样例支持本地命令和 MCP。结构化评测集扩展到 32 个场景、127 项检查点。
+
 ## 1.2.0 - 2026-12-26
 
 - **零外部依赖 6 工具 `dramake-mcp` 与端到端单测**：新增纯 Python 3 标准库 stdio JSON-RPC 2.0 本地 MCP 服务 `mcp/dramake_mcp.py`（支持 NDJSON 与 `Content-Length` 双帧协议）、标准清单 `mcp/server.json` 与说明文档 `mcp/README.md`，直接代理 `init_project`、`validate_plan`、`estimate_cost`、`render_roughcut`、`check_export`、`reference_frames` 全部 6 个确定性离线工具，同步注册到 `plugin.json`、`.claude-plugin/plugin.json`、`.clawhub/manifest.json`，并配套端到端单测 `tests/test_mcp_server.py`，补齐 Open AI Video Suite 三仓 MCP 闭环。

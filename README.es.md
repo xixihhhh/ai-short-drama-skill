@@ -22,7 +22,7 @@ Un paquete de Agent Skills de nivel director, neutral respecto al proveedor, má
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.2.0-2563eb?style=flat-square" alt="Skill v1.2.0"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.3.0-2563eb?style=flat-square" alt="Skill v1.3.0"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-6_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 6 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
@@ -64,6 +64,8 @@ Abre `/tmp/dramake-try/storyboard.html` en tu navegador para inspeccionar:
 - Exportación lista de `edit.edl`, proyecto `jianying/` (CapCut/Jianying) y contrato unificado `shot-manifest.json` (`schema_version: "1.0"`).
 
 Consulta la guía completa en [`examples/quick-try/README.en.md`](examples/quick-try/README.en.md).
+
+**[Revisa la continuidad entre episodios](skills/dramake/references/en/episode-continuity.md)** · Comprueba el vestuario, las heridas, la utilería y las voces. Cada frase que cruza un corte conserva su ID en `dialogues.v1.json` para RevCut y CutBridge.
 
 <a id="quick-start"></a>
 
@@ -209,7 +211,7 @@ Los **6 Packs de Producción** (además del [Pack Rápido de 30s](examples/quick
 | Entrada | Propósito |
 |---|---|
 | [English Skill](skills/dramake/SKILL.en.md) · [中文主 Skill](skills/dramake/SKILL.md) | Flujo completo, 10 reglas de hierro y especificación de disparo |
-| [Evaluación y Verificación Determinista](docs/evaluation.md) · [Chino](docs/evaluation.zh-CN.md) | 8 fallos bloqueados 100% offline, 30 evals estructurados (119 criterios) y cero puntuaciones inventadas |
+| [Evaluación y Verificación Determinista](docs/evaluation.md) · [Chino](docs/evaluation.zh-CN.md) | 8 fallos bloqueados 100% offline, 32 evals estructurados (127 criterios) y cero puntuaciones inventadas |
 | [Guía de `dramake-mcp`](mcp/README.md) · [`mcp/server.json`](mcp/server.json) | Servidor MCP stdio Python 3 sin dependencias y configuración de clientes |
 | [Dirección, cámara y ritmo](skills/dramake/references/en/directing-camera-and-pacing.md) | Intención de dirección, contratos de cámara, cortes internos y curvas de ritmo |
 | [Comedia y actuación animada](skills/dramake/references/en/comedy-and-animated-performance.md) | Giro macro, gags legibles sin sonido, pausas de reacción y actuación híbrida |
@@ -219,7 +221,7 @@ Los **6 Packs de Producción** (además del [Pack Rápido de 30s](examples/quick
 | [Física y modos de fallo](skills/dramake/references/en/physics-and-failure-modes.md) · [QA y reparación](skills/dramake/references/en/qa-and-repair.md) | Física de contacto, vectores de movimiento, evaluación ciega y reparación mínima |
 | [Recuperación de trabajos](skills/dramake/references/en/production-operations-and-recovery.md) · [Edición y publicación](skills/dramake/references/en/editing-delivery-and-release.md) | Claves idempotentes, recuperación de timeouts, entrega editable y preflight |
 | [Puentes MCP y `shot-manifest.json`](skills/dramake/references/en/mcp-bridges.md) | Configuraciones de `dramake-mcp`, `clipforge-mcp`, `hotclip-mcp`, `ffmpeg-skill` y esquema v1.0 |
-| [Observaciones probadas](benchmarks/tested-observations.en.md) · [Informe de validación](evals/benchmark-report.en.md) | Observaciones fechadas, 30 casos de evaluación y límites de evidencia |
+| [Observaciones probadas](benchmarks/tested-observations.en.md) · [Informe de validación](evals/benchmark-report.en.md) | Observaciones fechadas, 32 casos de evaluación y límites de evidencia |
 
 <details>
 <summary><strong>Comandos de validación local (idénticos a GitHub Actions CI)</strong></summary>

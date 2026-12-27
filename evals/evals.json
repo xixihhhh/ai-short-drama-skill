@@ -786,7 +786,7 @@
       "expected_output": "Run scripts/render_roughcut.py on the validated edit-timeline.csv to generate a local rough-cut preview MP4, an interactive HTML storyboard review board, a CMX 3600 EDL, a Jianying draft package, and a unified shot-manifest.json (schema_version 1.0) using project-relative paths.",
       "expectations": [
         "Runs scripts/render_roughcut.py --timeline <edit-timeline.csv> --out-dir <dir> (or render_roughcut MCP tool) with zero cloud API calls.",
-        "Produces all 5 bundle artifacts: roughcut.mp4, zero-CDN phone-frame storyboard.html, CMX 3600 edit.edl, jianying/ draft, and shot-manifest.json v1.0.",
+        "Produces roughcut.mp4, offline storyboard.html, CMX 3600 edit.edl, a jianying/ draft, shot-manifest.json v1.0 and dialogues.v1.json.",
         "Ensures shot-manifest.json keeps audio tracks separated in audio_events[] (never inside shots[]) and uses project-relative URIs without '..' traversal.",
         "Enables offline 9:16 safe-zone inspection and one-click Agent revision prompt export inside storyboard.html."
       ],
@@ -847,6 +847,40 @@
         "skills/dramake-delivery-qa/SKILL.md",
         "mcp/server.json"
       ]
+    },
+    {
+      "id": 31,
+      "category": "series-memory-and-recovery",
+      "prompt": "The second episode loses Mei's bandage and shows the sealed letter with her after she handed it to Jin. Compare the script and storyboard before the shoot.",
+      "expected_output": "Read continuity-bible.json and produce a JSON and Markdown report identifying the observed state, canonical state and last authorized change for each conflict.",
+      "expectations": [
+        "Carries forward injuries, wardrobe and prop facts across omitted shots.",
+        "Accepts a recorded transition at shot exit when its previous state and reason match.",
+        "Flags swapped speaker IDs, out-of-order shots and overlapping episodes.",
+        "Reports failures by episode and shot from both the CLI and MCP."
+      ],
+      "deterministic_checks": [
+        {"kind": "validator_gate", "target": "skills/dramake/scripts/continuity_bible.py", "check": "Replay state changes and check the script at each shot entrance."},
+        {"kind": "unit_test", "target": "tests/test_continuity.py", "check": "Mutate a second episode and reject continuity drift."}
+      ],
+      "files": ["skills/dramake/assets/examples/continuity-bible.json"]
+    },
+    {
+      "id": 32,
+      "category": "delivery-and-mcp-handoff",
+      "prompt": "A line begins before a cut and ends in the next shot. Export the localization master for RevCut and the edit for CutBridge.",
+      "expected_output": "Preserve one timed utterance in dialogues.v1.json and export shot-bounded subtitle projections with the same dialogue_id.",
+      "expectations": [
+        "Keeps the full line and speaker in both the standalone and embedded dialogue table.",
+        "Uses half-open program intervals and records speed-adjusted source intervals.",
+        "Keeps explicitly mapped IDs through translation and retiming.",
+        "Marks generated identities as local to prevent unreviewed reuse."
+      ],
+      "deterministic_checks": [
+        {"kind": "unit_test", "target": "tests/test_continuity.py", "check": "Exercise speed, source offsets, repeated text and millisecond fragments."},
+        {"kind": "mcp_tool", "target": "mcp/dramake_mcp.py", "check": "Compare sidecar with embedded table over both MCP framings."}
+      ],
+      "files": ["examples/quick-try/edit-timeline.csv", "skills/dramake/assets/examples/continuity-bible.json"]
     }
   ]
 }

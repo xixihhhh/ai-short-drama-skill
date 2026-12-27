@@ -2,9 +2,9 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.xixihhhh/dramake-mcp",
   "title": "Dramake MCP Server",
-  "description": "Plan short dramas, check production files, estimate costs and export rough cuts offline.",
-  "version": "1.2.0",
-  "websiteUrl": "https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.2.0/mcp/README.md#quick-mcp-client-setup",
+  "description": "Check continuity across episodes and export local rough cuts with stable dialogue IDs.",
+  "version": "1.3.0",
+  "websiteUrl": "https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.3.0/mcp/README.md#quick-mcp-client-setup",
   "repository": {
     "url": "https://github.com/xixihhhh/ai-short-drama-skill",
     "source": "github",
@@ -29,7 +29,7 @@
         "reference_frames"
       ],
       "interop": {
-        "produces": ["shot-manifest@1.0", "jianying-draft@5.9", "cmx3600-edl"],
+        "produces": ["shot-manifest@1.0", "cutbridge.dialogues.v1", "dramake.continuity-report.v1", "jianying-draft@5.9", "cmx3600-edl"],
         "suite": ["dramake-mcp", "clipforge-mcp", "hotclip-mcp"]
       }
     }

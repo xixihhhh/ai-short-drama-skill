@@ -1,0 +1,64 @@
+{
+  "schema": "dramake.continuity-bible.v1",
+  "series_id": "last-letter",
+  "characters": {
+    "mei": {"speaker_id": "voice-mei", "wardrobe": "blue coat", "injuries": ["left hand cut"]},
+    "jin": {"speaker_id": "voice-jin", "wardrobe": "gray shirt", "injuries": []}
+  },
+  "props": {
+    "letter": {"state": "sealed", "owner": "mei"}
+  },
+  "episodes": [
+    {
+      "episode_id": "ep01",
+      "start_s": 0,
+      "shots": [
+        {
+          "shot_id": "E01", "start_s": 0, "end_s": 2.5,
+          "characters": {"mei": {"wardrobe": "blue coat", "injuries": ["left hand cut"]}},
+          "props": {"letter": {"state": "sealed", "owner": "mei"}},
+          "speaker_ids": ["voice-mei"]
+        },
+        {
+          "shot_id": "E02", "start_s": 2.5, "end_s": 5,
+          "changes": [
+            {"group": "props", "id": "letter", "field": "owner", "from": "mei", "to": "jin", "reason": "Mei hands the envelope to Jin"}
+          ]
+        },
+        {
+          "shot_id": "E03", "start_s": 5, "end_s": 8,
+          "props": {"letter": {"owner": "jin"}}, "speaker_ids": ["voice-jin"]
+        }
+      ],
+      "script": [
+        {
+          "dialogue_id": "ep01.promise", "character_id": "mei", "speaker_id": "voice-mei",
+          "shot_id": "E01", "start_s": 1.6, "end_s": 3.4, "text": "Keep the seal intact."
+        },
+        {
+          "dialogue_id": "ep01.reply", "character_id": "jin", "speaker_id": "voice-jin",
+          "shot_id": "E03", "start_s": 5.5, "end_s": 7, "text": "I promise."
+        }
+      ]
+    },
+    {
+      "episode_id": "ep02",
+      "start_s": 8,
+      "shots": [
+        {
+          "shot_id": "E01", "start_s": 0, "end_s": 4,
+          "characters": {"mei": {"wardrobe": "blue coat", "injuries": ["left hand cut"]}},
+          "props": {"letter": {"owner": "jin", "state": "sealed"}},
+          "speaker_ids": ["voice-jin"]
+        }
+      ],
+      "script": [
+        {
+          "dialogue_id": "ep02.receipt", "character_id": "jin", "speaker_id": "voice-jin",
+          "shot_id": "E01", "start_s": 0.5, "end_s": 3.2, "text": "The seal is still intact.",
+          "props": {"letter": {"state": "sealed"}}
+        }
+      ]
+    }
+  ]
+}

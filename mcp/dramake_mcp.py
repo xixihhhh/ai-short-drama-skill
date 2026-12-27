@@ -24,6 +24,7 @@ SUPPORTED_PROTOCOLS = ("2025-03-26", "2024-11-05")
 DEFAULT_PROTOCOL = "2024-11-05"
 
 MANIFEST_FLAGS: tuple[tuple[str, str, str], ...] = (
+    ("continuity_bible", "--continuity-bible", "continuity-bible.json"),
     ("continuity", "--continuity", "continuity-ledger.csv"),
     ("block_manifest", "--block-manifest", "block-manifest.csv"),
     ("shot_plan", "--shot-plan", "shot-plan.csv"),
@@ -46,7 +47,7 @@ def _read_server_version() -> str:
         match = re.search(r"(?m)^\s*version:\s*(.+?)\s*$", skill_md.read_text(encoding="utf-8"))
         if match:
             return match.group(1).strip()
-    return "1.2.0"
+    return "1.3.0"
 
 
 SERVER_VERSION = _read_server_version()
@@ -119,7 +120,8 @@ TOOLS: list[dict[str, Any]] = [
         "description": (
             "Validate Dramake's 13 production CSV manifests (continuity, blocks, shots, voice bible, "
             "audio continuity, cost, coverage, spend, jobs, spatial, story memory, candidate scorecard, "
-            "edit timeline) and optional --delivery local media, speed/dissolve, and output_sha256 gates."
+            "edit timeline), optional local delivery checks and multi-episode continuity. "
+            "Return JSON and Markdown findings for wardrobe, injuries, props, speakers and timing."
         ),
         "annotations": {
             "readOnlyHint": True,
@@ -134,6 +136,7 @@ TOOLS: list[dict[str, Any]] = [
                     "type": "string",
                     "description": "Optional directory to auto-discover standard Dramake CSV manifests.",
                 },
+                "continuity_bible": {"type": "string", "description": "Multi-episode continuity-bible.json path."},
                 "continuity": {"type": "string", "description": "Path to continuity-ledger.csv."},
                 "block_manifest": {"type": "string", "description": "Path to block-manifest.csv."},
                 "shot_plan": {"type": "string", "description": "Path to shot-plan.csv."},
@@ -189,7 +192,7 @@ TOOLS: list[dict[str, Any]] = [
         "description": (
             "Assemble edit-timeline.csv locally with FFmpeg into a rough-cut MP4, zero-CDN phone-frame "
             "storyboard.html review page (with 9:16 safe zones and Agent revision prompt), CMX 3600 "
-            "edit.edl, Jianying/CapCut draft, and unified shot-manifest.json v1.0."
+            "edit.edl, Jianying/CapCut draft, shot-manifest.json and dialogues.v1.json for RevCut and CutBridge."
         ),
         "annotations": {
             "readOnlyHint": False,
@@ -206,10 +209,15 @@ TOOLS: list[dict[str, Any]] = [
                 },
                 "out_dir": {
                     "type": "string",
-                    "description": "Output directory for the full bundle (roughcut.mp4, storyboard.html, edit.edl, jianying/, shot-manifest.json).",
+                    "description": "Full bundle directory for MP4, HTML, EDL, Jianying, shot-manifest.json and dialogues.v1.json.",
                 },
                 "shot_plan": {"type": "string", "description": "Optional path to shot-plan.csv."},
                 "srt": {"type": "string", "description": "Optional path to UTF-8 .srt subtitle file."},
+                "dialogue_map": {"type": "string", "description": "CSV mapping SRT index to dialogue_id, speaker_id and semantic_revision."},
+                "continuity_bible": {"type": "string", "description": "Timed episode script in continuity-bible.json. Requires episode_id."},
+                "episode_id": {"type": "string", "description": "Select one episode from continuity_bible."},
+                "project_id": {"type": "string", "description": "Stable project ID shared across revisions."},
+                "revision": {"type": "string", "default": "r1", "description": "Edit revision label."},
                 "media_root": {"type": "string", "description": "Optional base directory for relative source_uri paths."},
                 "fps": {"type": "number", "default": 24.0, "description": "Timeline frame rate (default 24)."},
                 "title": {"type": "string", "description": "Optional sequence title."},
@@ -219,6 +227,7 @@ TOOLS: list[dict[str, Any]] = [
                 "output_edl": {"type": "string", "description": "Optional explicit CMX 3600 EDL output path."},
                 "output_jianying": {"type": "string", "description": "Optional explicit Jianying draft directory."},
                 "output_manifest": {"type": "string", "description": "Optional explicit shot-manifest.json path."},
+                "output_dialogues": {"type": "string", "description": "Optional dialogues.v1.json path. Defaults beside the manifest."},
                 "burn_timecode": {"type": "boolean", "default": False, "description": "Burn timecode overlay into MP4."},
                 "burn_srt": {"type": "string", "description": "Optional SRT file to burn into MP4."},
             },
@@ -441,6 +450,8 @@ def _handle_validate_plan(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
     if "media_root" in args and args["media_root"] is not None:
         argv.extend(["--media-root", str(_resolve_input_path(_check_clean_str(args["media_root"], "media_root")))])
 
+    if "continuity_bible" in resolved:
+        argv.extend(["--report-json", "-"])
     proc = _run_script("validate_plan.py", argv)
     error_lines = [line for line in (proc.stdout + "\n" + proc.stderr).splitlines() if line.strip()] if proc.returncode != 0 else []
     payload: dict[str, Any] = {
@@ -452,6 +463,15 @@ def _handle_validate_plan(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
         "stderr": proc.stderr.strip(),
         "errors": error_lines,
     }
+    if "continuity_bible" in resolved and proc.stdout.strip():
+        if str(SCRIPTS_DIR) not in sys.path:
+            sys.path.insert(0, str(SCRIPTS_DIR))
+        from continuity_bible import markdown
+        report = json.loads(proc.stdout)
+        payload["continuity_report"] = report
+        payload["continuity_markdown"] = markdown(report)
+        payload["stdout"] = "Continuity validation passed" if report["ok"] else "Continuity conflicts found"
+        payload["errors"] = [issue["message"] for issue in report["issues"]]
     return proc.returncode == 0, payload
 
 
@@ -482,7 +502,9 @@ def _handle_render_roughcut(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]
         out_dir = _resolve_output_path(_check_clean_str(args["out_dir"], "out_dir"))
         argv.extend(["--out-dir", str(out_dir)])
 
-    for key, flag in (("shot_plan", "--shot-plan"), ("srt", "--srt"), ("media_root", "--media-root"), ("burn_srt", "--burn-srt")):
+    for key, flag in (("shot_plan", "--shot-plan"), ("srt", "--srt"), ("media_root", "--media-root"),
+                      ("burn_srt", "--burn-srt"), ("continuity_bible", "--continuity-bible"),
+                      ("dialogue_map", "--dialogue-map")):
         if key in args and args[key] is not None:
             argv.extend([flag, str(_resolve_input_path(_check_clean_str(args[key], key)))])
 
@@ -493,6 +515,7 @@ def _handle_render_roughcut(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]
         ("output_edl", "--output-edl"),
         ("output_jianying", "--output-jianying"),
         ("output_manifest", "--output-manifest"),
+        ("output_dialogues", "--output-dialogues"),
     ):
         if key in args and args[key] is not None:
             resolved_out = _resolve_output_path(_check_clean_str(args[key], key))
@@ -508,6 +531,9 @@ def _handle_render_roughcut(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]
         argv.extend(["--fps", str(args["fps"])])
     if "title" in args and args["title"] is not None:
         argv.extend(["--title", _check_clean_str(args["title"], "title")])
+    for key in ("project_id", "episode_id", "revision"):
+        if args.get(key) is not None:
+            argv.append("--" + key.replace("_", "-") + "=" + _check_clean_str(args[key], key))
     if "aspect_ratio" in args and args["aspect_ratio"] is not None:
         argv.extend(["--aspect-ratio", _check_clean_str(args["aspect_ratio"], "aspect_ratio")])
     if args.get("burn_timecode"):
@@ -517,19 +543,22 @@ def _handle_render_roughcut(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]
     artifacts: dict[str, str] = {}
     if proc.returncode == 0:
         if out_dir is not None:
-            candidates = {
-                "roughcut_mp4": out_dir / "roughcut.mp4",
-                "storyboard_html": out_dir / "storyboard.html",
-                "edit_edl": out_dir / "edit.edl",
-                "jianying_draft": out_dir / "jianying" / "draft_content.json",
-                "shot_manifest": out_dir / "shot-manifest.json",
-            }
-            for name, path in candidates.items():
-                if path.exists():
+            for override, name, path in (
+                ("output_mp4", "roughcut_mp4", out_dir / "roughcut.mp4"),
+                ("output_html", "storyboard_html", out_dir / "storyboard.html"),
+                ("output_edl", "edit_edl", out_dir / "edit.edl"),
+                ("output_jianying", "jianying_draft", out_dir / "jianying" / "draft_content.json"),
+                ("output_manifest", "shot_manifest", out_dir / "shot-manifest.json"),
+            ):
+                if override not in explicit_outputs and path.exists():
                     artifacts[name] = str(path)
         for key, path in explicit_outputs.items():
             if path.exists():
                 artifacts[key] = str(path)
+        manifest = explicit_outputs.get("output_manifest") or (out_dir / "shot-manifest.json" if out_dir else None)
+        sidecar = explicit_outputs.get("output_dialogues") or (manifest.with_name("dialogues.v1.json") if manifest else None)
+        if sidecar and sidecar.is_file():
+            artifacts["dialogues"] = str(sidecar)
 
     payload: dict[str, Any] = {
         "ok": proc.returncode == 0,

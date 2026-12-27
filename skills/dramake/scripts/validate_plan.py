@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import math
 import re
 import unicodedata
 from pathlib import Path
 
+from continuity_bible import markdown, validate_bible
 from timeline_delivery import validate_delivery
 
 
@@ -695,6 +697,9 @@ def validate_cross_files(args: argparse.Namespace) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--continuity-bible", type=Path, help="multi-episode script and storyboard JSON")
+    parser.add_argument("--report-json", "--json-report", type=Path, help="continuity report file or - for stdout")
+    parser.add_argument("--report-markdown", "--markdown-report", type=Path, help="Markdown report file or - for stdout")
     parser.add_argument("--continuity", type=Path)
     parser.add_argument("--block-manifest", type=Path)
     parser.add_argument("--shot-plan", type=Path)
@@ -715,6 +720,13 @@ def main() -> None:
         parser.error("--delivery requires --timeline, --jobs and --candidates")
     if args.media_root and not args.delivery:
         parser.error("--media-root requires --delivery")
+    reports = [p for p in (args.report_json, args.report_markdown) if p]
+    if reports and not args.continuity_bible:
+        parser.error("report outputs require --continuity-bible")
+    inputs = [p for k, p in vars(args).items() if isinstance(p, Path) and not k.startswith("report_")]
+    if len({p.resolve() for p in reports}) != len(reports) or any(
+            p.resolve() == source.resolve() for p in reports for source in inputs):
+        parser.error("use separate paths for reports and input files")
     errors: list[str] = []
     if args.continuity:
         errors += validate_continuity(args.continuity)
@@ -750,6 +762,25 @@ def main() -> None:
         jobs, _ = read_csv(args.jobs, JOBS_REQUIRED)
         reviews, _ = read_csv(args.candidates, CANDIDATE_REQUIRED)
         errors += validate_delivery(events, jobs, reviews, args.media_root or args.timeline.parent)
+    if args.continuity_bible:
+        report = validate_bible(args.continuity_bible)
+        for error in errors:
+            report["issues"].append({"code": "manifest", "message": error})
+        report["summary"]["conflicts"] = len(report["issues"])
+        report["ok"] = not report["issues"]
+        for path, body in ((args.report_json, json.dumps(report, ensure_ascii=False, indent=2) + "\n"),
+                           (args.report_markdown, markdown(report))):
+            if path == Path("-"):
+                print(body, end="")
+            elif path:
+                try:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(body, encoding="utf-8")
+                except OSError as error:
+                    parser.error(f"Cannot write report: {error}")
+        if Path("-") not in reports:
+            print(markdown(report), end="")
+        raise SystemExit(0 if report["ok"] else 1)
     if errors:
         print("\n".join(errors))
         raise SystemExit(1)

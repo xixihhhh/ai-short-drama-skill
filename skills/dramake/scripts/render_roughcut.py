@@ -23,7 +23,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from timeline_delivery import EPSILON, MEDIA_TRACKS, TRANSITION, validate_tracks
+from continuity_bible import check_bible
+from timeline_delivery import EPSILON, MEDIA_TRACKS, TRANSITION, dialogue_clock, project_dialogues, validate_tracks
 
 AUDIO_TRACK_TYPES = {"dialogue", "ambience", "music", "sfx", "audio"}
 OVERLAY_TRACK_TYPES = {"overlay", "title", "graphic", "vfx"}
@@ -84,6 +85,9 @@ class SubtitleCue:
     start_s: float
     end_s: float
     text: str
+    dialogue_id: str = ""
+    speaker: str = "unknown"
+    semantic_revision: int = 1
 
 
 def parse_srt(path: Path) -> list[SubtitleCue]:
@@ -111,8 +115,61 @@ def parse_srt(path: Path) -> list[SubtitleCue]:
         text = "\n".join(line.strip() for line in lines[1:] if line.strip())
         if not text:
             raise ValueError(f"SRT cue {fallback_idx}: empty subtitle text")
+        if end_s <= start_s:
+            raise ValueError(f"SRT cue {fallback_idx}: end must be after start")
         cues.append(SubtitleCue(index=cue_index, start_s=start_s, end_s=end_s, text=text))
     return cues
+
+
+def episode_dialogues(path: Path, episode_id: str) -> tuple[str, list[SubtitleCue]]:
+    bible, report = check_bible(path)
+    if not report["ok"]:
+        raise ValueError("Continuity check failed: " + report["issues"][0]["message"])
+    episode = next((ep for ep in bible["episodes"] if ep["episode_id"] == episode_id), None)
+    if episode is None:
+        raise ValueError(f"Unknown episode_id {episode_id!r}")
+    return bible["series_id"], [
+        SubtitleCue(i, line["start_s"], line["end_s"], line["text"], line["dialogue_id"],
+                    line["speaker_id"], line.get("semantic_revision", 1))
+        for i, line in enumerate(episode.get("script", []), 1)
+    ]
+
+
+def bind_dialogue_map(cues: list[SubtitleCue], path: Path) -> None:
+    """Join explicit production identities to SRT cue numbers in this edit only."""
+    by_index = {cue.index: cue for cue in cues}
+    if len(cues) != len(by_index):
+        raise ValueError("Duplicate SRT cue number in dialogue map input")
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        reader = csv.DictReader(handle)
+        if not {"cue_index", "dialogue_id", "speaker_id"} <= set(reader.fieldnames or ()):
+            raise ValueError("Dialogue map requires cue_index, dialogue_id and speaker_id")
+        for line, row in enumerate(reader, 2):
+            index = int(row["cue_index"] or "")
+            cue = by_index.pop(index, None)
+            if cue is None or not (row["dialogue_id"] or "").strip() or None in row:
+                raise ValueError(f"{path}:{line}: check cue_index and dialogue_id")
+            cue.dialogue_id = row["dialogue_id"].strip()
+            cue.speaker = (row["speaker_id"] or "").strip()
+            cue.semantic_revision = int(row.get("semantic_revision") or "1")
+    if by_index:
+        raise ValueError(f"Dialogue map missing SRT cues {sorted(by_index)}")
+
+
+def timeline_dialogues(events: list[TimelineEvent]) -> list[SubtitleCue]:
+    lines = []
+    for ev in sorted(events, key=lambda e: e.timeline_in_s):
+        if ev.track_type not in {"dialogue", "caption", "subtitle"}:
+            continue
+        text = (ev.raw.get("dialogue_text") or ev.raw.get("text") or "").strip()
+        if text:
+            lines.append(SubtitleCue(
+                len(lines) + 1, ev.timeline_in_s, ev.timeline_out_s, text,
+                (ev.raw.get("dialogue_id") or "").strip(),
+                (ev.raw.get("speaker_id") or "unknown").strip(),
+                int(ev.raw.get("semantic_revision") or "1"),
+            ))
+    return lines
 
 
 def load_shot_plan(path: Path | None) -> dict[str, list[dict[str, str]]]:
@@ -172,11 +229,19 @@ def load_timeline(path: Path) -> list[TimelineEvent]:
     events: list[TimelineEvent] = []
     tracks: dict[tuple[str, str], list[tuple[float, float, dict[str, str]]]] = defaultdict(list)
     errors: list[str] = []
+    seen_events = set()
 
     for idx, raw in enumerate(rows, 1):
         event_id = (raw.get("event_id") or f"E{idx:02d}").strip()
         track_type = (raw.get("track_type") or "").strip().lower()
         track_id = (raw.get("track_id") or "main").strip() or "main"
+        if not re.fullmatch(r"[^\x00-\x1f\x7f]{1,160}", event_id) or event_id in seen_events:
+            errors.append(f"{event_id}: invalid or duplicate event_id")
+            continue
+        seen_events.add(event_id)
+        if track_type == "video" and not 1 <= len((raw.get("source_uri") or "").strip()) <= 4096:
+            errors.append(f"{event_id}: expected a source_uri for the video")
+            continue
         try:
             src_in = float(raw["source_in_s"])
             src_out = float(raw["source_out_s"])
@@ -322,13 +387,8 @@ def _escape_ffmpeg_filter_path(path: Path) -> str:
 
 
 def _fps_string(fps: float) -> str:
-    if abs(fps - round(fps)) < 1e-6:
-        return str(int(round(fps)))
-    if abs(fps - 29.97) < 0.01:
-        return "30000/1001"
-    if abs(fps - 23.976) < 0.01:
-        return "24000/1001"
-    return f"{fps:.6f}".rstrip("0").rstrip(".")
+    rate = dialogue_clock(fps)
+    return str(rate["num"]) if rate["den"] == 1 else f"{rate['num']}/{rate['den']}"
 
 
 def render_mp4(
@@ -925,7 +985,7 @@ def _manifest_track_kind(track_type: str, track_id: str) -> str:
         return "video" if track_id == "main" else "overlay"
     if tt in AUDIO_TRACK_TYPES:
         return "audio"
-    if tt == "subtitle":
+    if tt in {"caption", "subtitle"}:
         return "subtitle"
     if tt in OVERLAY_TRACK_TYPES:
         return "overlay"
@@ -959,6 +1019,8 @@ def build_shot_manifest(
     media_root: Path,
     *,
     title: str,
+    project_id: str | None = None,
+    revision: str = "r1",
     fps: float = 24.0,
     aspect_ratio: str | None = None,
     shot_plan: dict[str, list[dict[str, str]]] | None = None,
@@ -967,13 +1029,20 @@ def build_shot_manifest(
     deliverables: dict[str, object] | None = None,
 ) -> dict[str, object]:
     cache = probe_cache if probe_cache is not None else {}
-    cues = subtitles or []
+    cues = subtitles if subtitles is not None else timeline_dialogues(events)
     plan = shot_plan or {}
 
     primary_video = sorted(
         (ev for ev in events if ev.track_type == "video" and ev.track_id == "main"),
         key=lambda ev: ev.timeline_in_s,
     )
+    total_duration_s = round(max(ev.timeline_out_s for ev in events), 6)
+    dialogues, projections = project_dialogues(
+        primary_video, cues, project_id=project_id or title,
+        revision=revision, fps=fps, duration_s=total_duration_s,
+    )
+    if dialogues["fps"]["den"] == 1001:
+        fps = dialogues["fps"]["num"] / 1001
     resolved_aspect = aspect_ratio
     width, height = 1080, 1920
     if primary_video:
@@ -985,6 +1054,8 @@ def build_shot_manifest(
                 resolved_aspect = str(info["aspect_ratio"])
     if not resolved_aspect:
         resolved_aspect = "9:16"
+    if not re.fullmatch(r"[1-9]\d*:[1-9]\d*", resolved_aspect):
+        raise ValueError("Expected an aspect ratio like 9:16")
 
     tracks_summary: list[dict[str, object]] = []
     audio_events_out: list[dict[str, object]] = []
@@ -1002,7 +1073,7 @@ def build_shot_manifest(
             tid = f"audio:{track_type}:{track_id}"
             label = f"Audio · {track_type}/{track_id}"
         elif kind == "subtitle":
-            tid = f"subtitle:{track_id}"
+            tid = f"subtitle:{track_type}:{track_id}"
             label = f"Subtitles ({track_id})"
         else:
             tid = f"overlay:{track_type}:{track_id}"
@@ -1037,11 +1108,13 @@ def build_shot_manifest(
             "events": [
                 {
                     "index": cue.index,
+                    "dialogue_id": record["dialogueId"],
+                    "speaker_id": record["speaker"],
                     "start_s": round(cue.start_s, 6),
                     "end_s": round(cue.end_s, 6),
                     "text": cue.text,
                 }
-                for cue in cues
+                for cue, record in zip(cues, dialogues["cues"])
             ],
         })
 
@@ -1051,21 +1124,13 @@ def build_shot_manifest(
     blocks_seen: dict[str, dict[str, object]] = {}
 
     for idx, ev in enumerate(primary_video):
-        overlapping_subs = [
-            {
-                "index": cue.index,
-                "start_s": round(cue.start_s, 6),
-                "end_s": round(cue.end_s, 6),
-                "text": cue.text,
-            }
-            for cue in cues
-            if cue.end_s > ev.timeline_in_s + EPSILON and cue.start_s < ev.timeline_out_s - EPSILON
-        ]
+        overlapping_subs = projections[ev.event_id]
         prompt_text = _prompt_for_event(ev, plan)
         shot_title = _shot_title_for_event(ev, plan)
         hook_text = (overlapping_subs[0]["text"] if idx == 0 and overlapping_subs else None)
         shots.append({
             "id": ev.event_id,
+            "track_id": "v1",
             "title": shot_title,
             "media_kind": _media_kind_for_uri(ev.source_uri),
             "source_uri": ev.source_uri,
@@ -1112,13 +1177,17 @@ def build_shot_manifest(
             if ev.qa_status and ev.qa_status not in entry["qa_statuses"]:
                 entry["qa_statuses"].append(ev.qa_status)
 
-    total_duration_s = round(
-        max([ev.timeline_out_s for ev in events] + ([cue.end_s for cue in cues] if cues else [0.0])),
-        6,
-    )
+    if len(tracks_summary) > 256 or len(shots) > 100000:
+        raise ValueError("Too many tracks or shots for shot-manifest 1.0")
+    track_ids = {track["id"] for track in tracks_summary}
+    if len(track_ids) != len(tracks_summary) or any(
+            not re.fullmatch(r"[^\x00-\x1f\x7f]{1,160}", tid) for tid in track_ids):
+        raise ValueError("Duplicate or invalid manifest track ID")
     return {
         "schema_version": "1.0",
         "source_tool": "dramake",
+        "project_id": dialogues["projectId"],
+        "dialogues": dialogues,
         "title": title,
         "fps": fps,
         "aspect_ratio": resolved_aspect,
@@ -1144,6 +1213,9 @@ def export_shot_manifest(
     output_path: Path,
     *,
     title: str,
+    project_id: str | None = None,
+    revision: str = "r1",
+    output_dialogues: Path | None = None,
     fps: float = 24.0,
     aspect_ratio: str | None = None,
     shot_plan: dict[str, list[dict[str, str]]] | None = None,
@@ -1155,6 +1227,8 @@ def export_shot_manifest(
         events,
         media_root,
         title=title,
+        project_id=project_id,
+        revision=revision,
         fps=fps,
         aspect_ratio=aspect_ratio,
         shot_plan=shot_plan,
@@ -1162,9 +1236,17 @@ def export_shot_manifest(
         probe_cache=probe_cache,
         deliverables=deliverables,
     )
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    sidecar = output_dialogues or output_path.with_name("dialogues.v1.json")
+    if sidecar.resolve() == output_path.resolve():
+        raise ValueError("Use separate paths for the manifest and dialogues")
+    write_json(sidecar, manifest["dialogues"])
+    write_json(output_path, manifest)
     return output_path
+
+
+def write_json(path: Path, value: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def _format_runtime(seconds: float) -> str:
@@ -1204,8 +1286,9 @@ def export_html_board(
     probe_cache: dict[Path, dict[str, object]] | None = None,
     video_src: str | None = None,
     deliverables: dict[str, object] | None = None,
+    manifest: dict[str, object] | None = None,
 ) -> Path:
-    manifest = build_shot_manifest(
+    manifest = manifest or build_shot_manifest(
         events,
         media_root,
         title=title,
@@ -1768,9 +1851,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("timeline", nargs="?", type=Path, help="path to edit-timeline.csv")
     parser.add_argument("--timeline", dest="timeline_opt", type=Path, help="alias for edit-timeline.csv path")
-    parser.add_argument("--out-dir", type=Path, help="output directory for full review bundle (roughcut.mp4, storyboard.html, edit.edl, jianying/, shot-manifest.json)")
+    parser.add_argument("--out-dir", type=Path, help="write MP4, storyboard, EDL, Jianying, shot-manifest.json and dialogues.v1.json")
     parser.add_argument("--shot-plan", type=Path, help="optional shot-plan.csv for prompt/notes enrichment")
     parser.add_argument("--srt", type=Path, help="optional UTF-8 .srt subtitle file")
+    parser.add_argument("--dialogue-map", type=Path, help="SRT cue_index,dialogue_id,speaker_id,semantic_revision CSV")
+    parser.add_argument("--continuity-bible", type=Path, help="use an approved episode script instead of SRT")
+    parser.add_argument("--episode-id", help="episode to export from --continuity-bible")
+    parser.add_argument("--project-id", help="stable series or project ID for handoff")
+    parser.add_argument("--revision", default="r1", help="edit revision label (default: r1)")
     parser.add_argument("--media-root", type=Path, help="base directory for relative source_uri paths")
     parser.add_argument("--fps", type=float, default=24.0, help="frame rate for MP4/EDL/manifest (default: 24)")
     parser.add_argument("--title", help="optional sequence title")
@@ -1782,6 +1870,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--output-edl", type=Path, help="write CMX3600 EDL")
     parser.add_argument("--output-jianying", type=Path, help="write Jianying/CapCut draft directory")
     parser.add_argument("--output-manifest", type=Path, help="write unified cross-repo shot-manifest.json")
+    parser.add_argument("--output-dialogues", type=Path, help="write CutBridge dialogues.v1.json (automatic next to manifest)")
     return parser
 
 
@@ -1811,10 +1900,13 @@ def main(argv: list[str] | None = None) -> int:
         output_jianying = output_jianying or (out_dir / "jianying")
         output_manifest = output_manifest or (out_dir / "shot-manifest.json")
 
-    if not any((output_mp4, output_html, output_edl, output_jianying, output_manifest)):
+    output_dialogues = args.output_dialogues
+    if output_manifest and not output_dialogues:
+        output_dialogues = output_manifest.with_name("dialogues.v1.json")
+    if not any((output_mp4, output_html, output_edl, output_jianying, output_manifest, output_dialogues)):
         parser.error(
             "specify --out-dir DIR or at least one output: "
-            "--output-mp4, --output-html, --output-edl, --output-jianying, or --output-manifest"
+            "--output-mp4, --output-html, --output-edl, --output-jianying, --output-manifest or --output-dialogues"
         )
     if not math.isfinite(args.fps) or args.fps <= 0:
         parser.error("--fps must be a positive number")
@@ -1830,13 +1922,36 @@ def main(argv: list[str] | None = None) -> int:
         if sibling_plan.is_file():
             shot_plan_path = sibling_plan
     srt_path = args.srt
-    if srt_path is None:
+    if bool(args.episode_id) != bool(args.continuity_bible):
+        parser.error("--continuity-bible requires --episode-id and vice versa")
+    if args.continuity_bible and (args.srt or args.dialogue_map):
+        parser.error("choose a timed episode script or an SRT input")
+    if srt_path is None and not args.continuity_bible:
         sibling_srt = timeline_path.parent / "subtitles.srt"
         if sibling_srt.is_file():
             srt_path = sibling_srt
 
+    if srt_path and not args.dialogue_map:
+        sibling_map = srt_path.with_suffix(".dialogues.csv")
+        if sibling_map.is_file():
+            args.dialogue_map = sibling_map
+    outputs = [p.resolve() for p in (output_mp4, output_html, output_edl, output_manifest, output_dialogues,
+               output_jianying / "draft_content.json" if output_jianying else None) if p]
+    inputs = [p.resolve() for p in (timeline_path, shot_plan_path, srt_path, args.dialogue_map,
+              args.continuity_bible, args.burn_srt) if p]
+    if len(set(outputs)) != len(outputs) or set(inputs).intersection(outputs):
+        parser.error("use separate paths for inputs and each output")
     shot_plan = load_shot_plan(shot_plan_path)
-    subtitles = parse_srt(srt_path) if srt_path else []
+    project_id = args.project_id or timeline_path.resolve().parent.name or "dramake"
+    if args.continuity_bible:
+        series_id, subtitles = episode_dialogues(args.continuity_bible, args.episode_id)
+        project_id = args.project_id or series_id
+    else:
+        subtitles = parse_srt(srt_path) if srt_path else timeline_dialogues(events)
+    if args.dialogue_map:
+        if not srt_path:
+            parser.error("--dialogue-map requires SRT cues")
+        bind_dialogue_map(subtitles, args.dialogue_map)
     probe_cache: dict[Path, dict[str, object]] = {}
 
     manifest_base = (output_manifest.parent if output_manifest else (args.out_dir or timeline_path.parent)).resolve()
@@ -1851,6 +1966,16 @@ def main(argv: list[str] | None = None) -> int:
         deliverables["jianying_draft"] = _rel_display(output_jianying / "draft_content.json", manifest_base)
     if srt_path:
         deliverables["subtitles"] = [srt_path.name]
+    if output_dialogues:
+        deliverables["dialogues"] = _rel_display(output_dialogues, manifest_base)
+
+    manifest = None
+    if output_manifest or output_dialogues or output_html:
+        manifest = build_shot_manifest(
+            events, media_root, title=title, project_id=project_id, revision=args.revision,
+            fps=args.fps, aspect_ratio=args.aspect_ratio, shot_plan=shot_plan,
+            subtitles=subtitles, probe_cache=probe_cache, deliverables=deliverables,
+        )
 
     generated: list[str] = []
     if output_mp4:
@@ -1878,6 +2003,7 @@ def main(argv: list[str] | None = None) -> int:
             probe_cache=probe_cache,
             video_src=video_src,
             deliverables=deliverables,
+            manifest=manifest,
         )
         generated.append(f"html={output_html}")
     if output_edl:
@@ -1894,19 +2020,11 @@ def main(argv: list[str] | None = None) -> int:
             probe_cache=probe_cache,
         )
         generated.append(f"jianying={output_jianying}")
+    if output_dialogues:
+        write_json(output_dialogues, manifest["dialogues"])
+        generated.append(f"dialogues={output_dialogues}")
     if output_manifest:
-        export_shot_manifest(
-            events,
-            media_root,
-            output_manifest,
-            title=title,
-            fps=args.fps,
-            aspect_ratio=args.aspect_ratio,
-            shot_plan=shot_plan,
-            subtitles=subtitles,
-            probe_cache=probe_cache,
-            deliverables=deliverables,
-        )
+        write_json(output_manifest, manifest)
         generated.append(f"manifest={output_manifest}")
 
     print("Rendered roughcut artifacts: " + ", ".join(generated))

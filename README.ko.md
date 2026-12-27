@@ -22,7 +22,7 @@
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.2.0-2563eb?style=flat-square" alt="Skill v1.2.0"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.3.0-2563eb?style=flat-square" alt="Skill v1.3.0"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-6_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 6 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
@@ -64,6 +64,8 @@ python3 scripts/render_roughcut.py \
 - 바로 열어 편집할 수 있는 `edit.edl`, `jianying/`(CapCut/젠잉 드래프트), 3개 저장소 공통 규격 `shot-manifest.json` (`schema_version: "1.0"`) 동시 생성.
 
 자세한 가이드는 [`examples/quick-try/README.en.md`](examples/quick-try/README.en.md)를 확인하세요.
+
+**[에피소드 간 연속성 검사](skills/dramake/references/en/episode-continuity.md)** · 의상과 상처, 소품, 화자를 대조합니다. 컷을 넘는 대사도 `dialogues.v1.json`에 같은 ID로 저장해 RevCut과 CutBridge에 전달합니다.
 
 <a id="quick-start"></a>
 
@@ -209,7 +211,7 @@ Dramake는 `dramake-mcp`를 더해 **Open AI Video Suite** 3개 저장소 MCP �
 | 항목 | 용도 |
 |---|---|
 | [English Skill](skills/dramake/SKILL.en.md) · [中文主 Skill](skills/dramake/SKILL.md) | 전체 워크플로, 10대 철칙 및 트리거 규격 |
-| [평가 및 결정론적 검증 가이드](docs/evaluation.md) · [중문판](docs/evaluation.zh-CN.md) | 오프라인 100% 차단 8대 사고 시나리오, 30개 구조화 eval (119개 기준), 허위 점수 배제 |
+| [평가 및 결정론적 검증 가이드](docs/evaluation.md) · [중문판](docs/evaluation.zh-CN.md) | 오프라인 100% 차단 8대 사고 시나리오, 32개 구조화 eval (127개 기준), 허위 점수 배제 |
 | [`dramake-mcp` 서버 가이드](mcp/README.md) · [`mcp/server.json`](mcp/server.json) | 외부 의존성 제로 Python 3 stdio MCP 서버 설정 안내 |
 | [연출·카메라·페이싱](skills/dramake/references/en/directing-camera-and-pacing.md) | 연출 의도, 카메라 계약, 내부 컷 & 리듬 곡선 |
 | [코미디 가독성 & 애니메이션 연기](skills/dramake/references/en/comedy-and-animated-performance.md) | 거시 반전, 무음 개그 계약, 리액션 홀드, 하이브리드 연기 |
@@ -219,7 +221,7 @@ Dramake는 `dramake-mcp`를 더해 **Open AI Video Suite** 3개 저장소 MCP �
 | [물리 및 실패 모드](skills/dramake/references/en/physics-and-failure-modes.md) · [QA & 수리](skills/dramake/references/en/qa-and-repair.md) | 접촉 물리, 운동 벡터, 블라인드 후보 채점, 최소 수리 |
 | [작업 복구](skills/dramake/references/en/production-operations-and-recovery.md) · [편집 & 출시](skills/dramake/references/en/editing-delivery-and-release.md) | 멱등 키, 타임아웃 복구, 편집 가능 납품, 내보내기 사전 검수 |
 | [MCP 브리지 & `shot-manifest.json`](skills/dramake/references/en/mcp-bridges.md) | `dramake-mcp`, `clipforge-mcp`, `hotclip-mcp`, `ffmpeg-skill` 설정 & v1.0 스키마 |
-| [실측 관찰 기록](benchmarks/tested-observations.en.md) · [검증 리포트](evals/benchmark-report.en.md) | 날짜별 실측 기록, 30개 평가 케이스 & 증거 경계 |
+| [실측 관찰 기록](benchmarks/tested-observations.en.md) · [검증 리포트](evals/benchmark-report.en.md) | 날짜별 실측 기록, 32개 평가 케이스 & 증거 경계 |
 
 <details>
 <summary><strong>로컬 전체 검증 명령 (GitHub Actions CI와 동일)</strong></summary>

@@ -31,7 +31,7 @@
   "description": "从故事构思到分镜、预剪和交付检查的开源短剧制作技能包。",
   "license": "https://opensource.org/licenses/MIT",
   "programmingLanguage": "Python",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "inLanguage": "zh-CN",
   "url": "https://xixihhhh.github.io/ai-short-drama-skill/zh.html"
 }
@@ -147,7 +147,7 @@
       <article class="card">
         <span class="card-num">阶段 01</span>
         <h3>故事诊断与节奏</h3>
-        <p>建立八点故事合同、0–3 秒视觉钩子、主角主动选择与跨集 <code>story-memory.csv</code> 记忆表。</p>
+        <p>逐集核对服装、伤痕、道具归属与说话人，报告定位到具体镜头。<a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/episode-continuity.md">试跑两集样例</a>。</p>
         <span class="gate-tag">✓ 冷观众可读通过</span>
       </article>
       <article class="card">
@@ -183,7 +183,7 @@
       <article class="card">
         <span class="card-num">阶段 07</span>
         <h3>离线粗剪、剪映与预检</h3>
-        <p>实测 <code>--delivery</code> 哈希与硬切，一键生成手机框审片页、EDL、剪映草稿与 <code>shot-manifest.json</code> v1.0。</p>
+        <p>导出粗剪、EDL、剪映草稿和 <code>dialogues.v1.json</code>。一句台词跨镜仍保留同一 ID，可交给 RevCut 和 CutBridge。</p>
         <span class="gate-tag">✓ 发布前技术门禁 0 错</span>
       </article>
     </div>
@@ -292,7 +292,7 @@
       <article class="card">
         <span class="card-num">产物 03</span>
         <h3><code>shot-manifest.json</code> 与确定性评测</h3>
-        <p>三仓统一 v1.0 交接契约 + <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.zh-CN.md" style="text-decoration:underline;">诚实可复现评测文档</a>（30 项结构化用例、119 条客观检查点、8 类 100% 离线拦截翻车场景）。</p>
+        <p>三仓统一 v1.0 交接契约 + <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.zh-CN.md" style="text-decoration:underline;">诚实可复现评测文档</a>（32 项结构化用例、127 条客观检查点、8 类 100% 离线拦截翻车场景）。</p>
       </article>
     </div>
   </div>
@@ -379,7 +379,7 @@
 <footer>
   <div class="wrap foot-grid">
     <div>
-      <strong>Dramake v1.2.0</strong> · <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> 成员 · MIT 开源协议
+      <strong>Dramake v1.3.0</strong> · <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> 成员 · MIT 开源协议
     </div>
     <div class="foot-links">
       <a href="https://xixihhhh.github.io/">Hub</a>

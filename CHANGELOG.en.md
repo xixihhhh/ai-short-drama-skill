@@ -2,6 +2,12 @@
 
 [简体中文](CHANGELOG.md)
 
+## 1.3.0 - 2026-12-27
+
+- Check a timed series script and storyboard together. JSON and Markdown reports identify unexplained changes in costumes, injuries, prop state or ownership, speaker assignments and timing.
+- Export a complete `dialogues.v1.json` alongside the shot manifest. Cross-cut projections keep their dialogue IDs and speed-adjusted source intervals. Script IDs and SRT mappings carry across languages.
+- Run the two-episode example through the offline CLI or MCP. The structured evaluation set now covers 32 scenarios and 127 expectations.
+
 ## 1.2.0 - 2026-12-26
 
 - **Zero-external-dependency 6-tool `dramake-mcp` & stdio E2E tests**: Added the pure Python 3 stdlib stdio JSON-RPC 2.0 MCP server `mcp/dramake_mcp.py` (supporting both NDJSON and `Content-Length` framing), `mcp/server.json`, and `mcp/README.md`, exposing all 6 deterministic offline tools (`init_project`, `validate_plan`, `estimate_cost`, `render_roughcut`, `check_export`, `reference_frames`). Registered `dramake-mcp` in `plugin.json`, `.claude-plugin/plugin.json`, and `.clawhub/manifest.json`, backed by `tests/test_mcp_server.py`, completing the Open AI Video Suite three-repo MCP triangle.
