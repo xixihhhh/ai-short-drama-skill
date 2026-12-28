@@ -1,0 +1,4 @@
+event_id,track_type,asset_id,source_uri,source_in_s,source_out_s,timeline_in_s,timeline_out_s,speed
+E01,video,platform,platform.mp4,0,2.5,0,2.5,1
+E02,video,handoff,handoff.mp4,0,2.5,2.5,5,1
+E03,video,promise,promise.mp4,0,3,5,8,1

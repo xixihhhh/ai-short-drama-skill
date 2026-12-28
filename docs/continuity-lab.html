@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who has the silver key? Two-episode continuity lab · Dramake</title>
+<meta name="description" content="Break four continuity rules in a two-episode storyboard, trace the conflicts and inspect the dialogue handoff. Runs offline in your browser without an API key.">
+<link rel="canonical" href="https://xixihhhh.github.io/ai-short-drama-skill/continuity-lab.html">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --ink: #202443; --dim: #555d78; --paper: #f4f5fc; --line: #d8dced;
+  --plum: #5241ac; --pass: #156454; --fail: #a6362a;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  color: var(--ink); background: var(--paper);
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p, figure, dl, dd, ol { margin: 0; }
+body { padding: 0 5% 42px; }
+nav, main, footer { max-width: 1130px; margin: auto; }
+nav, .row, .brand, .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+nav, .row { justify-content: space-between; }
+nav { min-height: 72px; border-bottom: 1px solid var(--line); }
+.brand { font-size: 1.1rem; font-weight: 750; letter-spacing: -.03em; color: var(--ink); text-decoration: none; gap: 8px; }
+.brand svg { width: 30px; color: var(--plum); }
+nav small { margin-right: auto; color: var(--dim); }
+a { color: var(--plum); }
+button { cursor: pointer; color: var(--plum); background: white; font: inherit; font-size: .88rem; font-weight: 640; padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px; min-height: 42px; }
+button:hover { border-color: var(--plum); }
+button:disabled { color: var(--dim); cursor: default; background: transparent; border-color: var(--line); }
+:focus-visible { outline: 3px solid #8763ff; outline-offset: 3px; }
+header { margin: clamp(22px, 3.6vw, 44px) 0 26px; }
+h1 { font: 600 clamp(2rem, 4.3vw, 3.8rem)/1.12 Georgia, "Songti SC", serif; letter-spacing: -.045em; text-wrap: balance; }
+header p { margin-top: 12px; font-size: 1.04rem; }
+h2 { font-size: 1.17rem; letter-spacing: -.02em; line-height: 1.28; }
+h3 { font-size: 1rem; }
+p, dd, footer { color: var(--dim); }
+code, pre, .time { font: .84rem/1.55 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.board { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(335px, 1fr); gap: 20px 28px; align-items: start; }
+.reel { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #171d39; border-radius: 16px; overflow: hidden; color: #fff; }
+figure { min-width: 0; }
+.frame { display: block; width: 100%; transform: scaleX(-1); --coat: #356bbd; }
+#next.red { --coat: #c44741; }
+#next.healed .scar { visibility: hidden; }
+#next.reversed .key { transform: translateX(-143px); }
+figcaption { padding: 12px 16px 14px; display: grid; gap: 2px; }
+figcaption small { color: #b8c2e4; }
+figcaption strong { font-size: .95rem; }
+#next.reversed + figcaption strong { color: #ffb299; }
+.bible { grid-row: 2; }
+.bible dl { margin: 12px 0 20px; display: grid; grid-template-columns: max-content 1fr; column-gap: 16px; font-size: .92rem; }
+dt, dd { border-top: 1px solid var(--line); padding-block: 8px; }
+dt { font-weight: 650; }
+.test { grid-column: 2; grid-row: 1 / span 2; background: white; padding: 22px; border: 1px solid var(--line); border-radius: 16px; }
+.choices { margin: 14px 0; display: grid; gap: 6px; }
+.switch { display: flex; justify-content: space-between; align-items: center; text-align: left; gap: 12px; background: var(--paper); border: 1px solid transparent; color: var(--ink); min-height: 51px; font-size: .95rem; }
+.switch:first-child { background: #ebe7ff; color: #46349b; border-color: #cdc2ff; }
+.switch::after { content: ""; flex: none; width: 32px; height: 18px; border: 3px solid #7b829d; background: radial-gradient(circle at 9px, white 6px, transparent 7px) #7b829d; border-radius: 15px; }
+.switch[aria-checked=true] { background: #fff1ea; border-color: #efb6a3; color: var(--fail); }
+.switch[aria-checked=true]::after { background: radial-gradient(circle at 23px, white 6px, transparent 7px) var(--fail); border-color: var(--fail); }
+.switch:hover { border-color: var(--plum); }
+.verdict { border-top: 1px solid var(--line); padding-top: 14px; }
+#status { color: var(--pass); font-weight: 700; }
+#status.blocked, .mistake { color: var(--fail); }
+#count { font-size: .88rem; margin-top: 6px; }
+#issues { list-style: none; padding: 0; }
+#issues li { border-left: 3px solid #d75b40; padding-left: 12px; margin-top: 14px; font-size: .88rem; }
+#issues code { display: block; margin: 4px 0; font-size: .78rem; color: var(--fail); }
+#issues p { margin-top: 4px; }
+.rail { display: grid; grid-template-columns: 2.5fr 2.5fr 3fr; gap: 2px; margin: 10px 0 4px; font-size: .83rem; text-align: center; color: var(--dim); }
+.rail span { padding: 6px 2px; background: #e2e4f3; }
+.cues { display: grid; grid-template-columns: repeat(80, 1fr); height: 9px; }
+.cues i:first-child { grid-column: 17 / 35; background: linear-gradient(90deg, var(--plum) calc(50% - 1px), transparent 0 calc(50% + 1px), var(--plum) 0); }
+.cues i:last-child { grid-column: 56 / 71; background: #177869; }
+.line { display: flex; flex-wrap: wrap; gap: 3px 10px; align-items: baseline; margin: 8px 0; font-size: .92rem; }
+.line code { font-weight: 700; color: var(--plum); }
+.line #reply { color: var(--pass); }
+.line #reply.mistake { color: var(--fail); }
+.line .time { color: var(--dim); }
+#delivery, #blocked { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 24px; }
+#delivery p, #blocked p { font-size: .92rem; margin-top: 8px; }
+#delivery .actions, #blocked .actions { margin-top: 14px; }
+.primary { background: var(--plum); color: white; border-color: var(--plum); }
+.primary:hover { background: #40308d; }
+details { margin-top: 14px; }
+summary { cursor: pointer; color: var(--plum); font-weight: 600; }
+pre { margin: 12px 0; background: #191f39; color: #e4e5ff; border-radius: 10px; padding: 16px; white-space: pre-wrap; }
+#preview { max-height: 300px; overflow: auto; }
+footer { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 18px; font-size: .85rem; }
+@media (max-width: 820px) {
+  .board { display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+  .test { padding: 16px; }
+  .bible { margin-top: 6px; }
+  .switch { min-height: 45px; }
+  .choices { margin: 10px 0; }
+  header { margin-bottom: 18px; }
+  header p { font-size: .96rem; }
+  nav { min-height: 60px; }
+  figcaption { padding: 8px 10px; }
+  figcaption strong { font-size: .86rem; }
+  figcaption small { font-size: .77rem; }
+  .reel { border-radius: 12px; }
+  h2 { font-size: 1.05rem; }
+  .row { gap: 6px; }
+}
+@media (max-width: 480px) {
+  nav small { font-size: .75rem; }
+  .brand { font-size: 1rem; }
+  .brand svg { width: 24px; }
+  button { padding: 8px 10px; }
+  nav, .actions { gap: 8px; }
+  .rail span { font-size: .76rem; }
+  .bible dl { column-gap: 10px; }
+  .switch { font-size: .89rem; }
+  .test { padding: 12px; }
+}
+@media (max-width: 370px) { nav small { display: none; } }
+@media (scripting: none) { .test, #delivery .actions, #delivery details, #lang { display: none; } }
+</style>
+</head>
+<body>
+<nav>
+  <a href="./" id="home" class="brand">
+    <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M4 12h24v13q0 3-3 3H7q-3 0-3-3zM3 6 26 1l1 6-23 5z"/><path stroke="white" stroke-width="2" d="m8 5 5 5m4-7 5 5"/><path fill="white" d="M13 15v10l9-5z"/></svg>
+    Dramake
+  </a>
+  <small data-zh="15 秒连续性挑战">15s continuity lab</small>
+  <button id="lang" lang="zh-CN">简体中文</button>
+</nav>
+<main>
+  <header>
+    <h1 data-zh="银钥匙在谁手里？">Who has the silver key?</h1>
+    <p data-zh="梅把银钥匙交给了锦。试着让钥匙在第二集回到梅手里，看看哪里穿帮了。">Mei handed the silver key to Jin. Put it in Mei’s hand in episode 2 and see what breaks.</p>
+  </header>
+  <noscript>Enable JavaScript to change the storyboard offline. The story notes and local commands are below. 请开启 JavaScript 体验互动，或直接使用下方命令。</noscript>
+  <!-- Both frames share the same drawing. The observed coat, scar and key change independently. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="night" x2="0" y2="1"><stop stop-color="#353b76"/><stop offset=".65" stop-color="#b0718b"/><stop offset="1" stop-color="#ffc287"/></linearGradient>
+      <linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#6498bf"/><stop offset=".72" stop-color="#ffcb98"/><stop offset="1" stop-color="#f8815e"/></linearGradient>
+      <pattern id="windows" width="16" height="16" patternUnits="userSpaceOnUse"><path fill="#ecb07e" d="M3 5h8v4H3z"/></pattern>
+      <g id="station">
+        <circle cx="160" cy="100" r="33" fill="#fff1c3"/>
+        <path fill="#585887" d="M0 90h50v40h58v-20h24v12h27v-14h25V78h17v46h43V60h32v67h44v72H0z"/>
+        <path fill="url(#windows)" d="M0 94h50v38H0zm100 27h53v24h-53zm65-11h33v18h-33zm79-47h32v60h-32z"/>
+        <path d="M0 73q180 5 320-41M0 99q146 0 320-41" stroke="#2d3155" fill="none" stroke-width="1.8"/>
+        <path fill="#262b49" d="M0 16 320 0v22L0 45zm0 110 320 14v82H0zM38 0h7v188h-7zm244 0h6v200h-6z"/>
+        <path d="M0 35 320 10M0 138l320 12" stroke="#735e7b" stroke-width="3"/>
+        <path d="M2 44 88 38m55-4 88-6m26-2 64-5" stroke="#ffd8aa" stroke-width="4"/>
+        <path d="M0 157h320M0 187h320" stroke="#e9a17e" stroke-width="2"/>
+      </g>
+      <g id="cast">
+        <!-- Mei, left -->
+        <path fill="#191f3a" d="M47 99C25 43 117 7 131 79l-4 28-18 20-5 49-94 8q30-28 37-85Z"/>
+        <path fill="#303455" d="M41 82q7-44 52-42L62 56q-8 27-21 26M20 170q38-40 41-79l-3 61Z"/>
+        <path fill="#cf7563" d="m76 100 26 15-1 35-17 16-22-25Z"/>
+        <path fill="#ffc29b" d="M69 77q36-9 46-16 14 14 11 31l8 15-7 3q-2 23-16 23-23 0-38-25l-9-16Z"/>
+        <path fill="#e28a70" d="m78 104 34 29q-21-3-34-22z"/>
+        <path fill="#191f3a" d="M118 56Q90 86 75 90l2 43Q50 91 63 71Zm-10 13 25 10q-4-26-21-30z"/>
+        <path d="M104 88q9-5 17-1m-17 9q9-4 16 0m-5 21 9-1" fill="none" stroke="#38263e" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="116" cy="97" r="3.3" fill="#241e33"/>
+        <path fill="#f2e8db" d="m71 132 31 15 13 75H49Z"/>
+        <path fill="var(--coat)" d="M0 222v-39q-2-18 46-33l10-29 41 32 12-14 26 34 14 49Z"/>
+        <path fill="#122248" opacity=".55" d="m44 145 40 34-9 10 28 33H86l-27-35 10-7-24-14zm60 11 11 49 4-27Z"/>
+        <path fill="#fff0d2" d="M82 110a3 3 0 1 0 1 0v10h-1Z"/>
+        <!-- Jin, right -->
+        <path fill="#b56353" d="m215 122-9 41 50-5-3-61Z"/>
+        <path fill="#efa579" d="m187 84 9-28 54 5 6 32q-7 35-34 42-26 9-28-14l-4-12-9-3 7-14Z"/>
+        <path fill="#cd765d" d="m203 136 40-29-6 16-19 15Z"/>
+        <path fill="#25253e" d="M187 92q-3-16 8-27l-20 6q4-23 24-28l-12-5q30-21 59-4 40 7 26 65l-8-8-12 43-15-17 7-19q2-12-10-4l-5 12-7-33-20-8Z"/>
+        <path fill="#424568" d="M187 54q31-34 61-14l-31 1zm51-6q18-4 31 15l-11-6 5 16Z"/>
+        <path d="M192 86q13-3 21 4m-21 5q12-2 17 3m-12 21 12 1" fill="none" stroke="#30273b" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="197" cy="97" r="3.2" fill="#261e31"/>
+        <path fill="#25253e" d="m186 222 22-74q17 7 44-20l55 94Z"/>
+        <path fill="#777f90" d="m155 222 13-41q1-15 39-34l-6 31 28 44h-20 20l-4-41 31-59 22 18-1 11q52 14 43 47v24Z"/>
+        <path fill="#414960" d="m255 137-23 39 3 46h8l-4-41 29-32Zm-64 27 0 25 19 33h6l-20-35 4-30Z"/>
+        <path d="M54 127 97 155m154-23-26 49" stroke="#ffc599" stroke-width="2.7" fill="none"/>
+      </g>
+      <g id="key" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <circle cx="237" cy="192" r="24" fill="#162440" stroke="#c6d9f3" stroke-width="1.5"/>
+        <g stroke="#f2faff" stroke-width="4" transform="rotate(39 237 192)">
+          <circle cx="237" cy="182" r="6"/><path d="M237 188v19h6m-6-7h5"/>
+        </g>
+      </g>
+    </defs>
+  </svg>
+  <div class="board">
+    <div class="reel">
+      <figure>
+        <svg class="frame" viewBox="0 0 320 222" aria-hidden="true">
+          <rect width="320" height="222" fill="url(#night)"/>
+          <use href="#station"/><use href="#cast"/>
+          <path d="m96 101 11 11-2-5 6 5" stroke="#af3d38" stroke-width="3" fill="none"/>
+          <use href="#key"/>
+        </svg>
+        <figcaption><small data-zh="第 1 集 · E03">Episode 1 · E03</small><strong data-zh="锦拿着银钥匙">Jin holds the key</strong></figcaption>
+      </figure>
+      <figure>
+        <svg class="frame" id="next" viewBox="0 0 320 222" aria-hidden="true">
+          <rect width="320" height="222" fill="url(#dawn)"/>
+          <use href="#station" transform="translate(320 0) scale(-1 1)"/><use href="#cast"/>
+          <path class="scar" d="m96 101 11 11-2-5 6 5" stroke="#af3d38" stroke-width="3" fill="none"/>
+          <use class="key" href="#key"/>
+        </svg>
+        <figcaption><small data-zh="第 2 集 · E01">Episode 2 · E01</small><strong id="holder">Jin holds the key</strong></figcaption>
+      </figure>
+    </div>
+    <section class="test" aria-labelledby="break-heading">
+      <div class="row">
+        <h2 id="break-heading" data-zh="制造穿帮">Break continuity</h2>
+        <button id="reset" data-zh="恢复合规状态" disabled>Restore continuity</button>
+      </div>
+      <div class="choices">
+        <button id="owner" class="switch" role="switch" aria-checked="false" data-zh="让银钥匙回到梅手里">Mark Mei as the key holder</button>
+        <button id="coat" class="switch" role="switch" aria-checked="false" data-zh="把梅的蓝外套换成红色">Switch Mei’s blue coat to red</button>
+        <button id="scar" class="switch" role="switch" aria-checked="false" data-zh="抹去梅左颊的伤疤">Erase Mei’s left cheek scar</button>
+        <button id="duplicate" class="switch" role="switch" aria-checked="false" data-zh="让锦的回答复用上一句台词 ID">Reuse the first line’s ID for Jin’s reply</button>
+      </div>
+      <div class="verdict" aria-live="polite" aria-atomic="true">
+        <div class="row"><strong id="status">Pass</strong><code id="exit">exit 0</code></div>
+        <p id="count" data-zh="2 集、4 镜、2 句台词，全部衔接。">2 episodes, 4 shots and 2 lines match.</p>
+        <ol id="issues"></ol>
+      </div>
+    </section>
+    <section class="bible" aria-labelledby="bible-heading">
+      <h2 id="bible-heading" data-zh="角色与道具圣经">Character &amp; prop bible</h2>
+      <dl>
+        <dt data-zh="梅">Mei</dt><dd data-zh="蓝外套。第 1 集 E01 结束时，碎玻璃在左颊留下伤疤。">Blue coat. Flying glass marks her left cheek at the end of ep01/E01.</dd>
+        <dt data-zh="锦">Jin</dt><dd data-zh="灰夹克。第 1 集 E02 结束时，梅把银钥匙交给他。">Gray jacket. Mei hands him the silver key at the end of ep01/E02.</dd>
+        <dt data-zh="第 2 集 E01">ep02/E01</dt><dd id="facts">Blue coat, scar visible, key with Jin.</dd>
+      </dl>
+      <h2 data-zh="第 1 集对白">Episode 1 dialogue</h2>
+      <div class="rail"><span>E01 · 0–2.5s</span><span>E02 · 2.5–5s</span><span>E03 · 5–8s</span></div>
+      <div class="cues" aria-hidden="true"><i></i><i></i></div>
+      <div class="line"><code>ep01.promise</code><span class="time">1.6–3.4s</span><span data-zh="梅「把钥匙留到天亮。」">Mei “Keep the key until dawn.”</span></div>
+      <div class="line"><code id="reply">ep01.reply</code><span class="time">5.5–7.0s</span><span data-zh="锦「我保证。」">Jin “I promise.”</span></div>
+    </section>
+  </div>
+  <section id="delivery">
+    <div class="row">
+      <h2>CutBridge → RevCut</h2>
+      <code>cutbridge.dialogues.v1</code>
+    </div>
+    <p data-zh="第 1 集在 2.5 秒切镜。梅的台词跨越两镜，保留同一个 ID。把完整镜头清单交给 CutBridge，RevCut 也可直接导入对白表。">The cut at 2.5s splits Mei’s line into two segments with one ID. Give the full shot manifest to CutBridge. RevCut can also import the dialogue table directly.</p>
+    <div class="actions">
+      <button class="primary" id="copy" data-zh="复制本地 CLI 命令">Copy local CLI command</button>
+      <button id="download-table" data-zh="下载 dialogues.v1.json">Download dialogues.v1.json</button>
+      <span role="status" id="copy-result"></span>
+    </div>
+    <p data-zh="在最新仓库根目录运行，生成两份 JSON。时间线引用示例素材名，无需视频文件。">Run in the latest repository root to write both JSON files. The timeline uses placeholder filenames. No footage is required.</p>
+    <pre id="command">python3 scripts/validate_plan.py --continuity-bible docs/continuity/continuity-bible.json --report-json - &amp;&amp; python3 scripts/render_roughcut.py docs/continuity/edit-timeline.csv --continuity-bible docs/continuity/continuity-bible.json --episode-id ep01 --output-manifest output/silver-key/shot-manifest.json</pre>
+    <details open>
+      <summary data-zh="预览 dialogues.v1.json">Preview dialogues.v1.json</summary>
+      <pre id="preview" tabindex="0"></pre>
+    </details>
+  </section>
+  <section id="blocked" hidden>
+    <h2 data-zh="请先修复穿帮，再交接">Resolve conflicts before handoff</h2>
+    <p data-zh="将当前角色圣经下载到仓库根目录，用下方命令复现冲突。">Download this version of the bible to the repository root and reproduce the conflicts locally.</p>
+    <div class="actions">
+      <button id="download-bible" data-zh="下载 continuity-bible.json">Download continuity-bible.json</button>
+      <button id="download-report" data-zh="下载冲突报告">Download conflict report</button>
+    </div>
+    <pre>python3 scripts/validate_plan.py --continuity-bible continuity-bible.json --report-json -</pre>
+  </section>
+</main>
+<footer>
+  <p data-zh="无需安装或密钥，离线检查分镜和剧本中的四种穿帮。实际画面和声音仍需人工复核。">This offline lab needs no install or API key. It checks four conflicts in the written storyboard and script. Review the actual picture and sound separately.</p>
+  <a id="source" href="https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.3.0/skills/dramake/scripts/continuity_bible.py" data-zh="查看 Dramake v1.3.0 校验规则">Dramake v1.3.0 validation rules</a>
+</footer>
+<!-- Offline copies of docs/continuity/continuity-bible.json and the CLI dialogue export.
+     tests/test_continuity_lab.py checks both and compares all 16 edits with validate_plan.py. -->
+<script type="application/json" id="story">{"schema":"dramake.continuity-bible.v1","series_id":"silver-key","characters":{"mei":{"speaker_id":"voice-mei","wardrobe":"blue coat","injuries":[]},"jin":{"speaker_id":"voice-jin","wardrobe":"gray jacket","injuries":[]}},"props":{"silver-key":{"state":"intact","owner":"mei"}},"episodes":[{"episode_id":"ep01","start_s":0,"shots":[{"shot_id":"E01","start_s":0,"end_s":2.5,"characters":{"mei":{"wardrobe":"blue coat","injuries":[]}},"props":{"silver-key":{"owner":"mei"}},"speaker_ids":["voice-mei"],"changes":[{"group":"characters","id":"mei","field":"injuries","from":[],"to":["left cheek scar"],"reason":"Flying glass marks Mei's left cheek"}]},{"shot_id":"E02","start_s":2.5,"end_s":5,"characters":{"mei":{"injuries":["left cheek scar"]}},"changes":[{"group":"props","id":"silver-key","field":"owner","from":"mei","to":"jin","reason":"Mei hands the silver key to Jin"}]},{"shot_id":"E03","start_s":5,"end_s":8,"props":{"silver-key":{"owner":"jin"}},"speaker_ids":["voice-jin"]}],"script":[{"dialogue_id":"ep01.promise","character_id":"mei","speaker_id":"voice-mei","shot_id":"E01","start_s":1.6,"end_s":3.4,"text":"Keep the key until dawn."},{"dialogue_id":"ep01.reply","character_id":"jin","speaker_id":"voice-jin","shot_id":"E03","start_s":5.5,"end_s":7,"text":"I promise."}]},{"episode_id":"ep02","start_s":8,"shots":[{"shot_id":"E01","start_s":0,"end_s":4,"characters":{"mei":{"wardrobe":"blue coat","injuries":["left cheek scar"]},"jin":{"wardrobe":"gray jacket"}},"props":{"silver-key":{"owner":"jin","state":"intact"}}}]}]}</script>
+<script type="application/json" id="dialogues">{"schema":"cutbridge.dialogues.v1","projectId":"silver-key","revision":"r1","fps":{"num":24,"den":1,"dropFrame":false},"durationUs":8000000,"cues":[{"dialogueId":"ep01.promise","speaker":"voice-mei","semanticRevision":1,"text":"Keep the key until dawn.","startUs":1600000,"endUs":3400000,"segments":[{"clipId":"E01","assetId":"platform","timelineUs":[1600000,2500000],"sourceUs":[1600000,2500000]},{"clipId":"E02","assetId":"handoff","timelineUs":[2500000,3400000],"sourceUs":[0,900000]}]},{"dialogueId":"ep01.reply","speaker":"voice-jin","semanticRevision":1,"text":"I promise.","startUs":5500000,"endUs":7000000,"segments":[{"clipId":"E03","assetId":"promise","timelineUs":[5500000,7000000],"sourceUs":[500000,2000000]}]}]}</script>
+<script id="rules">
+// Only the four editable facts in this fixed storyboard can vary.
+function checkEdit(bible, edits) {
+  const [first, last] = bible.episodes;
+  const observation = last.shots[0];
+  if (edits.owner) observation.props['silver-key'].owner = 'mei';
+  if (edits.coat) observation.characters.mei.wardrobe = 'red coat';
+  if (edits.scar) observation.characters.mei.injuries = [];
+  if (edits.duplicate) first.script[1].dialogue_id = first.script[0].dialogue_id;
+
+  const state = structuredClone({characters: bible.characters, props: bible.props});
+  const origins = new Map();
+  const seen = new Set();
+  const issues = [];
+  const summary = {episodes: bible.episodes.length, shots: 0, dialogues: 0, changes: 0};
+  for (const {episode_id, shots, script = []} of bible.episodes) {
+    for (const shot of shots) {
+      summary.shots++;
+      const {shot_id} = shot;
+      for (const group of ['characters', 'props']) {
+        for (const [id, fields] of Object.entries(shot[group] || {})) {
+          for (const [field, actual] of Object.entries(fields)) {
+            const expected = state[group][id][field];
+            if (JSON.stringify(expected) === JSON.stringify(actual)) continue;
+            const code = (group === 'props' ? 'prop_' : '') + field + '_mismatch';
+            issues.push({code, episode_id, shot_id, message: id + ' has inconsistent ' + field,
+              entity_id: id, expected, actual, established_at: origins.get(id + '.' + field) || 'bible'});
+          }
+        }
+      }
+      // A recorded change takes effect on exit, after the entry observations.
+      for (const {group, id, field, to} of shot.changes || []) {
+        state[group][id][field] = to;
+        origins.set(id + '.' + field, episode_id + '/' + shot_id);
+        summary.changes++;
+      }
+    }
+    for (const {dialogue_id} of script) {
+      summary.dialogues++;
+      if (seen.has(dialogue_id)) {
+        // v1.3.0 checks uniqueness before resolving the shot. Preserve its empty shot_id.
+        issues.push({code: 'invalid_dialogue_id', episode_id, shot_id: '',
+          message: "Missing, invalid or duplicate dialogue_id '" + dialogue_id + "'"});
+      }
+      seen.add(dialogue_id);
+    }
+  }
+  summary.conflicts = issues.length;
+  return {schema: 'dramake.continuity-report.v1', series_id: bible.series_id,
+    ok: !issues.length, summary, issues};
+}
+</script>
+<script>
+const byId = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+let zh = /^zh/i.test(params.get('lang') || navigator.language);
+const t = (en, cn) => zh ? cn : en;
+const edits = {owner: false, coat: false, scar: false, duplicate: false};
+const template = JSON.parse(byId('story').textContent);
+const table = JSON.parse(byId('dialogues').textContent);
+const labels = [...document.querySelectorAll('[data-zh]')].map(el => [el, el.textContent]);
+let current, report;
+function language() {
+  document.documentElement.lang = t('en', 'zh-CN');
+  document.title = t('Who has the silver key? Two-episode continuity lab · Dramake', '银钥匙在谁手里？两集短剧连续性挑战 · Dramake');
+  byId('lang').textContent = t('简体中文', 'English');
+  byId('lang').lang = t('zh-CN', 'en');
+  byId('home').href = t('./', 'zh.html');
+  for (const [el, en] of labels) el.textContent = t(en, el.dataset.zh);
+  render();
+}
+
+function describe(issue) {
+  const fixes = {
+    wardrobe_mismatch: ['characters.mei.wardrobe',
+      t('Mei is wearing red instead of blue.', '梅的蓝外套变成了红色。'),
+      t('Restore the blue coat or record a costume change before this shot.', '换回蓝外套，或在此前的镜头里记录换装。')],
+    injuries_mismatch: ['characters.mei.injuries',
+      t('Mei’s left cheek scar disappeared.', '梅左颊的伤疤消失了。'),
+      t('Keep the scar visible until a recovery is recorded.', '补回左颊伤疤，痊愈后再记录变化。')],
+    prop_owner_mismatch: ['props.silver-key.owner',
+      t('Mei holds the key after giving it to Jin.', '梅交出了银钥匙，却又拿在手里。'),
+      t('Put the key with Jin or record a return handoff first.', '把钥匙交还给锦，或先补上一镜锦归还钥匙的记录。')],
+    invalid_dialogue_id: ['script[1].dialogue_id',
+      t('Both lines use ep01.promise.', '两句台词都用了 ep01.promise。'),
+      t('Keep one ID across the cut. Give Jin’s reply its own ID, ep01.reply.', '梅跨镜的台词保留同一 ID，锦的回答改回 ep01.reply。')]
+  };
+  const [field, what, fix] = fixes[issue.code];
+  const card = document.createElement('li');
+  const add = (tag, text) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    card.append(node);
+  };
+  // Supplement the CLI's series-level duplicate-ID diagnostic with its exact script location.
+  const shot = issue.shot_id || current.episodes[0].script[1].shot_id;
+  const origin = issue.established_at === 'bible' ? t('bible', '角色圣经') : issue.established_at || 'ep01/E01';
+  add('strong', issue.episode_id + '/' + shot + ' · ' + what);
+  add('code', field + ' · ' + issue.code);
+  add('p', t('Established in ', '依据来自 ') + origin + ' · ' + fix);
+  return card;
+}
+
+function render() {
+  current = structuredClone(template);
+  report = checkEdit(current, edits);
+  const count = report.issues.length;
+  for (const key in edits) byId(key).setAttribute('aria-checked', String(edits[key]));
+  byId('next').classList.toggle('red', edits.coat);
+  byId('next').classList.toggle('healed', edits.scar);
+  byId('next').classList.toggle('reversed', edits.owner);
+  byId('holder').textContent = edits.owner ? t('Mei holds the key', '梅拿着银钥匙') : t('Jin holds the key', '锦拿着银钥匙');
+  byId('facts').textContent = [
+    edits.coat ? t('Red coat', '红外套') : t('Blue coat', '蓝外套'),
+    edits.scar ? t('no scar', '没有伤疤') : t('scar visible', '左颊有伤疤'),
+    edits.owner ? t('key with Mei', '钥匙在梅手里') : t('key with Jin', '钥匙在锦手里')
+  ].join(t(', ', '，')) + t('.', '。');
+  byId('reply').textContent = current.episodes[0].script[1].dialogue_id;
+  byId('reply').classList.toggle('mistake', edits.duplicate);
+  byId('reset').disabled = report.ok;
+  byId('status').textContent = report.ok ? t('✓ Continuity passed', '✓ 连续性通过')
+    : t(count + (count === 1 ? ' conflict' : ' conflicts'), count + ' 处穿帮');
+  byId('status').classList.toggle('blocked', !report.ok);
+  byId('exit').textContent = 'exit ' + Number(!report.ok);
+  byId('count').hidden = !report.ok;
+  byId('issues').replaceChildren(...report.issues.map(describe));
+  byId('delivery').hidden = !report.ok;
+  byId('blocked').hidden = report.ok;
+  byId('copy-result').textContent = '';
+  byId('preview').textContent = report.ok ? JSON.stringify(table, null, 2) : '';
+}
+
+function download(name, data) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], {type: 'application/json'}));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+byId('download-table').onclick = () => { if (report.ok) download('dialogues.v1.json', table); };
+byId('download-bible').onclick = () => download('continuity-bible.json', current);
+byId('download-report').onclick = () => download('continuity-report.json', report);
+byId('copy').onclick = async () => {
+  const command = byId('command');
+  try {
+    await navigator.clipboard.writeText(command.textContent);
+    byId('copy-result').textContent = t('Copied', '已复制');
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(command);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    byId('copy-result').textContent = t('Command selected. Press ⌘C or Ctrl+C.', '已选中命令，请按 ⌘C 或 Ctrl+C 复制。');
+  }
+};
+byId('lang').onclick = () => {
+  zh = !zh;
+  language();
+  if (location.protocol !== 'file:') {
+    params.set('lang', t('en', 'zh'));
+    history.replaceState(null, '', '?' + params.toString() + location.hash);
+  }
+};
+for (const key in edits) {
+  byId(key).onclick = () => { edits[key] = !edits[key]; render(); };
+}
+byId('reset').onclick = () => {
+  for (const key in edits) edits[key] = false;
+  render();
+  byId('owner').focus({preventScroll: true});
+};
+language();
+</script>
+</body>
+</html>

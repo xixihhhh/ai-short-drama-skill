@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dramake — Turn One Piece of Text into a Coherent AI Short Drama</title>
-<meta name="description" content="Provider-neutral, director-level AI short drama &amp; short film Agent Skill pack for Claude Code, Codex, Cursor, and OpenClaw. Story diagnosis, character/prop/voice canon, dual-timescale blocking, Wan 3 / Seedance 2.5 / MiniMax H3 routing, anti-slop QA, offline phone-frame review, and Jianying/EDL/shot-manifest.json v1.0 delivery.">
+<title>Dramake · AI short drama continuity checks and offline rough cuts</title>
+<meta name="description" content="Check costumes, injuries, prop ownership and dialogue IDs across episodes before generating video. Assemble an offline rough cut from existing footage. Bring your own model for new shots.">
 <link rel="canonical" href="https://xixihhhh.github.io/ai-short-drama-skill/">
 <link rel="alternate" hreflang="en" href="https://xixihhhh.github.io/ai-short-drama-skill/">
 <link rel="alternate" hreflang="zh-CN" href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html">
@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="brand/icon-512.png">
 <link rel="stylesheet" href="site.css">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Dramake — Director-Level AI Short Drama Agent Skill Pack">
-<meta property="og:description" content="Turn one piece of text into a coherent, evidence-gated AI short drama. 10 modular skills, Wan 3 / Seedance 2.5 / MiniMax H3 routing, and zero-API offline QA, rough-cut &amp; Jianying handoff.">
+<meta property="og:title" content="Dramake · AI short drama continuity checks and offline rough cuts">
+<meta property="og:description" content="Check costumes, injuries, prop ownership and dialogue IDs across episodes before generating video. Assemble an offline rough cut from existing footage. Bring your own model for new shots.">
 <meta property="og:image" content="https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -29,11 +29,57 @@
   "softwareVersion": "1.3.0",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "macOS, Linux, Windows",
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "description": "Director-level, provider-neutral AI short drama and short film production Agent Skill pack with offline QA, phone-frame review, Jianying/EDL export, and unified shot-manifest.json v1.0 handoff.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "Check costumes, injuries, prop ownership and dialogue IDs across episodes before generating video. Assemble an offline rough cut from existing footage. Bring your own model for new shots.",
   "url": "https://xixihhhh.github.io/ai-short-drama-skill/",
   "license": "https://opensource.org/licenses/MIT",
-  "sameAs": ["https://github.com/xixihhhh/ai-short-drama-skill"]
+  "sameAs": [
+    "https://github.com/xixihhhh/ai-short-drama-skill"
+  ],
+  "inLanguage": "en",
+  "image": "https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png",
+  "featureList": [
+    "Multi-episode continuity checks",
+    "Offline rough-cut prototyping",
+    "Cross-cut dialogue export"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "en",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I check two episodes without installing anything?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The browser lab needs no install or API key. Give the silver key back to Mei in episode 2 to find the conflicting shot and the last recorded handoff."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the offline rough cut generate a finished AI film?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Python checks declared script and storyboard facts. FFmpeg assembles a rough-cut prototype from existing footage. Bring your own model or provider account for new shots and review the actual picture and sound separately."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does dialogue survive a cut?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "One dialogue ID follows a line across shots, with separate time ranges for each segment. Send shot-manifest.json to CutBridge. RevCut can also read dialogues.v1.json directly."
+      }
+    }
+  ]
 }
 </script>
 </head>
@@ -79,11 +125,10 @@
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow">MIT Open Source · Provider-Neutral · Zero-API Offline QA</div>
-      <h1>Turn one piece of text into a coherent <span class="grad-text">AI short drama.</span></h1>
-      <p class="hero-sub">
-        Dramake is a director-level Agent Skill pack for Claude Code, Codex, Cursor, and OpenClaw. It connects cold-viewer story diagnosis, character/prop/voice canon, dual-timescale blocking, model routing, anti-slop QA, and Jianying/EDL/MCP handoff into one traceable production line.
-      </p>
+      <div class="eyebrow">MIT open source · No install for the browser lab</div>
+      <h1>Catch continuity errors before generating <span class="grad-text">AI video.</span></h1>
+      <p class="hero-sub">Check costumes, injuries, props and dialogue in scripts and storyboards offline. Assemble a rough-cut prototype from existing footage. New shots require your own model or provider account and a final review.</p>
+      <a class="cta-primary lab-link" href="continuity-lab.html">15s continuity challenge · Misplace the key</a>
 
       <div class="install-card">
         <div class="install-tabs" role="tablist" aria-label="Choose install client">
@@ -101,7 +146,7 @@
       </div>
 
       <div class="hero-cta-row">
-        <a class="cta-primary" href="#qa">Try 30s Offline Pack</a>
+        <a class="cta-secondary" href="#qa">Try 30s Offline Pack</a>
         <a class="cta-secondary" href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/install.md">Agent install.md</a>
         <a class="cta-secondary" href="llms.txt">llms.txt</a>
       </div>
@@ -371,6 +416,26 @@
         <h3><a href="https://github.com/xixihhhh/hotclip">HotClip MCP →</a></h3>
         <p>Run 100% local ASR (SenseVoice / Paraformer / Qwen3-ASR), highlight slicing, 9:16 reframing, and editable bilingual SRT export.</p>
         <code>npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz</code>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="wrap">
+    <div class="sec-head"><h2>Frequently asked questions</h2></div>
+    <div class="cards-grid-3">
+      <article class="card">
+        <h3>Can I check two episodes without installing anything?</h3>
+        <p>The browser lab needs no install or API key. Give the silver key back to Mei in episode 2 to find the conflicting shot and the last recorded handoff.</p>
+      </article>
+      <article class="card">
+        <h3>Does the offline rough cut generate a finished AI film?</h3>
+        <p>Python checks declared script and storyboard facts. FFmpeg assembles a rough-cut prototype from existing footage. Bring your own model or provider account for new shots and review the actual picture and sound separately.</p>
+      </article>
+      <article class="card">
+        <h3>How does dialogue survive a cut?</h3>
+        <p>One dialogue ID follows a line across shots, with separate time ranges for each segment. Send shot-manifest.json to CutBridge. RevCut can also read dialogues.v1.json directly.</p>
       </article>
     </div>
   </div>

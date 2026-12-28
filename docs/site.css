@@ -324,6 +324,8 @@ nav.main-nav .wrap {
   font-weight: 700;
   font-size: 0.9rem;
 }
+.lab-link { margin-bottom: 20px; background: #5342b6; }
+.lab-link:hover { background: #40308d; }
 .cta-secondary {
   display: inline-flex;
   align-items: center;
@@ -636,7 +638,14 @@ footer {
   .hero-grid { grid-template-columns: 1fr; gap: 32px; }
   .nav-links { display: none; }
 }
+html:not(.interactive) :is(.theme-btn, .copy-mini, .install-tabs, .shot-pills, .zone-pills, .phone-sound) { display: none; }
 @media (max-width: 480px) {
   .hero { padding-top: 36px; }
+  .hero h1 { text-wrap: balance; }
+  nav.main-nav .wrap { gap: 6px; padding-inline: 12px; }
+  .nav-actions { gap: 5px; }
+  .nav-actions > * { padding-inline: 8px; }
+  .brand { gap: 6px; }
+  .cards-grid-3 { grid-template-columns: minmax(0, 1fr); }
   .install-body { flex-direction: column; align-items: stretch; }
 }

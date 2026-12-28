@@ -11,9 +11,11 @@
 
 # Dramake
 
-### Turn one piece of text into a coherent, publishable AI short drama
+**[15-second continuity lab · Give the silver key to the wrong character without installing anything](https://xixihhhh.github.io/ai-short-drama-skill/continuity-lab.html)**
 
-A director-level, provider-neutral Agent Skill pack & zero-dependency local MCP server for everyday creators and film teams. Start from a premise, novel, screenplay, or existing footage—with explicit story, identity, physics, audio, budget, and delivery gates.
+### Check the story across episodes before generating video
+
+A provider-neutral Agent Skill pack and zero-dependency local MCP server. Check scripts and storyboards offline, then build a rough-cut prototype from your footage or bundled media. Generating new shots takes your own model or provider account. Review the final picture and sound separately.
 
 **[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md)**
 

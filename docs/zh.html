@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dramake — 把一段文字，拍成能看懂、能衔接、能发布的 AI 短剧</title>
-<meta name="description" content="服务商中立的导演级 AI 短剧 Agent Skill 套件，支持 Claude Code、Codex、Cursor 与 OpenClaw。覆盖冷观众故事诊断、角色/道具/声线母版、双时间尺度分镜、Wan 3 / Seedance 2.5 / MiniMax H3 路由、四门防“水片”验收、离线手机框审片页及剪映/EDL/shot-manifest.json v1.0 交付。">
+<title>Dramake · AI 短剧连续性检查与离线粗剪</title>
+<meta name="description" content="在生成视频前检查跨集服装、伤疤、道具归属和台词 ID。用现有素材离线制作粗剪原型，生成新镜头需自备模型。">
 <link rel="canonical" href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html">
 <link rel="alternate" hreflang="zh-CN" href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html">
 <link rel="alternate" hreflang="en" href="https://xixihhhh.github.io/ai-short-drama-skill/">
@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="brand/icon-512.png">
 <link rel="stylesheet" href="site.css">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Dramake — 导演级 AI 短剧 Agent Skill 套件">
-<meta property="og:description" content="把一段文字拍成能看懂、能衔接、能发布的 AI 短剧：10 个独立模块化 Skill、Wan 3 / Seedance 2.5 / MiniMax H3 路由、零 API 本地离线粗剪与剪映交接。">
+<meta property="og:title" content="Dramake · AI 短剧连续性检查与离线粗剪">
+<meta property="og:description" content="在生成视频前检查跨集服装、伤疤、道具归属和台词 ID。用现有素材离线制作粗剪原型，生成新镜头需自备模型。">
 <meta property="og:image" content="https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -34,6 +34,67 @@
   "version": "1.3.0",
   "inLanguage": "zh-CN",
   "url": "https://xixihhhh.github.io/ai-short-drama-skill/zh.html"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Dramake",
+  "softwareVersion": "1.3.0",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "macOS, Linux, Windows",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "在生成视频前检查跨集服装、伤疤、道具归属和台词 ID。用现有素材离线制作粗剪原型，生成新镜头需自备模型。",
+  "url": "https://xixihhhh.github.io/ai-short-drama-skill/zh.html",
+  "license": "https://opensource.org/licenses/MIT",
+  "sameAs": [
+    "https://github.com/xixihhhh/ai-short-drama-skill"
+  ],
+  "inLanguage": "zh-CN",
+  "image": "https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png",
+  "featureList": [
+    "跨集连续性校验",
+    "离线粗剪原型",
+    "跨镜对白导出"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "zh-CN",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "检查两集短剧需要安装软件吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "浏览器挑战无需安装或密钥。试着让第二集的银钥匙回到梅手里，报告会指出发生冲突的镜头和上次交接的位置。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "离线粗剪能直接生成 AI 成片吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Python 按声明的规则检查剧本和分镜，FFmpeg 用已有素材拼出粗剪原型。生成新镜头需要自备模型或服务商账号。画面和声音仍需人工复核。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "跨镜对白怎样交给剪辑师？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "同一句台词跨越切点时保留同一个 ID，每段记录各自的时间码。将 shot-manifest.json 交给 CutBridge，RevCut 也可直接读取 dialogues.v1.json。"
+      }
+    }
+  ]
 }
 </script>
 </head>
@@ -79,11 +140,10 @@
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow">MIT 开源 · 服务商中立 · 零 API 离线质检与粗剪</div>
-      <h1>把一段文字，拍成能看懂、能衔接的 <span class="grad-text">AI 短剧。</span></h1>
-      <p class="hero-sub">
-        面向 Claude Code、OpenAI Codex、Cursor 与 OpenClaw 的导演级 Agent Skill 套件。把冷观众故事诊断、角色/道具/声线母版、双时间尺度分镜、模型路由、防“水片”验收和剪映/EDL/MCP 交付收束到同一条可追溯生产线。
-      </p>
+      <div class="eyebrow">MIT 开源 · 离线校验与粗剪无需密钥</div>
+      <h1>在生成视频前，查出<span class="grad-text">短剧穿帮。</span></h1>
+      <p class="hero-sub">离线检查剧本和分镜中的服装、伤疤、道具归属与台词。用现有素材拼出粗剪原型。生成新镜头需自备模型或服务商账号，成片仍需审片。</p>
+      <a class="cta-primary lab-link" href="continuity-lab.html?lang=zh">15 秒零安装挑战 · 故意放错银钥匙</a>
 
       <div class="install-card">
         <div class="install-tabs" role="tablist" aria-label="选择安装客户端">
@@ -101,7 +161,7 @@
       </div>
 
       <div class="hero-cta-row">
-        <a class="cta-primary" href="#qa">30 秒离线体验</a>
+        <a class="cta-secondary" href="#qa">30 秒离线体验</a>
         <a class="cta-secondary" href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/install.md">Agent 安装手册</a>
         <a class="cta-secondary" href="llms.txt">llms.txt</a>
       </div>
@@ -371,6 +431,26 @@
         <h3><a href="https://github.com/xixihhhh/hotclip">HotClip MCP →</a></h3>
         <p>端侧本地 ASR（SenseVoice / Paraformer / Qwen3-ASR）、成片高光切片、9:16 竖屏重排与可编辑双语 SRT 导出。</p>
         <code>npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz</code>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="wrap">
+    <div class="sec-head"><h2>常见问题</h2></div>
+    <div class="cards-grid-3">
+      <article class="card">
+        <h3>检查两集短剧需要安装软件吗？</h3>
+        <p>浏览器挑战无需安装或密钥。试着让第二集的银钥匙回到梅手里，报告会指出发生冲突的镜头和上次交接的位置。</p>
+      </article>
+      <article class="card">
+        <h3>离线粗剪能直接生成 AI 成片吗？</h3>
+        <p>Python 按声明的规则检查剧本和分镜，FFmpeg 用已有素材拼出粗剪原型。生成新镜头需要自备模型或服务商账号。画面和声音仍需人工复核。</p>
+      </article>
+      <article class="card">
+        <h3>跨镜对白怎样交给剪辑师？</h3>
+        <p>同一句台词跨越切点时保留同一个 ID，每段记录各自的时间码。将 shot-manifest.json 交给 CutBridge，RevCut 也可直接读取 dialogues.v1.json。</p>
       </article>
     </div>
   </div>

@@ -1,9 +1,10 @@
 # Dramake
 
-> Dramake (`xixihhhh/ai-short-drama-skill`, v1.3.0) is an open-source (MIT), provider-neutral, director-level AI short drama and short film production Agent Skill pack for Claude Code, OpenAI Codex, Cursor, OpenClaw, and WorkBuddy. It turns a premise, novel, screenplay, or existing footage into a coherent, evidence-gated final cut across 7 stages: cold-viewer story diagnosis, character/prop/voice canon, spatial blocking and dual-timescale storyboarding, live capability routing (Wan 3 / 3.0 Prime, Seedance 2.5 / 2.0, MiniMax H3 / H3 Max, Kling 3 Omni, self-hosted LTX-2.5, CPU KittenTTS 2 Mini), idempotent execution, four-gate anti-slop QA, and zero-API local rough-cut / phone-frame review / CMX 3600 EDL / Jianying draft / unified `shot-manifest.json` v1.0 delivery. Part of the Open AI Video Suite alongside ClipForge and HotClip.
+> Dramake (`xixihhhh/ai-short-drama-skill`, v1.3.0) is an open-source (MIT), provider-neutral, director-level AI short drama and short film production Agent Skill pack for Claude Code, OpenAI Codex, Cursor, OpenClaw, and WorkBuddy. It checks declared story facts offline and assembles rough-cut prototypes from existing footage. New shots require the user’s own models or provider account. Review the final picture and sound separately. Part of the Open AI Video Suite alongside ClipForge and HotClip.
 
 ## Links
 
+- [Two-episode continuity lab, no install](https://xixihhhh.github.io/ai-short-drama-skill/continuity-lab.html)
 - [Website (English)](https://xixihhhh.github.io/ai-short-drama-skill/)
 - [官网 (简体中文)](https://xixihhhh.github.io/ai-short-drama-skill/zh.html)
 - [GitHub Repository](https://github.com/xixihhhh/ai-short-drama-skill)

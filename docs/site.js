@@ -3,7 +3,8 @@
   // 1. Theme toggle (respects prefers-color-scheme, persists user override)
   const root = document.documentElement;
   const themeBtn = document.getElementById("theme-toggle");
-  const saved = localStorage.getItem("dramake-theme");
+  let saved;
+  try { saved = localStorage.getItem("dramake-theme"); } catch {}
   if (saved === "dark" || saved === "light") {
     root.setAttribute("data-theme", saved);
   }
@@ -21,7 +22,7 @@
     themeBtn.addEventListener("click", () => {
       const next = currentTheme() === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
-      localStorage.setItem("dramake-theme", next);
+      try { localStorage.setItem("dramake-theme", next); } catch {}
       syncThemeIcon();
     });
   }
@@ -131,4 +132,5 @@
     zoneBtns.forEach((b) => b.addEventListener("click", () => setZone(b.dataset.zone)));
     setZone("off");
   }
+  root.classList.add("interactive");
 })();

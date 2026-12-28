@@ -11,9 +11,11 @@
 
 # Dramake
 
-### 把一段文字，拍成一部能看懂、能衔接、能发布的 AI 短剧
+**[15 秒零安装挑战 · 把银钥匙放错人手里，看看两集短剧哪里穿帮](https://xixihhhh.github.io/ai-short-drama-skill/continuity-lab.html?lang=zh)**
 
-一个面向普通创作者与制作团队、服务商中立的导演级 Agent Skill 套件与零依赖本地 MCP 服务。从点子、小说、剧本或已有素材起步，在清晰的故事、身份、物理、声音、预算和交付门禁下完成 AI 短剧生产线。
+### 在生成视频之前，检查两集短剧能否接得上
+
+Dramake 提供导演级 Agent Skill 套件与零依赖本地 MCP 服务。离线即可校验剧本与分镜，使用自有或示例素材拼出粗剪原型。生成新画面需要自备模型或服务商账号，成片仍需审片。
 
 **[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md)**
 
