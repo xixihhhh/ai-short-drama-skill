@@ -8,7 +8,7 @@ Dramake 保持服务商中立，不强制绑定任何单一平台或 MCP 服务�
 
 | 下游工具 | 承担环节 | 交接介质 |
 |---|---|---|
-| **`dramake-mcp`** ([xixihhhh/ai-short-drama-skill `mcp/`](https://github.com/xixihhhh/ai-short-drama-skill/tree/main/mcp)) | 零外部依赖的 Python 3 标准库本地 MCP 服务，提供 7 个确定性离线工具（`init_project`、`validate_plan`、`continuity_patch`、`estimate_cost`、`render_roughcut`、`check_export`、`reference_frames`） | 13 份制片 CSV、`roughcut.mp4`、手机框 `storyboard.html`、`edit.edl`、`jianying/`、`shot-manifest.json` |
+| **`dramake-mcp`** ([xixihhhh/ai-short-drama-skill `mcp/`](https://github.com/xixihhhh/ai-short-drama-skill/tree/main/mcp)) | 零外部依赖的 Python 3 标准库本地 MCP 服务，提供 9 个确定性离线工具（`init_project`、`validate_plan`、`continuity_patch`、`estimate_cost`、`render_roughcut`、`check_export`、`reference_frames`、`build_animatic_preview`、`optimize_episode_budget`） | 13 份制片 CSV、离线动态故事板 `animatic.html`、分层预算生产包、`roughcut.mp4`、手机框 `storyboard.html`、`edit.edl`、`jianying/`、`shot-manifest.json` |
 | **`clipforge-mcp`** ([xixihhhh/clipforge](https://github.com/xixihhhh/clipforge)) | 品牌/带货剧情的零成本素材合成、商品原图锁定、配音、字幕与快速预览出片（`clipforge_import_shot_manifest` / `clipforge_export_shot_manifest`） | `shot-manifest.json`、角色/商品参考图、分镜台词 |
 | **`hotclip-mcp`** ([xixihhhh/hotclip](https://github.com/xixihhhh/hotclip)) | 成片或长集本地转写（SenseVoice / Paraformer / FireRedASR / Qwen3-ASR）、高光切片、9:16 竖屏重排、离线审片页与可编辑字幕导出 | 已验收成片 MP4、`shot-manifest.json`、`edit-timeline.csv`、双语 SRT |
 | **`ffmpeg-skill`**（本地 FFmpeg / ffprobe 技能或 CLI） | 代理转码、响度标准化（`-16 LUFS`）、无损封装、烧录/外挂字幕、自定义滤镜与横竖屏双母版交付 | `shot-manifest.json`、`edit-timeline.csv`、分轨音视频 |

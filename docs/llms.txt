@@ -1,9 +1,10 @@
 # Dramake
 
-> Dramake (`xixihhhh/ai-short-drama-skill`, v1.4.0) is an open-source (MIT), provider-neutral, director-level AI short drama and short film production Agent Skill pack for Claude Code, OpenAI Codex, Cursor, OpenClaw, and WorkBuddy. It checks declared story facts offline and assembles rough-cut prototypes from existing footage. New shots require the user’s own models or provider account. Review the final picture and sound separately. Part of the Open AI Video Suite alongside ClipForge and HotClip.
+> Dramake (`xixihhhh/ai-short-drama-skill`, v1.5.0) is an open-source (MIT), provider-neutral, director-level AI short drama and short film production Agent Skill pack for Claude Code, OpenAI Codex, Cursor, OpenClaw, and WorkBuddy. It checks declared story facts offline, builds playable zero-CDN HTML5 animatic beatboards, tier-routes multi-model episode budgets with user-configurable reference rates, and assembles rough-cut prototypes from existing footage. New shots require the user’s own models or provider account. Review the final picture and sound separately. Part of the Open AI Video Suite alongside ClipForge and HotClip.
 
 ## Links
 
+- [Interactive animatic beatboard lab, no install](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html)
 - [Two-episode continuity lab, no install](https://xixihhhh.github.io/ai-short-drama-skill/continuity-lab.html)
 - [Five timed model storyboard presets](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/model-storyboards.md)
 - [Review and apply continuity_patch](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch)
@@ -13,7 +14,7 @@
 - [AI Agent Installation & Troubleshooting Guide](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/install.md)
 - [Full English Skill Spec](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/SKILL.en.md)
 - [中文主 Skill 规范](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/SKILL.md)
-- [MCP Server (`dramake-mcp`, 7 tools)](https://github.com/xixihhhh/ai-short-drama-skill/tree/main/mcp)
+- [MCP Server (`dramake-mcp`, 9 tools)](https://github.com/xixihhhh/ai-short-drama-skill/tree/main/mcp)
 - [Multi-episode continuity, dialogue IDs and RevCut / CutBridge export](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/episode-continuity.md)
 - [MCP Bridges & Unified shot-manifest.json v1.0](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/mcp-bridges.md)
 - [Evaluation & Deterministic Verification](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.md)
@@ -50,12 +51,14 @@
 - `python3 scripts/estimate_cost.py skills/dramake/assets/templates/cost-plan.csv` — pre-spend request & cost cap audit.
 - `python3 scripts/validate_plan.py --delivery ...` — cross-file validator across 13 CSV templates plus local media duration, speed/dissolve math, accepted ranges, and `output_sha256` verification.
 - `python3 scripts/check_export.py ...` — display orientation (rotation + SAR), required audio, UTF-8 SRT bounds, and PySceneDetect hard-cut parity.
+- `python3 scripts/animatic_builder.py shot-manifest.json --dialogues dialogues.v1.json --output animatic.html` — builds a zero-CDN single-file offline HTML5 interactive animatic beatboard with SVG framing/camera arrows, synced dialogues, Hook-3s score, cliffhanger check, pacing curve heatmap, cast share, and continuity status.
+- `python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --output-bundle-dir /tmp/dramake-budget` — tier-routes 10–80 shot episodes across Seedance 2.6 / Flash, Wan 3.0, Kling 4.5, MiniMax H3, and local static/stock using user-configurable reference rates (`--rates`), auto-splits over-limit shots into exact sums, and exports ClipForge / MuxGate / NodeReel production manifests.
 - `python3 scripts/reference_frames.py sheets|tail ...` — paged 12-frame timecoded contact sheets through the final frame and exact decoded tail extraction.
 
 ## Open AI Video Suite & Unified `shot-manifest.json` v1.0
 
 - **Schema**: `schema_version: "1.0"`, `source_tool: "dramake"`, `tracks[]` with `{id, kind: "video" | "audio" | "subtitle" | "overlay", label}`, visual-only `shots[]` (`media_kind: "video" | "image"`), separate `audio_events[]`, and `extensions.dramake`.
-- **Dramake MCP** (`mcp/dramake_mcp.py`, `mcp/server.json`): zero-dependency Python 3 stdlib stdio MCP server exposing 7 deterministic tools (`init_project`, `validate_plan`, `continuity_patch`, `estimate_cost`, `render_roughcut`, `check_export`, `reference_frames`) via `python3 mcp/dramake_mcp.py`.
+- **Dramake MCP** (`mcp/dramake_mcp.py`, `mcp/server.json`): zero-dependency Python 3 stdlib stdio MCP server exposing 9 deterministic tools (`init_project`, `validate_plan`, `continuity_patch`, `estimate_cost`, `render_roughcut`, `check_export`, `reference_frames`, `build_animatic_preview`, `optimize_episode_budget`) via `python3 mcp/dramake_mcp.py`.
 - **ClipForge** (`https://github.com/xixihhhh/clipforge`): zero-clone MCP `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp`
 - **HotClip** (`https://github.com/xixihhhh/hotclip`): zero-clone MCP `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz`
 - **Suite Hub**: `https://xixihhhh.github.io/`

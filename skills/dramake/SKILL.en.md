@@ -4,7 +4,7 @@ description: For Codex, Claude Code, WorkBuddy, and other Agent Skills clients, 
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.4.0
+  version: 1.5.0
   category: video-production
   tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, wan-3, seedance, minimax-h3, kling-3-omni, kling-4.5
 ---
@@ -287,7 +287,7 @@ For episodic scripts, run `python3 scripts/validate_plan.py --continuity-bible a
 
 For reference review, use `python3 scripts/reference_frames.py sheets` for paged timecodes including the first and final frames. For media handoff, use `python3 scripts/validate_plan.py --delivery` to verify approved source ranges against the edit. A runnable example is in `assets/examples/edit-handoff/`.
 
-To check hard cuts in the final render, pass both `--scene-list` and `--edit-timeline` to `scripts/check_export.py`. To build a local rough-cut preview, HTML storyboard board, CMX 3600 EDL, Jianying draft, or `shot-manifest.json` without external APIs, run `python3 scripts/render_roughcut.py`. The bundled `assets/examples/last-letter/` includes a short film, storyboard, English and Chinese SRT files, and both timing tables.
+To check hard cuts in the final render, pass both `--scene-list` and `--edit-timeline` to `scripts/check_export.py`. To build a local rough-cut preview, HTML storyboard board, CMX 3600 EDL, Jianying draft, or `shot-manifest.json` without external APIs, run `python3 scripts/render_roughcut.py`. Before spending credits, run `python3 scripts/animatic_builder.py` to export a zero-CDN playable HTML5 interactive beatboard (SVG framing, camera-move arrows, synced subtitles, Hook-3s, cliffhanger, and pacing curve diagnostics), and `python3 scripts/budget_router.py` (using user-configurable reference rates or `--rates`) for 10–80 shot multi-model tiered routing, exact-sum over-limit splitting, and ClipForge / MuxGate / NodeReel production bundles. The bundled `assets/examples/last-letter/` includes a short film, storyboard, English and Chinese SRT files, and both timing tables.
 
 
 ## Deliver by task scope

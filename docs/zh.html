@@ -31,7 +31,7 @@
   "description": "从故事构思到分镜、预剪和交付检查的开源短剧制作技能包。",
   "license": "https://opensource.org/licenses/MIT",
   "programmingLanguage": "Python",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "inLanguage": "zh-CN",
   "url": "https://xixihhhh.github.io/ai-short-drama-skill/zh.html"
 }
@@ -41,7 +41,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Dramake",
-  "softwareVersion": "1.4.0",
+  "softwareVersion": "1.5.0",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "macOS, Linux, Windows",
   "offers": {
@@ -59,6 +59,8 @@
   "image": "https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png",
   "featureList": [
     "跨集连续性校验",
+    "离线可播放动态分镜故事板",
+    "多模型分层预算与拆镜路由",
     "离线粗剪原型",
     "跨镜对白导出"
   ]
@@ -143,7 +145,10 @@
       <div class="eyebrow">MIT 开源 · 离线校验与粗剪无需密钥</div>
       <h1>在生成视频前，查出<span class="grad-text">短剧穿帮。</span></h1>
       <p class="hero-sub">离线检查剧本和分镜中的服装、伤疤、道具归属与台词。用现有素材拼出粗剪原型。生成新镜头需自备模型或服务商账号，成片仍需审片。</p>
-      <a class="cta-primary lab-link" href="continuity-lab.html?lang=zh">15 秒零安装挑战 · 故意放错银钥匙</a>
+      <div class="hero-cta-row" style="margin-bottom:20px;">
+        <a class="cta-primary lab-link" style="margin-bottom:0;" href="continuity-lab.html?lang=zh">15 秒零安装挑战 · 故意放错银钥匙</a>
+        <a class="cta-secondary" href="animatic-lab.html?lang=zh">▶ 动态分镜实验室</a>
+      </div>
 
       <div class="install-card">
         <div class="install-tabs" role="tablist" aria-label="选择安装客户端">
@@ -308,7 +313,7 @@
     <div class="sec-head">
       <p class="sec-kicker">零 API 离线交付工具链与 MCP 服务</p>
       <h2>零外部依赖 <code>dramake-mcp</code>、30 秒粗剪与剪映桥接</h2>
-      <p>克隆仓库后仅需本机 Python 3 标准库 + FFmpeg，既可 CLI 直跑，也可接入内置 7 工具 stdio MCP 服务（<code>mcp/dramake_mcp.py</code>）——零第三方依赖、零云端 Key、零遥测。</p>
+      <p>克隆仓库后仅需本机 Python 3 标准库 + FFmpeg，既可 CLI 直跑，也可接入内置 9 工具 stdio MCP 服务（<code>mcp/dramake_mcp.py</code>）——零第三方依赖、零云端 Key、零遥测。</p>
     </div>
 
     <div class="term-box">
@@ -323,7 +328,7 @@
 
     <div class="term-box">
       <div class="term-head">
-        <span>mcp/dramake_mcp.py — 零依赖 7 工具本地 MCP 服务（Claude Code / Codex / Cursor）</span>
+        <span>mcp/dramake_mcp.py — 零依赖 9 工具本地 MCP 服务（Claude Code / Codex / Cursor）</span>
         <button type="button" class="copy-mini" data-copy-target="mcp-cmd" data-copied="已复制！">复制</button>
       </div>
       <pre id="mcp-cmd">{
@@ -335,9 +340,9 @@
 
     <div class="cards-grid">
       <article class="card">
-        <span class="card-num">MCP · 7 大工具</span>
+        <span class="card-num">MCP · 9 大工具</span>
         <h3><code>dramake-mcp</code></h3>
-        <p>基于标准 stdio JSON-RPC 2.0 暴露 <code>init_project</code>、<code>validate_plan</code>、<code>continuity_patch</code>、<code>estimate_cost</code>、<code>render_roughcut</code>、<code>check_export</code> 与 <code>reference_frames</code>。</p>
+        <p>基于标准 stdio JSON-RPC 2.0 暴露 <code>init_project</code>、<code>validate_plan</code>、<code>continuity_patch</code>、<code>estimate_cost</code>、<code>render_roughcut</code>、<code>check_export</code>、<code>reference_frames</code>、<code>build_animatic_preview</code> 与 <code>optimize_episode_budget</code>。</p>
       </article>
       <article class="card">
         <span class="card-num">产物 01</span>
@@ -416,7 +421,7 @@
     <div class="suite-grid">
       <article class="suite-card featured">
         <span class="suite-role">01 · 导演、分镜与质检</span>
-        <h3>Dramake MCP（7 工具）</h3>
+        <h3>Dramake MCP（9 工具）</h3>
         <p>把点子、小说或剧本拍成有记忆、有母版锁、有防“水片”门禁的 AI 短剧，并输出标准 <code>shot-manifest.json</code> v1.0。</p>
         <code>python3 mcp/dramake_mcp.py</code>
       </article>
@@ -459,9 +464,11 @@
 <footer>
   <div class="wrap foot-grid">
     <div>
-      <strong>Dramake v1.4.0</strong> · <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> 成员 · MIT 开源协议
+      <strong>Dramake v1.5.0</strong> · <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> 成员 · MIT 开源协议
     </div>
     <div class="foot-links">
+      <a href="animatic-lab.html?lang=zh">动态分镜实验室</a>
+      <a href="continuity-lab.html?lang=zh">连续性挑战</a>
       <a href="https://xixihhhh.github.io/">Hub</a>
       <a href="https://github.com/xixihhhh/hotclip">HotClip</a>
       <a href="https://github.com/xixihhhh/clipforge">ClipForge</a>

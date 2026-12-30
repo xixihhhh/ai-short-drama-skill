@@ -22,8 +22,8 @@
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.4.0-2563eb?style=flat-square" alt="Skill v1.4.0"></a>
-  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-7_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 7 Tools Zero-Dep"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.5.0-2563eb?style=flat-square" alt="Skill v1.5.0"></a>
+  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111827?style=flat-square" alt="MIT License"></a>
@@ -45,7 +45,7 @@
 
 **Claude Code**, **OpenAI Codex**, **Cursor**, **OpenClaw**, **WorkBuddy** 등 `SKILL.md` / Agent Skills 또는 stdio MCP를 지원하는 모든 클라이언트에서 바로 작동합니다. TikTok, YouTube Shorts, Instagram Reels, Douyin, 훙궈 숏드라마, Bilibili 등에서 실사 드라마·단편·옴니버스·연재 숏드라마·반려동물·애니/모션코믹·브랜드 영상까지 폭넓게 지원하며, 플랫폼·API·MCP·모델 선택권은 항상 사용자에게 있습니다.
 
-Seedance 2.6 및 Flash, Wan 3.0, Kling 4.5, MiniMax H3의 [스토리보드 설정](skills/dramake/references/en/model-storyboards.md)을 확인하세요. [수정 패치](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch)를 사본에 적용하고 다시 검사할 수 있습니다.
+Seedance 2.6 및 Flash, Wan 3.0, Kling 4.5, MiniMax H3의 [스토리보드 설정](skills/dramake/references/en/model-storyboards.md)과 [인터랙티브 애니매틱 랩](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html)을 확인하세요. [수정 패치](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch)를 사본에 적용하고, `budget_router.py`의 사용자 설정 가능 참고 단가(`--rates`)로 멀티 모델 계층 예산을 최적화할 수 있습니다.
 
 <a id="quick-try"></a>
 
@@ -122,7 +122,7 @@ Skill 호환성은 특정 유료 플랫폼 종속을 의미하지 않습니다. 
 
 ## 오프라인 제작 툴체인 & 제로 의존성 MCP 서버
 
-6개 스크립트 모두 Python 3 표준 라이브러리(영상 검사/렌더링은 로컬 FFmpeg/ffprobe)만으로 실행되며 **클라우드 API 키가 필요 없습니다**. 7개 도구를 **[`dramake-mcp`](mcp/README.md)** (`python3 mcp/dramake_mcp.py`, 외부 pip 패키지 0개)에서 표준 stdio JSON-RPC 2.0으로 바로 호출할 수 있습니다:
+모든 스크립트는 Python 3 표준 라이브러리(영상 검사/렌더링은 로컬 FFmpeg/ffprobe)만으로 실행되며 **클라우드 API 키가 필요 없습니다**. 9개 도구를 **[`dramake-mcp`](mcp/README.md)** (`python3 mcp/dramake_mcp.py`, 외부 pip 패키지 0개)에서 표준 stdio JSON-RPC 2.0으로 바로 호출할 수 있습니다:
 
 | CLI 스크립트 & MCP 도구 | 기능 | 바로 실행 명령 |
 |---|---|---|

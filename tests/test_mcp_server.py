@@ -20,6 +20,8 @@ EXPECTED_TOOLS = {
     "render_roughcut",
     "check_export",
     "reference_frames",
+    "build_animatic_preview",
+    "optimize_episode_budget",
 }
 
 
@@ -321,6 +323,39 @@ class DramakeMcpServerTests(unittest.TestCase):
                            continuity_bible=str(example), episode_id="missing", output_manifest=str(output))
                 self.assertFalse(bad["ok"])
                 self.assertEqual(bad["artifacts"], {})
+
+                # 8. build_animatic_preview over both NDJSON and Content-Length
+                anim_html = Path(tmp) / "animatic.html"
+                anim = call(
+                    "build_animatic_preview",
+                    manifest=str(output),
+                    dialogues=response["artifacts"]["dialogues"],
+                    continuity_bible=str(example),
+                    episode_id="ep01",
+                    output_html=str(anim_html),
+                    lang="zh",
+                )
+                self.assertTrue(anim["ok"])
+                self.assertTrue(anim_html.is_file())
+                body = anim_html.read_text(encoding="utf-8")
+                self.assertNotIn("http://", body)
+                self.assertNotIn("https://", body)
+                self.assertEqual(anim["diagnostics"]["continuity"]["status"], "verified")
+
+                # 9. optimize_episode_budget over both NDJSON and Content-Length
+                bundle_dir = Path(tmp) / "budget-bundle"
+                budget = call(
+                    "optimize_episode_budget",
+                    input_path="examples/live-action-90s/shot-plan.csv",
+                    strategy="balanced",
+                    output_bundle_dir=str(bundle_dir),
+                )
+                self.assertTrue(budget["ok"])
+                self.assertEqual(budget["budget_plan"]["schema"], "dramake.budget-plan.v1")
+                self.assertIn("NOT live provider API pricing", budget["budget_plan"]["pricing_disclaimer"])
+                self.assertTrue((bundle_dir / "clipforge-manifest.json").is_file())
+                self.assertTrue((bundle_dir / "muxgate-jobs.json").is_file())
+                self.assertTrue((bundle_dir / "nodereel-pipeline.json").is_file())
 
     def test_content_length_framing_and_error_handling(self):
         with McpClient(framing="content-length") as client:

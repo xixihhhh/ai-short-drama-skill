@@ -4,7 +4,7 @@
 
 It is a **pure Python 3 stdlib** MCP stdio JSON-RPC 2.0 server (`mcp/dramake_mcp.py`, `0755`) with **zero third-party pip packages, zero cloud API keys, and zero telemetry**. Every tool directly delegates to Dramake's real offline scripts in `skills/dramake/scripts/` so CLI and MCP behavior stay 100% identical.
 
-## 7 Deterministic Tools
+## 9 Deterministic Tools
 
 | Tool | Backing Script | What It Does Offline |
 |---|---|---|
@@ -15,6 +15,8 @@ It is a **pure Python 3 stdlib** MCP stdio JSON-RPC 2.0 server (`mcp/dramake_mcp
 | `render_roughcut` | `skills/dramake/scripts/render_roughcut.py` | One-shot `out_dir` bundle producing `roughcut.mp4`, zero-CDN phone-frame `storyboard.html`, `edit.edl`, `jianying/`, and `shot-manifest.json` v1.0 |
 | `check_export` | `skills/dramake/scripts/check_export.py` | Verifies exported video display orientation (rotation + SAR), required audio, UTF-8 SRT bounds, and PySceneDetect hard-cut parity |
 | `reference_frames` | `skills/dramake/scripts/reference_frames.py` | Generates paged 12-frame per-cell timecoded review contact sheets through the final frame (`sheets`) or extracts exact decoded tail frames (`tail`) |
+| `build_animatic_preview` | `skills/dramake/scripts/animatic_builder.py` | Builds a zero-CDN single-file offline HTML5 interactive animatic beatboard with SVG framing & camera-move arrows, synced dialogues, Hook-3s score, cliffhanger check, pacing curve heatmap, cast share, and continuity status |
+| `optimize_episode_budget` | `skills/dramake/scripts/budget_router.py` | Tier-routes 10–80 shot episodes across Seedance 2.6 / Flash, Wan 3.0, Kling 4.5, MiniMax H3, and local static/stock using user-configurable reference rates (`rates_path`), auto-splits over-limit shots to exact sums, and exports ClipForge / MuxGate / NodeReel production manifests |
 
 ## Quick MCP Client Setup
 
@@ -33,6 +35,31 @@ Works out of the box with **Claude Code** (`.mcp.json`), **OpenAI Codex**, **Cur
 
 > Run from the repository root (or replace `"mcp/dramake_mcp.py"` with the absolute path to `mcp/dramake_mcp.py`). Media tools (`render_roughcut`, `check_export`, `reference_frames`, and `validate_plan` with `delivery: true`) require local `ffmpeg` and `ffprobe` on `PATH`.
 
+## Playable Animatic Beatboard & Tiered Budget Routing (v1.5.0)
+
+Build an offline interactive beatboard with pacing diagnostics directly from `shot-manifest.json`, `dialogues.v1.json`, and an optional `continuity-bible.json`:
+
+```json
+{
+  "manifest": "output/shot-manifest.json",
+  "dialogues": "output/dialogues.v1.json",
+  "continuity_bible": "skills/dramake/assets/examples/continuity-bible.json",
+  "episode_id": "ep01",
+  "output_html": "output/animatic.html",
+  "lang": "en"
+}
+```
+
+Tier-route an episode across video models and export ready-to-import ClipForge / MuxGate / NodeReel manifests. All built-in unit rates are user-configurable reference estimates (never live API quotes); pass `rates_path` to override with your live account pricing:
+
+```json
+{
+  "input_path": "examples/live-action-90s/shot-plan.csv",
+  "strategy": "balanced",
+  "output_bundle_dir": "output/budget-bundle"
+}
+```
+
 ## Preview and recheck a repair
 
 Send the following arguments to `validate_plan`. The sample has five errors, so the tool sets `isError`. Its JSON response includes `continuity_patch`, the same object as `continuity_report.continuity_patch`.
@@ -45,7 +72,7 @@ Call `continuity_patch` with the same arguments for a read-only preview. Review 
 
 Call `validate_plan` with `{"model_shots":"skills/dramake/assets/examples/model-shots.json"}` to compile five timed prompts. Review `model_report.issues` and `model_report.warnings` before using any prompt. The server never fetches reference media or submits jobs.
 
-For an optional integration test, run `uv run --with mcp==2.4.1 tests/mcp_sdk_smoke.py` from the repository root. The same test supports `mcp==1.30.0`. Both clients check the seven tools, the patch round trip, rejection of a modified proposal and the five presets.
+For an optional integration test, run `uv run --with mcp==2.4.1 tests/mcp_sdk_smoke.py` from the repository root. The same test supports `mcp==1.30.0`. Both clients check all nine tools, the patch round trip, rejection of a modified proposal, the five presets, `build_animatic_preview`, and `optimize_episode_budget`.
 
 ## Check two episodes and export one
 

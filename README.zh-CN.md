@@ -11,7 +11,7 @@
 
 # Dramake
 
-**[15 秒零安装挑战 · 把银钥匙放错人手里，看看两集短剧哪里穿帮](https://xixihhhh.github.io/ai-short-drama-skill/continuity-lab.html?lang=zh)**
+**[15 秒连续性挑战 · 故意放错银钥匙查穿帮](https://xixihhhh.github.io/ai-short-drama-skill/continuity-lab.html?lang=zh)** · **[动态分镜实验室 · 在线播放并一键导出离线故事板](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html?lang=zh)**
 
 ### 在生成视频之前，检查两集短剧能否接得上
 
@@ -24,8 +24,8 @@ Dramake 提供导演级 Agent Skill 套件与零依赖本地 MCP 服务。离线
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.4.0-2563eb?style=flat-square" alt="Skill v1.4.0"></a>
-  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-7_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 7 Tools Zero-Dep"></a>
+  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.5.0-2563eb?style=flat-square" alt="Skill v1.5.0"></a>
+  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html"><img src="https://img.shields.io/badge/在线官网-GitHub_Pages-10b981?style=flat-square" alt="在线演示官网"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111827?style=flat-square" alt="MIT License"></a>
@@ -125,7 +125,7 @@ python3 scripts/render_roughcut.py \
 
 ## 本地离线工具链与零依赖 MCP 服务
 
-以下 6 套脚本全部仅需本机 Python 3 标准库（媒体检查/粗剪需本机 FFmpeg/ffprobe），**零外部付费 API 依赖**，并同步通过 **[`dramake-mcp`](mcp/README.md)**（`python3 mcp/dramake_mcp.py`，零第三方 pip 包）以标准 stdio JSON-RPC 2.0 协议暴露：
+以下脚本全部仅需本机 Python 3 标准库（媒体检查/粗剪需本机 FFmpeg/ffprobe），**零外部付费 API 依赖**，并同步通过 **[`dramake-mcp`](mcp/README.md)**（`python3 mcp/dramake_mcp.py`，零第三方 pip 包）以标准 stdio JSON-RPC 2.0 协议暴露全部 9 个工具：
 
 | CLI 脚本 & MCP 工具 | 作用 | 可直接运行命令 |
 |---|---|---|
@@ -137,6 +137,8 @@ python3 scripts/render_roughcut.py \
 | **`render_roughcut.py`** · `render_roughcut` | 一条 `--out-dir` 命令产出 `roughcut.mp4`、离线手机框审片页 `storyboard.html`（安全区 + 一键复制修改指令）、`edit.edl`、`jianying/` 与 `shot-manifest.json` v1.0 | `python3 scripts/render_roughcut.py --timeline examples/quick-try/edit-timeline.csv --out-dir /tmp/dramake-try` |
 | **`check_export.py`** · `check_export` | 发布前离线成片预检：旋转/SAR 显示画幅、必备音轨、UTF-8 SRT 时间范围，以及 PySceneDetect 场景表对比 `edit-timeline.csv` 查漏剪/多剪 | `python3 scripts/check_export.py examples/last-letter/media/last-letter.mp4 --layout portrait --require-audio --srt skills/dramake/assets/examples/last-letter/last-letter.zh.srt --scene-list skills/dramake/assets/examples/last-letter/scenes.csv --edit-timeline skills/dramake/assets/examples/last-letter/edit-timeline.csv` |
 | **`reference_frames.py`** · `reference_frames` | 生成覆盖首尾的分页 12 帧带逐格时间码审阅图，以及按最终解码帧提取尾帧 | `python3 scripts/reference_frames.py sheets skills/dramake/assets/examples/edit-handoff/reference.mp4 /tmp/review.jpg` |
+| **`animatic_builder.py`** · `build_animatic_preview` | 零外链生成单文件离线 HTML5 动态分镜故事板：含 SVG 构图框与推/拉/摇/移/跟/甩镜箭头、同步字幕、Hook-3s 评分、集尾悬念、时长折线热力图与角色占比 | `python3 scripts/animatic_builder.py output/shot-manifest.json --dialogues output/dialogues.v1.json --output /tmp/animatic.html` |
+| **`budget_router.py`** · `optimize_episode_budget` | 面向 10–80 镜整集短剧，按用户可配置参考单价（支持 `--rates` 覆盖）在多模型与本地素材间分层路由、超长镜精确等和拆镜，并导出 ClipForge / MuxGate / NodeReel 生产包 | `python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --output-bundle-dir /tmp/budget-bundle` |
 
 ## 它和同类方案有什么不同
 
@@ -190,7 +192,7 @@ Dramake 补齐了 **Open AI Video Suite** 三仓 MCP 闭环，通过统一 **`sh
 
 | 生态仓库 | MCP 服务 | 启动命令 | 承担环节 |
 |---|---|---|---|
-| **Dramake**（本仓库） | **[`dramake-mcp`](mcp/README.md)**（[`server.json`](mcp/server.json)） | `python3 mcp/dramake_mcp.py` | 零依赖 7 工具本地服务：脚手架、13 表/`--delivery` 质检、预算估算、粗剪/手机框/剪映/EDL 与 `shot-manifest.json` v1.0 |
+| **Dramake**（本仓库） | **[`dramake-mcp`](mcp/README.md)**（[`server.json`](mcp/server.json)） | `python3 mcp/dramake_mcp.py` | 零依赖 9 工具本地服务：脚手架、13 表/`--delivery` 质检、离线动态分镜、多模型分层预算路由、粗剪/手机框/剪映/EDL 与 `shot-manifest.json` v1.0 |
 | **[ClipForge](https://github.com/xixihhhh/clipforge)** | `clipforge-mcp v0.3.2` | `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp` | 零密钥素材/配音快剪、商品原图保真带货剧情与 N×M A/B 变体矩阵 |
 | **[HotClip](https://github.com/xixihhhh/hotclip)** | `hotclip-mcp v0.39.0` | `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz` | 本地 ASR 转写、成片高光切片、9:16 竖屏重排与可编辑双语 SRT 导出 |
 

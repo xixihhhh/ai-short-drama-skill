@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency MCP stdio JSON-RPC 2.0 server for Dramake's 7 deterministic offline tools.
+"""Zero-dependency MCP stdio JSON-RPC 2.0 server for Dramake's 9 deterministic offline tools.
 
 Requires only Python 3.9+/3.10+ stdlib (plus local FFmpeg/ffprobe for media tools).
 Delegates 100% of execution directly to skills/dramake/scripts/ without duplicating logic.
@@ -20,6 +20,8 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "skills" / "dramake" / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
+from animatic_builder import build_animatic_file
+from budget_router import optimize_episode_budget, render_budget_markdown, write_production_bundle
 from continuity_bible import check_bible, markdown
 
 SERVER_NAME = "dramake-mcp"
@@ -51,7 +53,7 @@ def _read_server_version() -> str:
         match = re.search(r"(?m)^\s*version:\s*(.+?)\s*$", skill_md.read_text(encoding="utf-8"))
         if match:
             return match.group(1).strip()
-    return "1.4.0"
+    return "1.5.0"
 
 
 SERVER_VERSION = _read_server_version()
@@ -330,6 +332,94 @@ TOOLS: list[dict[str, Any]] = [
                 },
             },
             "required": ["source", "output"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "build_animatic_preview",
+        "description": (
+            "Generate a zero-CDN single-file offline HTML5 interactive animatic beatboard from "
+            "shot-manifest.json and dialogues.v1.json (with optional continuity-bible.json), "
+            "including SVG framing & camera-move arrows, synced subtitles, Hook-3s score, "
+            "cliffhanger check, pacing curve heatmap, cast share, and continuity status."
+        ),
+        "annotations": {
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "manifest": {"type": "string", "description": "Path to shot-manifest.json."},
+                "dialogues": {"type": "string", "description": "Optional path to dialogues.v1.json."},
+                "continuity_bible": {"type": "string", "description": "Optional path to continuity-bible.json."},
+                "episode_id": {"type": "string", "description": "Optional episode_id inside continuity_bible."},
+                "output_html": {"type": "string", "description": "Optional output path for the single-file offline .html beatboard."},
+                "title": {"type": "string", "description": "Optional beatboard title override."},
+                "lang": {
+                    "type": "string",
+                    "enum": ["en", "zh"],
+                    "default": "en",
+                    "description": "Initial beatboard UI language ('en' or 'zh').",
+                },
+                "include_html": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": "Return the generated HTML string inline in the response payload.",
+                },
+            },
+            "required": ["manifest"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "optimize_episode_budget",
+        "description": (
+            "Tier-route a 10–80 shot episode across Seedance 2.6, Seedance 2.6 Flash, Wan 3.0, "
+            "Kling 4.5, MiniMax H3, and local static/stock plates using user-configurable reference rates "
+            "(overridable via rates_path). Auto-splits over-limit shots into exact-sum sub-shots and "
+            "exports ClipForge, MuxGate, and NodeReel production manifests."
+        ),
+        "annotations": {
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "input_path": {
+                    "type": "string",
+                    "description": "Path to shot-manifest.json, shot-plan.csv, model-shots.json, or episode JSON.",
+                },
+                "strategy": {
+                    "type": "string",
+                    "enum": ["quality", "balanced", "economy"],
+                    "default": "balanced",
+                    "description": "Tiered routing strategy: quality, balanced, or economy.",
+                },
+                "rates_path": {
+                    "type": "string",
+                    "description": "Optional custom rates JSON path overriding configurable reference unit prices.",
+                },
+                "baseline_model": {
+                    "type": "string",
+                    "default": "seedance-2.6",
+                    "description": "Single-model baseline for transparent savings comparison.",
+                },
+                "output_json": {
+                    "type": "string",
+                    "description": "Optional path to write the full dramake.budget-plan.v1 JSON.",
+                },
+                "output_bundle_dir": {
+                    "type": "string",
+                    "description": "Optional directory to export ClipForge, MuxGate, and NodeReel production JSON files.",
+                },
+            },
+            "required": ["input_path"],
             "additionalProperties": False,
         },
     },
@@ -666,6 +756,101 @@ def _handle_reference_frames(args: dict[str, Any]) -> tuple[bool, dict[str, Any]
     return proc.returncode == 0, payload
 
 
+def _handle_build_animatic_preview(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
+    allowed = {"manifest", "dialogues", "continuity_bible", "episode_id", "output_html", "title", "lang", "include_html"}
+    if args.keys() - allowed:
+        raise ValueError("Unsupported parameters for build_animatic_preview: " + ", ".join(sorted(args.keys() - allowed)))
+
+    manifest_path = _resolve_input_path(_check_clean_str(args.get("manifest"), "manifest"))
+    dialogues_path = (
+        _resolve_input_path(_check_clean_str(args["dialogues"], "dialogues"))
+        if args.get("dialogues") is not None else None
+    )
+    bible_path = (
+        _resolve_input_path(_check_clean_str(args["continuity_bible"], "continuity_bible"))
+        if args.get("continuity_bible") is not None else None
+    )
+    output_html = (
+        _resolve_output_path(_check_clean_str(args["output_html"], "output_html"))
+        if args.get("output_html") is not None else None
+    )
+    episode_id = _check_clean_str(args["episode_id"], "episode_id") if args.get("episode_id") is not None else None
+    title = _check_clean_str(args["title"], "title") if args.get("title") is not None else None
+    lang = _check_clean_str(args.get("lang", "en"), "lang")
+    if lang not in {"en", "zh"}:
+        raise ValueError("lang must be 'en' or 'zh'")
+    include_html = bool(args.get("include_html", False))
+
+    data, html_text = build_animatic_file(
+        manifest_path,
+        dialogues_path=dialogues_path,
+        continuity_bible_path=bible_path,
+        episode_id=episode_id,
+        output_html=output_html,
+        title=title,
+        lang=lang,
+    )
+    payload: dict[str, Any] = {
+        "ok": True,
+        "schema": data["schema"],
+        "title": data["title"],
+        "aspect_ratio": data["aspect_ratio"],
+        "shot_count": len(data["shots"]),
+        "duration_s": data["duration_s"],
+        "dialogue_count": len(data["dialogues"]),
+        "output_html": str(output_html) if output_html else None,
+        "html_bytes": len(html_text.encode("utf-8")),
+        "diagnostics": data["diagnostics"],
+    }
+    if include_html:
+        payload["html"] = html_text
+    return True, payload
+
+
+def _handle_optimize_episode_budget(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
+    allowed = {"input_path", "strategy", "rates_path", "baseline_model", "output_json", "output_bundle_dir"}
+    if args.keys() - allowed:
+        raise ValueError("Unsupported parameters for optimize_episode_budget: " + ", ".join(sorted(args.keys() - allowed)))
+
+    input_path = _resolve_input_path(_check_clean_str(args.get("input_path"), "input_path"))
+    strategy = _check_clean_str(args.get("strategy", "balanced"), "strategy")
+    rates_path = (
+        _resolve_input_path(_check_clean_str(args["rates_path"], "rates_path"))
+        if args.get("rates_path") is not None else None
+    )
+    baseline_model = _check_clean_str(args.get("baseline_model", "seedance-2.6"), "baseline_model")
+    output_json = (
+        _resolve_output_path(_check_clean_str(args["output_json"], "output_json"))
+        if args.get("output_json") is not None else None
+    )
+    output_bundle_dir = (
+        _resolve_output_path(_check_clean_str(args["output_bundle_dir"], "output_bundle_dir"))
+        if args.get("output_bundle_dir") is not None else None
+    )
+
+    plan = optimize_episode_budget(
+        input_path,
+        strategy=strategy,
+        rates_path=rates_path,
+        baseline_model=baseline_model,
+    )
+    written_files: dict[str, str] = {}
+    if output_json is not None:
+        output_json.parent.mkdir(parents=True, exist_ok=True)
+        output_json.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        written_files["output_json"] = str(output_json)
+    if output_bundle_dir is not None:
+        written_files.update(write_production_bundle(plan, output_bundle_dir))
+
+    payload: dict[str, Any] = {
+        "ok": True,
+        "budget_plan": plan,
+        "markdown": render_budget_markdown(plan),
+        "written_files": written_files,
+    }
+    return True, payload
+
+
 HANDLERS = {
     "init_project": _handle_init_project,
     "validate_plan": _handle_validate_plan,
@@ -674,6 +859,8 @@ HANDLERS = {
     "render_roughcut": _handle_render_roughcut,
     "check_export": _handle_check_export,
     "reference_frames": _handle_reference_frames,
+    "build_animatic_preview": _handle_build_animatic_preview,
+    "optimize_episode_budget": _handle_optimize_episode_budget,
 }
 
 
@@ -763,7 +950,8 @@ def handle_request(msg: dict[str, Any]) -> dict[str, Any] | None:
                 "instructions": (
                     "Dramake offline deterministic production MCP server (zero cloud API keys). "
                     "Use init_project, validate_plan, continuity_patch, estimate_cost, render_roughcut, check_export, "
-                    "and reference_frames to scaffold, verify, rough-cut, and QA AI short dramas."
+                    "reference_frames, build_animatic_preview, and optimize_episode_budget to scaffold, verify, "
+                    "pre-visualize, tier-route budgets, rough-cut, and QA AI short dramas."
                 ),
             },
         )

@@ -29,6 +29,8 @@ def run_cmd(*args: object) -> subprocess.CompletedProcess[str]:
 class ScriptPermissionsAndWrappersTests(unittest.TestCase):
     def test_top_level_wrappers_exist_and_scripts_are_executable(self):
         expected_wrappers = (
+            "scripts/animatic_builder.py",
+            "scripts/budget_router.py",
             "scripts/check_export.py",
             "scripts/estimate_cost.py",
             "scripts/init_project.py",

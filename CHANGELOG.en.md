@@ -2,6 +2,12 @@
 
 [简体中文](CHANGELOG.md)
 
+## 1.5.0 - 2026-12-30
+
+- Added playable offline animatic beatboard generator `animatic_builder.py`, MCP tool `build_animatic_preview`, and bilingual [Interactive Animatic Lab](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html): deterministically renders zero-CDN single-file HTML5 beatboards with SVG framing boxes, camera-move arrows (`push`/`pull`/`pan`/`dolly`/`track`/`whip`/`static`), shot-size & focal-length badges, cast tags, synchronized dialogue subtitles, and a top episode pacing diagnostics panel (Hook-3s score, cliffhanger check, interactive pacing curve heatmap, cast share, and continuity status).
+- Added multi-model tiered budget router & over-limit shot splitter `budget_router.py` and MCP tool `optimize_episode_budget`: routes 10–80 shot episodes across Seedance 2.6, Seedance 2.6 Flash, Wan 3.0, Kling 4.5, MiniMax H3, and local static/stock under `--strategy quality|balanced|economy` using explicitly labeled user-configurable reference rates (overridable via `--rates <custom-rates.json>`), auto-splits over-limit shots into exact-sum sub-shots, compares tiered vs. single-flagship spend, and exports ready-to-import ClipForge, MuxGate, and NodeReel production manifests.
+- Upgraded `dramake-mcp` to 9 zero-dependency offline tools, verified end-to-end against both official Python MCP SDK `1.30.0` and `2.4.1`.
+
 ## 1.4.0 - 2026-12-30
 
 - Compile timed storyboard prompts for Seedance 2.6 and Flash, Wan 3.0, Kling 4.5 and MiniMax H3. Check duration, frame controls, audio and reference combinations offline.

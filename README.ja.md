@@ -22,8 +22,8 @@
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.4.0-2563eb?style=flat-square" alt="Skill v1.4.0"></a>
-  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-7_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 7 Tools Zero-Dep"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.5.0-2563eb?style=flat-square" alt="Skill v1.5.0"></a>
+  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111827?style=flat-square" alt="MIT License"></a>
@@ -45,7 +45,7 @@
 
 **Claude Code**、**OpenAI Codex**、**Cursor**、**OpenClaw**、**WorkBuddy** など、`SKILL.md` / Agent Skills や stdio MCP に対応したあらゆるクライアントで利用可能。TikTok、YouTube Shorts、Douyin、紅果短劇、Instagram Reels、Bilibili に向け、実写ドラマ・単発ショート・アンソロジー・連続ドラマ・ペット・アニメ／モーションコミック・ブランド動画まで幅広く対応します。利用するプラットフォーム、API、MCP、モデルは常にユーザー自身が選択します。
 
-Seedance 2.6 と Flash、Wan 3.0、Kling 4.5、MiniMax H3 の[絵コンテ設定](skills/dramake/references/en/model-storyboards.md)を確認できます。[修正パッチ](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch)はコピーに適用して再検証します。
+Seedance 2.6 と Flash、Wan 3.0、Kling 4.5、MiniMax H3 の[絵コンテ設定](skills/dramake/references/en/model-storyboards.md)や[インタラクティブ・アニマティックラボ](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html)を確認できます。[修正パッチ](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch)はコピーに適用して再検証します。`budget_router.py` による階層モデル予算最適化（設定可能な参考単価、`--rates` で上書き可）にも対応しています。
 
 <a id="quick-try"></a>
 

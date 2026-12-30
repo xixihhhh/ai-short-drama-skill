@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.en.md)
 
+## 1.5.0 - 2026-12-30
+
+- 新增离线可播放动态分镜故事板生成器 `animatic_builder.py`、MCP 工具 `build_animatic_preview` 与双语线上页 [动态分镜实验室](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html?lang=zh)：零外链确定性生成单文件 HTML5 互动故事板，内置结构化 SVG 构图框与推/拉/摇/移/跟/甩镜箭头、景别焦段与角色徽章、实时同步对白字幕条，以及前 3 秒钩子（Hook-3s）、集尾卡点悬念（Cliffhanger）、时长折线热力图、角色出场占比与连续性校验诊断面板。
+- 新增多模型分层路由预算与拆镜优化器 `budget_router.py` 及 MCP 工具 `optimize_episode_budget`：面向 10–80 镜整集短剧，按镜头类型在 Seedance 2.6 / Seedance 2.6 Flash / Wan 3.0 / Kling 4.5 / MiniMax H3 / 本地静态素材间分层路由（`--strategy quality|balanced|economy`），内置费率显式标明为用户可配置参考单价并支持 `--rates <custom-rates.json>` 覆盖；自动拆分超长镜头为精确等和子镜头，输出透明成本对比及可直接导入 ClipForge / MuxGate / NodeReel 的结构化生产包 JSON。
+- `dramake-mcp` 升级为 9 个零外部依赖离线工具，并同步通过官方 Python MCP SDK `1.30.0` 与 `2.4.1` 双代冒烟校验。
+
 ## 1.4.0 - 2026-12-30
 
 - 新增 Seedance 2.6 和 Flash、Wan 3.0、Kling 4.5、MiniMax H3 的分镜提示词模板，离线检查时长、画幅、首尾帧、参考素材和原生音画。

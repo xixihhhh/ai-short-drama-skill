@@ -22,8 +22,8 @@ Un paquete de Agent Skills de nivel director, neutral respecto al proveedor, má
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.4.0-2563eb?style=flat-square" alt="Skill v1.4.0"></a>
-  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-7_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 7 Tools Zero-Dep"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.5.0-2563eb?style=flat-square" alt="Skill v1.5.0"></a>
+  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111827?style=flat-square" alt="MIT License"></a>
@@ -45,7 +45,7 @@ Un paquete de Agent Skills de nivel director, neutral respecto al proveedor, má
 
 Diseñado para **Claude Code**, **OpenAI Codex**, **Cursor**, **OpenClaw**, **WorkBuddy** y cualquier cliente compatible con `SKILL.md` / Agent Skills o servidores MCP stdio. Funciona para TikTok, YouTube Shorts, Reels, Douyin, Hongguo Short Drama y Bilibili en acción real, cortos independientes, antologías, series, mascotas, animación/motion comics y narrativa de marca. El usuario siempre elige la plataforma, API, servidor MCP y modelo.
 
-[Comprueba los cinco perfiles](skills/dramake/references/en/model-storyboards.md) de Seedance 2.6 y Flash, Wan 3.0, Kling 4.5 y MiniMax H3. [Aplica el parche](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch) a una copia y vuelve a validarla.
+[Comprueba los cinco perfiles](skills/dramake/references/en/model-storyboards.md) de Seedance 2.6 y Flash, Wan 3.0, Kling 4.5 y MiniMax H3, prueba el [Laboratorio de Animatic Interactivo](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html) y optimiza presupuestos por niveles con `budget_router.py` (tarifas de referencia configurables mediante `--rates`). [Aplica el parche](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch) a una copia y vuelve a validarla.
 
 <a id="quick-try"></a>
 
@@ -122,7 +122,7 @@ La compatibilidad nunca te ata a un proveedor de pago: tu agente se conecta a la
 
 ## Herramientas Offline y Servidor MCP Sin Dependencias
 
-Cada script corre localmente solo con la biblioteca estándar de Python 3 (y FFmpeg/ffprobe para video), **sin claves API**. Las 7 herramientas también están disponibles por stdio JSON-RPC 2.0 mediante **[`dramake-mcp`](mcp/README.md)** (`python3 mcp/dramake_mcp.py`, cero paquetes pip):
+Cada script corre localmente solo con la biblioteca estándar de Python 3 (y FFmpeg/ffprobe para video), **sin claves API**. Las 9 herramientas también están disponibles por stdio JSON-RPC 2.0 mediante **[`dramake-mcp`](mcp/README.md)** (`python3 mcp/dramake_mcp.py`, cero paquetes pip):
 
 | Script CLI y Herramienta MCP | Propósito | Comando Directo |
 |---|---|---|
@@ -187,7 +187,7 @@ Dramake completa el triángulo MCP de **Open AI Video Suite**, conectado mediant
 
 | Repositorio | Servidor MCP | Comando de Inicio | Papel en el Flujo |
 |---|---|---|---|
-| **Dramake** (este repo) | **[`dramake-mcp`](mcp/README.md)** ([`server.json`](mcp/server.json)) | `python3 mcp/dramake_mcp.py` | Servidor local sin dependencias (7 herramientas): scaffolding, QA 13-CSV/`--delivery`, costes, montaje/móvil/Jianying/EDL y `shot-manifest.json` v1.0 |
+| **Dramake** (este repo) | **[`dramake-mcp`](mcp/README.md)** ([`server.json`](mcp/server.json)) | `python3 mcp/dramake_mcp.py` | Servidor local sin dependencias (9 herramientas): scaffolding, QA 13-CSV/`--delivery`, animatics offline, enrutamiento de presupuesto, montaje/móvil/Jianying/EDL y `shot-manifest.json` v1.0 |
 | **[ClipForge](https://github.com/xixihhhh/clipforge)** | `clipforge-mcp v0.3.2` | `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp` | Síntesis stock/TTS sin claves, narrativas de producto fiel, subtítulos y matrices A/B N×M |
 | **[HotClip](https://github.com/xixihhhh/hotclip)** | `hotclip-mcp v0.39.0` | `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz` | Transcripción ASR local, extracción de highlights, reencuadre 9:16 y SRT bilingües editables |
 

@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive Animatic Beatboard Lab · Dramake</title>
+<meta name="description" content="Preview playable AI short-drama storyboards offline with SVG camera-move arrows, synced dialogue captions, Hook-3s and cliffhanger diagnostics, and one-click single-file HTML export.">
+<link rel="canonical" href="https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --ink: #1e2240; --dim: #535b78; --paper: #f4f5fc; --card: #ffffff; --line: #d8dced;
+  --plum: #5241ac; --plum-soft: #ebe8ff; --pass: #156454; --pass-bg: #e5f6ee;
+  --warn: #a15c07; --warn-bg: #fef3dc; --fail: #a6362a; --fail-bg: #fdebe8;
+  --stage: #0c1122; --stage-2: #151d36;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  color: var(--ink); background: var(--paper);
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body, h1, h2, h3, p, pre { margin: 0; }
+body { padding: 0 clamp(14px, 4vw, 36px) 48px; }
+nav, main, footer { max-width: 1220px; margin: auto; }
+nav { min-height: 68px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0; }
+.nav-left, .nav-right, .row, .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 1.08rem; font-weight: 760; letter-spacing: -.03em; color: var(--ink); text-decoration: none; }
+.brand svg { width: 28px; color: var(--plum); flex: none; }
+nav small { color: var(--dim); font-size: .84rem; }
+a { color: var(--plum); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, select, input, textarea { font: inherit; color: var(--ink); }
+button { cursor: pointer; background: var(--card); color: var(--plum); font-size: .86rem; font-weight: 640; padding: 7px 13px; border: 1px solid var(--line); border-radius: 8px; min-height: 38px; transition: border-color .14s, background .14s; }
+button:hover { border-color: var(--plum); }
+button.primary { background: var(--plum); color: #fff; border-color: var(--plum); }
+button.primary:hover { background: #40308d; }
+button.active-tab { background: var(--plum-soft); border-color: var(--plum); color: #3d2c8d; }
+button.danger { color: var(--fail); }
+:focus-visible { outline: 3px solid #8763ff; outline-offset: 2px; }
+code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; }
+
+header.hero { margin: clamp(20px, 3vw, 34px) 0 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; }
+h1 { font: 650 clamp(1.75rem, 3.6vw, 2.75rem)/1.12 Georgia, "Songti SC", serif; letter-spacing: -.035em; text-wrap: balance; }
+header.hero p { margin-top: 8px; color: var(--dim); max-width: 68ch; font-size: .96rem; }
+.sample-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sample-bar span { font-size: .82rem; color: var(--dim); font-weight: 600; }
+
+/* Diagnostics */
+.diag-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.metric { background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; display: grid; gap: 4px; min-width: 0; }
+.metric-k { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); font-weight: 650; }
+.metric-v { font-size: 1.32rem; font-weight: 800; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.metric-v.ok { color: var(--pass); } .metric-v.warn { color: var(--warn); } .metric-v.bad { color: var(--fail); }
+.metric-sub { font-size: .78rem; color: var(--dim); overflow-wrap: anywhere; }
+
+.charts-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; margin-bottom: 18px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 15px; min-width: 0; }
+.box-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.box-head h2 { font-size: .92rem; letter-spacing: -.01em; }
+.box-head small { color: var(--dim); font-size: .76rem; }
+.pace-svg { width: 100%; height: auto; display: block; }
+.pace-bar, .pace-dot { cursor: pointer; }
+.cast-list { display: grid; gap: 8px; }
+.cast-row { display: grid; grid-template-columns: minmax(68px, 104px) minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: .8rem; }
+.cast-name { display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.cast-name i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.cast-track { height: 8px; background: var(--paper); border-radius: 999px; overflow: hidden; }
+.cast-fill { height: 100%; border-radius: 999px; }
+.cast-val { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .74rem; color: var(--dim); white-space: nowrap; }
+
+/* Workspace */
+.workspace { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 18px; align-items: start; }
+.stage-card { background: var(--stage); color: #eef2ff; border-radius: 16px; padding: 16px; display: grid; gap: 12px; min-width: 0; border: 1px solid #242f52; }
+.stage-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .78rem; color: #a5b4fc; }
+.stage-top .badge { background: var(--stage-2); border: 1px solid rgba(255,255,255,0.14); padding: 2px 9px; border-radius: 999px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.canvas-shell { position: relative; width: 100%; max-width: 310px; margin: 0 auto; border-radius: 14px; overflow: hidden; background: #050814; border: 1px solid rgba(255,255,255,0.16); }
+.canvas-shell.landscape { max-width: 560px; }
+#stage-svg { display: block; width: 100%; height: auto; }
+.sub-overlay { position: absolute; left: 8px; right: 8px; bottom: 8px; text-align: center; pointer-events: none; }
+.sub-pill { display: inline-block; background: rgba(7,11,22,0.88); border: 1px solid rgba(255,255,255,0.18); color: #fff; border-radius: 8px; padding: 5px 10px; font-size: .82rem; max-width: 96%; line-height: 1.35; }
+.sub-pill strong { color: #93c5fd; margin-right: 6px; font-size: .76rem; }
+.sub-pill small { color: #94a3b8; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .68rem; margin-left: 6px; }
+.sub-overlay:empty { display: none; }
+
+.scrubber { width: 100%; accent-color: #818cf8; cursor: pointer; }
+.tl-strip { display: flex; gap: 3px; height: 28px; padding: 2px; border-radius: 8px; background: #070b16; border: 1px solid rgba(255,255,255,0.12); overflow: hidden; }
+.tl-seg { border: 0; min-height: 0; padding: 0 5px; border-radius: 5px; background: rgba(99,102,241,0.34); color: #e2e8f0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 18px; }
+.tl-seg.active { background: #6366f1; color: #fff; outline: 1px solid #fff; }
+
+.transport { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.transport button { background: var(--stage-2); color: #eef2ff; border-color: rgba(255,255,255,0.16); padding: 6px 11px; min-height: 36px; font-size: .82rem; }
+.transport button:hover { border-color: #818cf8; }
+.transport button.primary { background: #6366f1; border-color: #6366f1; color: #fff; }
+.tc { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; color: #c7d2fe; }
+.export-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); }
+.export-status { font-size: .78rem; color: #86efac; min-height: 1.2em; }
+
+/* Right column: shot list + editor */
+.editor-col { display: grid; gap: 14px; min-width: 0; }
+.shot-list { display: grid; gap: 7px; max-height: 270px; overflow: auto; }
+.shot-item { width: 100%; text-align: left; display: grid; gap: 4px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); min-height: 0; }
+.shot-item.active { background: var(--plum-soft); border-color: var(--plum); }
+.shot-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: .8rem; }
+.shot-item-meta { color: var(--plum); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .73rem; }
+.shot-item-title { font-size: .84rem; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: .76rem; font-weight: 650; color: var(--dim); }
+.field input, .field select, .field textarea { width: 100%; min-width: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); font-size: .85rem; }
+.field textarea { resize: vertical; min-height: 54px; }
+
+.cli-box { margin-top: 18px; }
+.cli-box pre { margin-top: 10px; background: #151b33; color: #e4e6ff; padding: 13px 15px; border-radius: 10px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+
+footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px; font-size: .84rem; color: var(--dim); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+
+@media (max-width: 960px) {
+  .diag-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .charts-grid, .workspace { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .diag-strip, .form-grid { grid-template-columns: 1fr; }
+  nav small { display: none; }
+  button { padding: 6px 10px; font-size: .82rem; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-left">
+    <a href="./" id="home" class="brand">
+      <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M4 12h24v13q0 3-3 3H7q-3 0-3-3zM3 6 26 1l1 6-23 5z"/><path stroke="white" stroke-width="2" d="m8 5 5 5m4-7 5 5"/><path fill="white" d="M13 15v10l9-5z"/></svg>
+      Dramake
+    </a>
+    <small data-zh="离线动态分镜实验室">Interactive Animatic Lab</small>
+  </div>
+  <div class="nav-right">
+    <a id="cont-link" href="continuity-lab.html" data-zh="连续性挑战">Continuity Lab</a>
+    <button type="button" id="lang" lang="zh-CN">简体中文</button>
+  </div>
+</nav>
+
+<main>
+  <header class="hero">
+    <div>
+      <h1 data-zh="先播放动态分镜，再花钱生成视频">Play your animatic before spending credits</h1>
+      <p data-zh="切换内置短剧样例或直接修改任意镜头的时长、景别、运镜与对白，实时预览构图框、运镜箭头与节奏热力图，并一键导出零外链单文件离线 .html 故事板。">Switch built-in drama packs or edit shot timing, framing, camera moves, and dialogue live. Inspect Hook-3s, cliffhanger and pacing heatmaps, then export a zero-CDN offline HTML5 beatboard in one click.</p>
+    </div>
+    <div class="sample-bar" role="group" aria-label="Sample presets">
+      <span data-zh="内置样例：">Samples:</span>
+      <button type="button" class="sample-btn active-tab" data-sample="silver-key" data-zh="银钥匙 · 9:16">The Silver Key · 9:16</button>
+      <button type="button" class="sample-btn" data-sample="last-letter" data-zh="末班信 · 9:16">The Last Letter · 9:16</button>
+      <button type="button" class="sample-btn" data-sample="rooftop" data-zh="天台对峙 · 16:9">Rooftop Standoff · 16:9</button>
+    </div>
+  </header>
+
+  <section class="diag-strip" aria-label="Episode pacing diagnostics">
+    <article class="metric">
+      <div class="metric-k" data-zh="前 3 秒钩子（Hook-3s）">Hook-3s Score</div>
+      <div class="metric-v ok" id="m-hook">--</div>
+      <div class="metric-sub" id="m-hook-sub">--</div>
+    </article>
+    <article class="metric">
+      <div class="metric-k" data-zh="集尾卡点悬念">Episode Cliffhanger</div>
+      <div class="metric-v ok" id="m-cliff">--</div>
+      <div class="metric-sub" id="m-cliff-sub">--</div>
+    </article>
+    <article class="metric">
+      <div class="metric-k" data-zh="镜头节奏 · 平均镜长">Pacing · ASL</div>
+      <div class="metric-v" id="m-asl">--</div>
+      <div class="metric-sub" id="m-asl-sub">--</div>
+    </article>
+    <article class="metric">
+      <div class="metric-k" data-zh="连续性校验状态">Continuity Status</div>
+      <div class="metric-v ok" id="m-cont">--</div>
+      <div class="metric-sub" id="m-cont-sub">--</div>
+    </article>
+  </section>
+
+  <section class="charts-grid">
+    <div class="box">
+      <div class="box-head">
+        <h2 data-zh="镜头时长节奏折线热力图">Shot Duration Pacing Curve &amp; Heatmap</h2>
+        <small data-zh="点击任意节点跳镜">Click node to seek</small>
+      </div>
+      <svg id="pace-svg" viewBox="0 0 640 124" class="pace-svg" role="img" aria-label="Pacing curve"></svg>
+    </div>
+    <div class="box">
+      <div class="box-head">
+        <h2 data-zh="角色出场占比">Cast Screen Share</h2>
+        <small id="cast-count">0</small>
+      </div>
+      <div id="cast-list" class="cast-list"></div>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <div class="stage-card">
+      <div class="stage-top">
+        <strong id="stage-title">The Silver Key</strong>
+        <div class="row">
+          <span class="badge" id="stage-ar">9:16</span>
+          <span class="badge" id="stage-count">6 shots</span>
+        </div>
+      </div>
+      <div class="canvas-shell" id="canvas-shell">
+        <svg id="stage-svg" viewBox="0 0 270 480" role="img" aria-label="Storyboard frame preview"></svg>
+        <div id="sub-overlay" class="sub-overlay" aria-live="polite"></div>
+      </div>
+      <input id="scrubber" class="scrubber" type="range" min="0" max="14" step="0.02" value="0" aria-label="Playback scrubber">
+      <div id="tl-strip" class="tl-strip" aria-label="Shot segments"></div>
+      <div class="transport">
+        <div class="row">
+          <button type="button" id="prev-btn" data-zh="◀ 上一镜">◀ Prev</button>
+          <button type="button" id="play-btn" class="primary" data-zh="▶ 播放">▶ Play</button>
+          <button type="button" id="next-btn" data-zh="下一镜 ▶">Next ▶</button>
+          <button type="button" id="speed-btn">1.0x</button>
+        </div>
+        <span class="tc" id="tc-readout">00:00.00 / 00:14.00</span>
+      </div>
+      <div class="export-bar">
+        <button type="button" id="export-html-btn" class="primary" data-zh="一键导出离线 .html 故事板">Export Offline .html Beatboard</button>
+        <button type="button" id="export-json-btn" data-zh="下载 shot-manifest.json">Download shot-manifest.json</button>
+        <span id="export-status" class="export-status" role="status"></span>
+      </div>
+    </div>
+
+    <div class="editor-col">
+      <section class="box">
+        <div class="box-head">
+          <h2 data-zh="分镜列表（点击切镜）">Shot List (Click to Seek)</h2>
+          <div class="row">
+            <button type="button" id="add-shot-btn" data-zh="+ 新增镜头">+ Add Shot</button>
+            <button type="button" id="del-shot-btn" class="danger" data-zh="删除当前镜">Delete</button>
+          </div>
+        </div>
+        <div id="shot-list" class="shot-list"></div>
+      </section>
+
+      <section class="box" aria-labelledby="edit-heading">
+        <div class="box-head">
+          <h2 id="edit-heading" data-zh="实时编辑当前镜头">Edit Selected Shot Live</h2>
+          <small class="mono" id="editing-id">E01</small>
+        </div>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="f-title" data-zh="镜头动作 / 标题">Shot Title / Beat</label>
+            <input id="f-title" type="text">
+          </div>
+          <div class="field">
+            <label for="f-dur" data-zh="时长（秒）">Duration (s)</label>
+            <input id="f-dur" type="number" min="0.5" max="30" step="0.5">
+          </div>
+          <div class="field">
+            <label for="f-size" data-zh="景别">Shot Size</label>
+            <select id="f-size">
+              <option value="ECU">ECU · Extreme Close-Up</option>
+              <option value="CU">CU · Close-Up</option>
+              <option value="MCU">MCU · Medium Close-Up</option>
+              <option value="MS">MS · Medium Shot</option>
+              <option value="MLS">MLS · Medium Long</option>
+              <option value="WS">WS · Wide Shot</option>
+              <option value="EWS">EWS · Extreme Wide</option>
+              <option value="OTS">OTS · Over-the-Shoulder</option>
+              <option value="POV">POV · Point of View</option>
+              <option value="INS">INS · Prop Insert</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-mm" data-zh="焦段 (mm)">Focal Length (mm)</label>
+            <select id="f-mm">
+              <option value="24">24mm</option>
+              <option value="35">35mm</option>
+              <option value="50">50mm</option>
+              <option value="85">85mm</option>
+              <option value="100">100mm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-move" data-zh="运镜方式">Camera Move</label>
+            <select id="f-move">
+              <option value="push">Push-In · 推镜</option>
+              <option value="pull">Pull-Out · 拉镜</option>
+              <option value="pan">Pan / Tilt · 摇镜</option>
+              <option value="dolly">Dolly / Truck · 移镜</option>
+              <option value="track">Track / Follow · 跟镜</option>
+              <option value="whip">Whip Pan · 甩镜</option>
+              <option value="static">Static · 固定</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="f-chars" data-zh="出场角色（逗号分隔）">Characters (comma-separated)</label>
+            <input id="f-chars" type="text">
+          </div>
+          <div class="field">
+            <label for="f-spk" data-zh="对白说话人">Dialogue Speaker</label>
+            <input id="f-spk" type="text">
+          </div>
+          <div class="field">
+            <label for="f-did" data-zh="台词 ID">Dialogue ID</label>
+            <input id="f-did" type="text">
+          </div>
+          <div class="field full">
+            <label for="f-line" data-zh="同步对白字幕">Synced Dialogue Line</label>
+            <textarea id="f-line"></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="box cli-box">
+    <div class="box-head">
+      <h2 data-zh="本地 CLI 与 MCP 一键复现">Run the same builder via CLI or MCP</h2>
+      <div class="row">
+        <button type="button" id="copy-cli-btn" data-zh="复制 CLI 命令">Copy CLI Command</button>
+        <span id="copy-cli-status" class="mono" style="color:var(--pass)"></span>
+      </div>
+    </div>
+    <pre id="cli-cmd">python3 scripts/animatic_builder.py output/shot-manifest.json --dialogues output/dialogues.v1.json --continuity-bible docs/continuity/continuity-bible.json --output output/animatic.html</pre>
+  </section>
+</main>
+
+<footer>
+  <span data-zh="纯浏览器离线运行，零外链导出单文件 HTML5 故事板；新镜头生成仍需自备视频模型。">Runs 100% locally in your browser with zero external assets. Bring your own video model for final renders.</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.5.0/skills/dramake/scripts/animatic_builder.py" data-zh="查看 Dramake v1.5.0 源码">Dramake v1.5.0 animatic_builder.py</a>
+</footer>
+
+<script id="samples" type="application/json">
+{
+  "silver-key": {
+    "title": "The Silver Key (Ep01)",
+    "title_zh": "《银钥匙》第 1 集",
+    "aspect_ratio": "9:16",
+    "continuity": {"status": "verified", "series_id": "silver-key", "episode_id": "ep01", "conflicts": 0},
+    "shots": [
+      {"id": "E01", "title": "Mei grips silver key on empty dawn platform", "title_zh": "黎明空站台：梅紧握银钥匙警戒回头", "duration_s": 2.2, "shot_size": "WS", "focal_length_mm": 24, "camera_move": "push", "characters": ["mei", "jin"], "speaker": "mei", "dialogue_id": "ep01.hook", "line": "Don't turn around—someone watched the gate.", "line_zh": "别回头，闸口有人盯着我们。"},
+      {"id": "E02", "title": "Flying glass nicks Mei's left cheek", "title_zh": "碎玻璃飞溅，梅左颊留下清晰伤痕", "duration_s": 1.8, "shot_size": "CU", "focal_length_mm": 85, "camera_move": "whip", "characters": ["mei"], "speaker": "", "dialogue_id": "", "line": "", "line_zh": ""},
+      {"id": "E03", "title": "Mei presses silver key into Jin's palm", "title_zh": "梅把银钥匙压进锦掌心（跨镜台词起）", "duration_s": 2.5, "shot_size": "INS", "focal_length_mm": 100, "camera_move": "push", "characters": ["mei", "jin"], "speaker": "mei", "dialogue_id": "ep01.promise", "line": "Keep the key until dawn.", "line_zh": "把钥匙留到天亮。"},
+      {"id": "E04", "title": "Jin closes fingers over the cold metal", "title_zh": "锦五指收拢护住钥匙，视线锁定梅", "duration_s": 2.5, "shot_size": "MCU", "focal_length_mm": 50, "camera_move": "track", "characters": ["jin", "mei"], "speaker": "jin", "dialogue_id": "ep01.reply", "line": "I promise.", "line_zh": "我保证。"},
+      {"id": "E05", "title": "Mei retreats toward departure tunnel", "title_zh": "梅退向出站通道，蓝外套掠过红柱", "duration_s": 3.0, "shot_size": "MLS", "focal_length_mm": 35, "camera_move": "pull", "characters": ["mei", "jin"], "speaker": "", "dialogue_id": "", "line": "", "line_zh": ""},
+      {"id": "E06", "title": "Train headlights reveal the duplicate key in her coat!", "title_zh": "车灯亮起——梅兜里竟露出第二把钥匙！", "duration_s": 2.5, "shot_size": "ECU", "focal_length_mm": 100, "camera_move": "push", "characters": ["mei"], "speaker": "jin", "dialogue_id": "ep01.cliff", "line": "Wait—whose key did you give me?", "line_zh": "等等……你给我的到底是谁的钥匙？"}
+    ]
+  },
+  "last-letter": {
+    "title": "The Last Letter (9:16)",
+    "title_zh": "《末班信》竖屏样片",
+    "aspect_ratio": "9:16",
+    "continuity": {"status": "verified", "series_id": "last-letter", "episode_id": "ep01", "conflicts": 0},
+    "shots": [
+      {"id": "E01", "title": "Rainy night platform, blue coat runs for last train", "title_zh": "雨夜站台，蓝外套奔向末班车", "duration_s": 2.5, "shot_size": "WS", "focal_length_mm": 24, "camera_move": "track", "characters": ["mei"], "speaker": "mei", "dialogue_id": "ll.01", "line": "Keep the seal intact.", "line_zh": "火漆印别拆开。"},
+      {"id": "E02", "title": "Star wax seal passes across window glass", "title_zh": "星形火漆信封隔着车窗交接", "duration_s": 2.5, "shot_size": "INS", "focal_length_mm": 85, "camera_move": "dolly", "characters": ["mei", "jin"], "speaker": "", "dialogue_id": "", "line": "", "line_zh": ""},
+      {"id": "E03", "title": "Jin stares as taillights fade into rain", "title_zh": "尾灯消失在雨幕，锦握紧信封", "duration_s": 3.0, "shot_size": "MCU", "focal_length_mm": 50, "camera_move": "pull", "characters": ["jin"], "speaker": "jin", "dialogue_id": "ll.02", "line": "I promise.", "line_zh": "我答应你。"},
+      {"id": "E04", "title": "Dawn postbox: intact star seal catches sunlight", "title_zh": "晨光邮筒前，完好火漆映出微光", "duration_s": 2.0, "shot_size": "CU", "focal_length_mm": 85, "camera_move": "pan", "characters": ["jin"], "speaker": "", "dialogue_id": "", "line": "", "line_zh": ""},
+      {"id": "E05", "title": "Inside the postbox lies an identical addressed envelope?", "title_zh": "邮筒深处竟躺着一模一样的信封？", "duration_s": 2.5, "shot_size": "ECU", "focal_length_mm": 100, "camera_move": "push", "characters": ["jin"], "speaker": "jin", "dialogue_id": "ll.03", "line": "Wait… was this sent yesterday?", "line_zh": "等等……这封是昨天寄出的？"}
+    ]
+  },
+  "rooftop": {
+    "title": "Rooftop Standoff (16:9 Action)",
+    "title_zh": "《天台对峙》横屏动作短剧",
+    "aspect_ratio": "16:9",
+    "continuity": {"status": "verified", "series_id": "rooftop-01", "episode_id": "ep04", "conflicts": 0},
+    "shots": [
+      {"id": "R01", "title": "Steel door slams open onto rain-slick rooftop", "title_zh": "铁门轰然撞开，主角冲上暴雨天台", "duration_s": 2.0, "shot_size": "WS", "focal_length_mm": 24, "camera_move": "whip", "characters": ["lin", "zhou"], "speaker": "lin", "dialogue_id": "r.01", "line": "Drop the drive now!", "line_zh": "立刻放下硬盘！"},
+      {"id": "R02", "title": "Zhou steps to ledge holding encrypted drive", "title_zh": "周退至天台边缘举起加密硬盘", "duration_s": 2.4, "shot_size": "OTS", "focal_length_mm": 50, "camera_move": "dolly", "characters": ["zhou", "lin"], "speaker": "zhou", "dialogue_id": "r.02", "line": "One more step and it falls.", "line_zh": "再前进一步它就掉下去。"},
+      {"id": "R03", "title": "Lateral track between two rivals across puddle", "title_zh": "水洼倒影横移跟拍双方对峙", "duration_s": 3.6, "shot_size": "MS", "focal_length_mm": 35, "camera_move": "track", "characters": ["lin", "zhou"], "speaker": "", "dialogue_id": "", "line": "", "line_zh": ""},
+      {"id": "R04", "title": "Lin notices red LED blinking on drive casing", "title_zh": "林眼神一凛：硬盘红灯已在倒计时", "duration_s": 1.6, "shot_size": "INS", "focal_length_mm": 100, "camera_move": "push", "characters": ["lin"], "speaker": "", "dialogue_id": "", "line": "", "line_zh": ""},
+      {"id": "R05", "title": "Helicopter searchlight sweeps across rooftop", "title_zh": "直升机探照灯横扫天台全场", "duration_s": 3.2, "shot_size": "EWS", "focal_length_mm": 24, "camera_move": "pan", "characters": ["lin", "zhou", "pilot"], "speaker": "pilot", "dialogue_id": "r.03", "line": "Both of you, hands visible!", "line_zh": "天台所有人立刻举手！"},
+      {"id": "R06", "title": "Zhou smiles and lets go—empty casing clatters", "title_zh": "周松手笑出声，落地的只是空壳", "duration_s": 2.2, "shot_size": "CU", "focal_length_mm": 85, "camera_move": "pull", "characters": ["zhou"], "speaker": "zhou", "dialogue_id": "r.04", "line": "The upload already finished.", "line_zh": "上传三分钟前就结束了。"},
+      {"id": "R07", "title": "Lin's phone vibrates: 'Recipient: Lin'?", "title_zh": "林的手机突然亮起：接收人竟是自己？", "duration_s": 2.4, "shot_size": "ECU", "focal_length_mm": 100, "camera_move": "push", "characters": ["lin"], "speaker": "", "dialogue_id": "", "line": "", "line_zh": ""}
+    ]
+  }
+}
+</script>
+<script>
+(function() {
+  const byId = id => document.getElementById(id);
+  const SAMPLES = JSON.parse(byId('samples').textContent);
+  const PALETTE = ['#6366f1', '#ec4899', '#14b8a6', '#f59e0b', '#38bdf8', '#a855f7', '#22c55e', '#f97316'];
+  const HOOK_KW = ['hook','crash','slam','blood','key','seal','gun','knife','stop','secret','shock','reveal','glass','warning','dawn','悬念','冲突','反转','火漆','钥匙','碎','撞','危机','盯着','硬盘','放'];
+  const CLIFF_KW = ['?','？','...','…','!','！','reveal','twist','secret','promise','key','seal','wait','who','why','duplicate','identical','recipient','悬念','反转','真相','钥匙','火漆','等等','到底','昨天','自己','结束'];
+  const MOVE_LABELS = {
+    push: ['Push-In', '推镜'], pull: ['Pull-Out', '拉镜'], pan: ['Pan / Tilt', '摇镜'],
+    dolly: ['Dolly / Truck', '移镜'], track: ['Track / Follow', '跟镜'], whip: ['Whip Pan', '甩镜'], static: ['Static', '固定']
+  };
+  const SIZE_LABELS = {
+    ECU: ['Extreme Close-Up', '大特写'], CU: ['Close-Up', '特写'], MCU: ['Medium Close-Up', '中近景'],
+    MS: ['Medium Shot', '中景'], MLS: ['Medium Long', '中全景'], WS: ['Wide Shot', '全景'],
+    EWS: ['Extreme Wide', '大远景'], OTS: ['Over-the-Shoulder', '过肩'], POV: ['POV', '主观'], INS: ['Prop Insert', '插镜']
+  };
+  const RATES = [0.75, 1.0, 1.25, 1.5];
+
+  const params = new URLSearchParams(location.search);
+  let zh = /^zh/i.test(params.get('lang') || navigator.language);
+  const t = (en, cn) => (zh ? cn : en);
+  const labels = [...document.querySelectorAll('[data-zh]')].map(el => [el, el.textContent]);
+
+  let activeSample = 'silver-key';
+  let project = cloneSample('silver-key');
+  let selectedIdx = 0;
+  let currentTime = 0;
+  let playing = false;
+  let rateIdx = 1;
+  let rafId = 0;
+  let lastTs = 0;
+
+  function cloneSample(key) {
+    return structuredClone(SAMPLES[key]);
+  }
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtTime(sec) {
+    const s = Math.max(0, sec);
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + (s % 60).toFixed(2).padStart(5, '0');
+  }
+
+  function computeTimeline() {
+    let cursor = 0;
+    const shots = project.shots.map((s, idx) => {
+      const dur = Math.max(0.5, Number(s.duration_s) || 2.0);
+      const tlIn = cursor;
+      const tlOut = +(cursor + dur).toFixed(3);
+      cursor = tlOut;
+      const title = zh && s.title_zh ? s.title_zh : s.title;
+      const line = zh && s.line_zh ? s.line_zh : s.line;
+      return { ...s, index: idx, duration_s: dur, timeline_in_s: tlIn, timeline_out_s: tlOut, display_title: title, display_line: line };
+    });
+    const dialogues = [];
+    shots.forEach((sh, i) => {
+      if (sh.display_line && sh.display_line.trim()) {
+        dialogues.push({
+          index: dialogues.length + 1,
+          dialogue_id: sh.dialogue_id || ('line-' + (i + 1)),
+          speaker: sh.speaker || (sh.characters[0] || 'speaker'),
+          text: sh.display_line.trim(),
+          start_s: +(sh.timeline_in_s + 0.1).toFixed(3),
+          end_s: +Math.max(sh.timeline_in_s + 0.4, sh.timeline_out_s - 0.1).toFixed(3),
+          clip_ids: [sh.id]
+        });
+      }
+    });
+    return { shots, dialogues, total: Math.max(0.5, +cursor.toFixed(3)) };
+  }
+
+  function diagnose(tl) {
+    const { shots, dialogues, total } = tl;
+    const durs = shots.map(s => s.duration_s);
+    const asl = durs.reduce((a, b) => a + b, 0) / Math.max(1, durs.length);
+    const variance = durs.reduce((a, d) => a + (d - asl) ** 2, 0) / Math.max(1, durs.length);
+    const std = Math.sqrt(variance);
+    const cpm = (shots.length / total) * 60;
+
+    // Hook-3s
+    const first = shots[0];
+    const cutsIn3 = shots.slice(1).filter(s => s.timeline_in_s <= 3.001).length;
+    const cuesIn3 = dialogues.filter(c => c.start_s < 3.0).length;
+    const hookText = shots.filter(s => s.timeline_in_s < 3.0).map(s => (s.title + ' ' + (s.title_zh || '') + ' ' + (s.line || '') + ' ' + (s.line_zh || '')).toLowerCase()).join(' ');
+    let hookScore = 40;
+    if (first.duration_s <= 2.5) hookScore += 22;
+    else if (first.duration_s <= 3.2) hookScore += 15;
+    else if (first.duration_s <= 4.5) hookScore += 6;
+    else hookScore -= 10;
+    if (cutsIn3 >= 2) hookScore += 18; else if (cutsIn3 === 1) hookScore += 14;
+    if (shots.some(s => s.timeline_in_s < 3.0 && (['push','whip','track','dolly'].includes(s.camera_move) || ['CU','ECU','INS','POV'].includes(s.shot_size)))) hookScore += 10;
+    if (cuesIn3 > 0 || HOOK_KW.some(k => hookText.includes(k))) hookScore += 10;
+    hookScore = Math.max(0, Math.min(100, Math.round(hookScore)));
+    const hookGrade = hookScore >= 75 ? 'strong' : (hookScore >= 55 ? 'solid' : 'weak');
+
+    // Cliffhanger
+    const fin = shots[shots.length - 1];
+    let cliffScore = 0;
+    if (fin.duration_s <= 4.5) cliffScore += 25; else if (fin.duration_s <= 6.5) cliffScore += 14; else cliffScore += 5;
+    if (['CU','ECU','INS','POV'].includes(fin.shot_size) || ['push','whip','pull'].includes(fin.camera_move)) cliffScore += 25;
+    const finBlob = (fin.title + ' ' + (fin.title_zh || '') + ' ' + (fin.line || '') + ' ' + (fin.line_zh || '')).toLowerCase();
+    if (CLIFF_KW.some(k => finBlob.includes(k))) cliffScore += 35;
+    if (shots.length >= 2 && fin.duration_s <= asl) cliffScore += 15;
+    cliffScore = Math.max(0, Math.min(100, Math.round(cliffScore)));
+    const cliffPassed = cliffScore >= 55;
+
+    // Cast share
+    const castSec = new Map();
+    shots.forEach(s => (s.characters || []).forEach(c => castSec.set(c, (castSec.get(c) || 0) + s.duration_s)));
+    const castShare = [...castSec.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([ch, sec], i) => ({
+      character: ch, screen_s: +sec.toFixed(2), share_pct: Math.min(100, +((sec / total) * 100).toFixed(1)), color: PALETTE[i % PALETTE.length]
+    }));
+
+    return { total, asl: +asl.toFixed(2), std: +std.toFixed(2), cpm: +cpm.toFixed(1), hookScore, hookGrade, firstDur: first.duration_s, cutsIn3, cliffScore, cliffPassed, finalId: fin.id, finalDur: fin.duration_s, castShare };
+  }
+
+  function shotIdxAt(shots, sec) {
+    for (let i = 0; i < shots.length; i++) {
+      if (sec < shots[i].timeline_out_s - 1e-4 || i === shots.length - 1) return i;
+    }
+    return 0;
+  }
+
+  function moveArrowSvg(move, w, h) {
+    const cx = w / 2, cy = h / 2;
+    if (move === 'push') return `<g stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M26 26 L72 72 M58 72 H72 V58"/><path d="M${w-26} 26 L${w-72} 72 M${w-58} 72 H${w-72} V58"/><path d="M26 ${h-26} L72 ${h-72} M58 ${h-72} H72 V${h-58}"/><path d="M${w-26} ${h-26} L${w-72} ${h-72} M${w-58} ${h-72} H${w-72} V${h-58}"/></g>`;
+    if (move === 'pull') return `<g stroke="#f59e0b" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M72 72 L26 26 M40 26 H26 V40"/><path d="M${w-72} 72 L${w-26} 26 M${w-40} 26 H${w-26} V40"/><path d="M72 ${h-72} L26 ${h-26} M40 ${h-26} H26 V${h-40}"/><path d="M${w-72} ${h-72} L${w-26} ${h-26} M${w-40} ${h-26} H${w-26} V${h-40}"/></g>`;
+    if (move === 'pan') return `<g stroke="#a855f7" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M${w*0.2} ${cy} Q${cx} ${cy-22} ${w*0.8} ${cy}"/><path d="M${w*0.73} ${cy-9} L${w*0.81} ${cy} L${w*0.72} ${cy+8}"/></g>`;
+    if (move === 'dolly') return `<g stroke="#22c55e" stroke-width="2.6" fill="none" stroke-linecap="round"><line x1="${w*0.18}" y1="${h*0.76}" x2="${w*0.82}" y2="${h*0.76}" stroke-dasharray="6 4"/><path d="M${w*0.24} ${h*0.72} H${w*0.76} M${w*0.69} ${h*0.67} L${w*0.77} ${h*0.72} L${w*0.69} ${h*0.77}"/></g>`;
+    if (move === 'track') return `<g stroke="#14b8a6" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M${w*0.18} ${h*0.68} C${w*0.38} ${h*0.52}, ${w*0.62} ${h*0.74}, ${w*0.82} ${h*0.56}"/><path d="M${w*0.75} ${h*0.54} L${w*0.83} ${h*0.56} L${w*0.79} ${h*0.64}"/></g>`;
+    if (move === 'whip') return `<g stroke="#ef4444" stroke-width="3" fill="none" stroke-linecap="round"><path d="M${w*0.14} ${cy-10} H${w*0.86} M${w*0.76} ${cy-20} L${w*0.87} ${cy-10} L${w*0.76} ${cy}"/><path d="M${w*0.2} ${cy+10} H${w*0.74}" opacity="0.55" stroke-dasharray="10 6"/></g>`;
+    return `<g stroke="#64748b" stroke-width="1.8" fill="none"><path d="M22 36 V22 H36 M${w-36} 22 H${w-22} V36 M22 ${h-36} V${h-22} H36 M${w-36} ${h-22} H${w-22} V${h-36}"/></g>`;
+  }
+
+  function silhouetteSvg(size, w, h, chars) {
+    const cx = w / 2, cy = h * 0.54;
+    const count = Math.max(1, Math.min(2, (chars || []).length || 1));
+    if (size === 'INS' || size === 'ECU') return `<rect x="${cx-54}" y="${cy-40}" width="108" height="80" rx="12" fill="rgba(99,102,241,0.18)" stroke="#818cf8" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${cx}" cy="${cy}" r="22" fill="rgba(248,250,252,0.2)" stroke="#e2e8f0" stroke-width="2"/>`;
+    if (size === 'CU') return `<circle cx="${cx}" cy="${cy-24}" r="36" fill="rgba(226,232,240,0.22)" stroke="#cbd5e1" stroke-width="2"/><path d="M${cx-64} ${h*0.88} Q${cx} ${cy+14} ${cx+64} ${h*0.88}" fill="rgba(99,102,241,0.25)" stroke="#94a3b8" stroke-width="2"/>`;
+    if (size === 'OTS') return `<path d="M10 ${h*0.92} Q65 ${h*0.48} 102 ${h*0.92} Z" fill="rgba(15,23,42,0.88)" stroke="#475569" stroke-width="2"/><circle cx="${w*0.64}" cy="${cy-18}" r="24" fill="rgba(226,232,240,0.22)" stroke="#cbd5e1" stroke-width="2"/><path d="M${w*0.46} ${h*0.86} Q${w*0.64} ${cy+14} ${w*0.82} ${h*0.86}" fill="rgba(99,102,241,0.24)" stroke="#94a3b8" stroke-width="2"/>`;
+    if (size === 'WS' || size === 'EWS') {
+      const dx = count === 2 ? 40 : 0;
+      const fig = x => `<circle cx="${x}" cy="${h*0.54}" r="11" fill="#cbd5e1" opacity="0.65"/><rect x="${x-10}" y="${h*0.58}" width="20" height="44" rx="8" fill="#818cf8" opacity="0.55"/>`;
+      return `<line x1="0" y1="${h*0.68}" x2="${w}" y2="${h*0.68}" stroke="#334155" stroke-width="1.5"/>${count === 2 ? fig(cx - dx) + fig(cx + dx) : fig(cx)}`;
+    }
+    const dx = count === 2 ? 44 : 0;
+    const bust = x => `<circle cx="${x}" cy="${cy-24}" r="22" fill="rgba(226,232,240,0.22)" stroke="#cbd5e1" stroke-width="1.8"/><path d="M${x-36} ${h*0.88} Q${x} ${cy+8} ${x+36} ${h*0.88}" fill="rgba(99,102,241,0.25)" stroke="#94a3b8" stroke-width="1.8"/>`;
+    return count === 2 ? bust(cx - dx) + bust(cx + dx) : bust(cx);
+  }
+
+  function motionTransform(move, p, w, h) {
+    const c = Math.max(0, Math.min(1, p));
+    if (move === 'push') { const s = 1 + c * 0.14; return `translate(${(w*(1-s))/2},${(h*(1-s))/2}) scale(${s.toFixed(3)})`; }
+    if (move === 'pull') { const s = 1.14 - c * 0.14; return `translate(${(w*(1-s))/2},${(h*(1-s))/2}) scale(${s.toFixed(3)})`; }
+    if (move === 'pan' || move === 'dolly') return `translate(${((c-0.5)*26).toFixed(1)},0)`;
+    if (move === 'track') return `translate(${((c-0.5)*18).toFixed(1)},${(Math.sin(c*Math.PI)*-8).toFixed(1)})`;
+    if (move === 'whip') return `translate(${((c-0.5)*44).toFixed(1)},0)`;
+    return '';
+  }
+
+  function renderPacingChart(tl, d) {
+    const svg = byId('pace-svg');
+    const w = 640, h = 124, pl = 34, pr = 16, pt = 14, pb = 24;
+    const pw = w - pl - pr, ph = h - pt - pb;
+    const maxD = Math.max(...tl.shots.map(s => s.duration_s), 4);
+    const n = tl.shots.length;
+    const bandColor = dur => dur <= 1.8 ? '#f97316' : (dur <= 3.2 ? '#156454' : (dur <= 5.5 ? '#5241ac' : '#b45309'));
+    const pts = [], bars = [], dots = [];
+    tl.shots.forEach((s, i) => {
+      const x = n > 1 ? pl + (pw * i) / (n - 1) : pl + pw / 2;
+      const y = pt + ph * (1 - s.duration_s / maxD);
+      pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+      const bw = Math.max(10, Math.min(34, pw / Math.max(1, n) - 4));
+      const bx = Math.max(pl, Math.min(pl + pw - bw, x - bw / 2));
+      const bh = Math.max(4, ph * (s.duration_s / maxD));
+      const col = bandColor(s.duration_s);
+      bars.push(`<rect class="pace-bar" data-idx="${i}" x="${bx.toFixed(1)}" y="${(pt+ph-bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}" opacity="0.24"><title>${esc(s.id)}: ${s.duration_s.toFixed(2)}s</title></rect>`);
+      dots.push(`<circle class="pace-dot" data-idx="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === selectedIdx ? 6.5 : 4.5}" fill="${col}" stroke="#fff" stroke-width="1.5"><title>${esc(s.id)}: ${s.duration_s.toFixed(2)}s</title></circle>`);
+    });
+    const aslY = pt + ph * (1 - Math.min(maxD, d.asl) / maxD);
+    svg.innerHTML = `<line x1="${pl}" y1="${pt+ph}" x2="${w-pr}" y2="${pt+ph}" stroke="#cbd5e1" stroke-width="1"/>
+      <line x1="${pl}" y1="${aslY.toFixed(1)}" x2="${w-pr}" y2="${aslY.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="4 4"/>
+      <text x="${pl-5}" y="${(aslY+3).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="9">ASL</text>
+      <text x="${pl-5}" y="${pt+7}" text-anchor="end" fill="#64748b" font-size="9">${maxD.toFixed(0)}s</text>
+      <text x="${pl-5}" y="${pt+ph+3}" text-anchor="end" fill="#64748b" font-size="9">0s</text>
+      ${bars.join('')}${pts.length > 1 ? `<polyline fill="none" stroke="#5241ac" stroke-width="2" points="${pts.join(' ')}"/>` : ''}${dots.join('')}`;
+    svg.querySelectorAll('[data-idx]').forEach(el => {
+      el.onclick = () => seekToShot(Number(el.dataset.idx));
+    });
+  }
+
+  function renderFrame(tl) {
+    const idx = shotIdxAt(tl.shots, currentTime);
+    const sh = tl.shots[idx];
+    const isLand = project.aspect_ratio === '16:9';
+    const w = isLand ? 480 : 270, h = isLand ? 270 : 480;
+    byId('canvas-shell').classList.toggle('landscape', isLand);
+    const svg = byId('stage-svg');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const p = (currentTime - sh.timeline_in_s) / Math.max(0.05, sh.duration_s);
+    const moveLbl = t(MOVE_LABELS[sh.camera_move][0], MOVE_LABELS[sh.camera_move][1]);
+    const sizeLbl = sh.shot_size + ' · ' + sh.focal_length_mm + 'mm';
+    const badges = (sh.characters || []).slice(0, 4).map((c, i) =>
+      `<g transform="translate(${12 + i * 64},${h - 34})"><rect width="58" height="20" rx="10" fill="rgba(15,23,42,0.88)" stroke="#38bdf8" stroke-width="1"/><text x="29" y="13.5" text-anchor="middle" fill="#e0f2fe" font-size="9.5" font-weight="600">${esc(c.slice(0, 8))}</text></g>`
+    ).join('');
+    svg.innerHTML = `<defs><linearGradient id="st-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#192340"/><stop offset="100%" stop-color="#090d1a"/></linearGradient></defs>
+      <rect width="${w}" height="${h}" fill="url(#st-bg)"/>
+      <g stroke="rgba(255,255,255,0.08)" stroke-width="1"><line x1="${w/3}" y1="0" x2="${w/3}" y2="${h}"/><line x1="${2*w/3}" y1="0" x2="${2*w/3}" y2="${h}"/><line x1="0" y1="${h/3}" x2="${w}" y2="${h/3}"/><line x1="0" y1="${2*h/3}" x2="${w}" y2="${2*h/3}"/></g>
+      <g transform="${motionTransform(sh.camera_move, p, w, h)}">${silhouetteSvg(sh.shot_size, w, h, sh.characters)}</g>
+      ${moveArrowSvg(sh.camera_move, w, h)}
+      <rect x="10" y="10" width="${w-20}" height="28" rx="8" fill="rgba(7,11,22,0.84)" stroke="rgba(255,255,255,0.16)"/>
+      <text x="20" y="28" fill="#f8fafc" font-size="11.5" font-weight="700">${esc(sh.id)}</text>
+      <text x="${w/2}" y="28" text-anchor="middle" fill="#93c5fd" font-size="10.5" font-weight="700">${esc(sizeLbl)}</text>
+      <text x="${w-20}" y="28" text-anchor="end" fill="#fbbf24" font-size="10.5" font-weight="700">${esc(moveLbl)}</text>
+      <text x="${w/2}" y="${isLand ? 58 : 74}" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="600">${esc(sh.display_title.slice(0, isLand ? 48 : 30))}</text>
+      ${badges}`;
+
+    const activeCue = tl.dialogues.find(c => currentTime >= c.start_s - 1e-4 && currentTime < c.end_s);
+    byId('sub-overlay').innerHTML = activeCue
+      ? `<span class="sub-pill"><strong>${esc(activeCue.speaker)}</strong>${esc(activeCue.text)}<small>${esc(activeCue.dialogue_id)}</small></span>`
+      : '';
+    byId('scrubber').max = String(tl.total);
+    byId('scrubber').value = String(Math.min(tl.total, currentTime));
+    byId('tc-readout').textContent = fmtTime(currentTime) + ' / ' + fmtTime(tl.total);
+
+    document.querySelectorAll('.tl-seg').forEach(el => el.classList.toggle('active', Number(el.dataset.idx) === idx));
+    document.querySelectorAll('.shot-item').forEach(el => el.classList.toggle('active', Number(el.dataset.idx) === selectedIdx));
+    document.querySelectorAll('.pace-dot').forEach(el => el.setAttribute('r', Number(el.dataset.idx) === idx ? '6.5' : '4.5'));
+  }
+
+  function populateEditor() {
+    const sh = project.shots[selectedIdx];
+    byId('editing-id').textContent = sh.id;
+    byId('f-title').value = zh && sh.title_zh ? sh.title_zh : sh.title;
+    byId('f-dur').value = sh.duration_s;
+    byId('f-size').value = sh.shot_size;
+    byId('f-mm').value = String(sh.focal_length_mm);
+    byId('f-move').value = sh.camera_move;
+    byId('f-chars').value = (sh.characters || []).join(', ');
+    byId('f-spk').value = sh.speaker || '';
+    byId('f-did').value = sh.dialogue_id || '';
+    byId('f-line').value = zh && sh.line_zh ? sh.line_zh : (sh.line || '');
+    byId('del-shot-btn').disabled = project.shots.length <= 1;
+  }
+
+  function renderAll() {
+    if (selectedIdx >= project.shots.length) selectedIdx = project.shots.length - 1;
+    const tl = computeTimeline();
+    const d = diagnose(tl);
+    currentTime = Math.min(currentTime, tl.total);
+
+    byId('stage-title').textContent = zh && project.title_zh ? project.title_zh : project.title;
+    byId('stage-ar').textContent = project.aspect_ratio;
+    byId('stage-count').textContent = t(`${tl.shots.length} shots · ${tl.total.toFixed(1)}s`, `${tl.shots.length} 镜 · ${tl.total.toFixed(1)}s`);
+
+    const mHook = byId('m-hook');
+    mHook.textContent = `${d.hookScore}/100`;
+    mHook.className = 'metric-v ' + (d.hookGrade === 'strong' ? 'ok' : (d.hookGrade === 'solid' ? 'warn' : 'bad'));
+    byId('m-hook-sub').textContent = t(`1st shot ${d.firstDur.toFixed(1)}s · ${d.cutsIn3} cut(s) in 3s`, `首镜 ${d.firstDur.toFixed(1)}s · 前 3 秒 ${d.cutsIn3} 次切镜`);
+
+    const mCliff = byId('m-cliff');
+    mCliff.textContent = (d.cliffPassed ? t('PASS', '通过') : t('CHECK', '待加强')) + ` · ${d.cliffScore}`;
+    mCliff.className = 'metric-v ' + (d.cliffPassed ? 'ok' : 'warn');
+    byId('m-cliff-sub').textContent = t(`Final ${d.finalId} (${d.finalDur.toFixed(1)}s)`, `末镜 ${d.finalId}（${d.finalDur.toFixed(1)}s）`);
+
+    byId('m-asl').textContent = `${d.asl.toFixed(2)}s`;
+    byId('m-asl-sub').textContent = t(`${d.cpm} cuts/min · σ=${d.std}s`, `每分钟 ${d.cpm} 切 · 波动 σ=${d.std}s`);
+
+    const cont = project.continuity || { status: 'unlinked', conflicts: 0 };
+    byId('m-cont').textContent = cont.status === 'verified' ? t('Verified · 0', '通过 · 0 冲突') : t('Unlinked', '未绑定');
+    byId('m-cont-sub').textContent = cont.series_id ? `${cont.series_id} / ${cont.episode_id}` : t('Offline storyboard', '离线分镜模式');
+
+    renderPacingChart(tl, d);
+
+    byId('cast-count').textContent = String(d.castShare.length);
+    byId('cast-list').innerHTML = d.castShare.length
+      ? d.castShare.map(c => `<div class="cast-row"><span class="cast-name"><i style="background:${c.color}"></i>${esc(c.character)}</span><div class="cast-track"><div class="cast-fill" style="width:${c.share_pct}%;background:${c.color}"></div></div><span class="cast-val">${Math.round(c.share_pct)}% · ${c.screen_s}s</span></div>`).join('')
+      : `<div style="color:var(--dim);font-size:.82rem">${t('No cast tags', '暂无角色标签')}</div>`;
+
+    const tlStrip = byId('tl-strip');
+    tlStrip.innerHTML = '';
+    tl.shots.forEach((sh, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tl-seg';
+      btn.style.flex = String(Math.max(0.4, sh.duration_s));
+      btn.dataset.idx = String(i);
+      btn.textContent = sh.id;
+      btn.onclick = () => seekToShot(i);
+      tlStrip.appendChild(btn);
+    });
+
+    const listEl = byId('shot-list');
+    listEl.innerHTML = '';
+    tl.shots.forEach((sh, i) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'shot-item' + (i === selectedIdx ? ' active' : '');
+      item.dataset.idx = String(i);
+      item.innerHTML = `<div class="shot-item-top"><strong>${esc(sh.id)}</strong><span class="shot-item-meta">${esc(sh.shot_size)} · ${sh.focal_length_mm}mm · ${esc(t(MOVE_LABELS[sh.camera_move][0], MOVE_LABELS[sh.camera_move][1]))}</span><span class="mono">${sh.duration_s.toFixed(1)}s</span></div><div class="shot-item-title">${esc(sh.display_title)}</div>`;
+      item.onclick = () => seekToShot(i);
+      listEl.appendChild(item);
+    });
+
+    populateEditor();
+    renderFrame(tl);
+  }
+
+  function seekToShot(idx) {
+    const tl = computeTimeline();
+    selectedIdx = Math.max(0, Math.min(tl.shots.length - 1, idx));
+    currentTime = tl.shots[selectedIdx].timeline_in_s;
+    populateEditor();
+    renderFrame(tl);
+  }
+
+  function togglePlay() {
+    const tl = computeTimeline();
+    playing = !playing;
+    byId('play-btn').textContent = playing ? t('❚❚ Pause', '❚❚ 暂停') : t('▶ Play', '▶ 播放');
+    if (playing) {
+      if (currentTime >= tl.total - 0.02) currentTime = 0;
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(tick);
+    } else if (rafId) {
+      cancelAnimationFrame(rafId);
+    }
+  }
+
+  function tick(ts) {
+    if (!playing) return;
+    const tl = computeTimeline();
+    const dt = Math.min(0.1, (ts - lastTs) / 1000) * RATES[rateIdx];
+    lastTs = ts;
+    currentTime += dt;
+    if (currentTime >= tl.total) {
+      currentTime = tl.total;
+      playing = false;
+      byId('play-btn').textContent = t('▶ Play', '▶ 播放');
+      renderFrame(tl);
+      return;
+    }
+    selectedIdx = shotIdxAt(tl.shots, currentTime);
+    renderFrame(tl);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function buildOfflineHtml() {
+    const tl = computeTimeline();
+    const d = diagnose(tl);
+    const title = zh && project.title_zh ? project.title_zh : project.title;
+    const isLand = project.aspect_ratio === '16:9';
+    const vbW = isLand ? 480 : 270, vbH = isLand ? 270 : 480;
+    const payload = {
+      schema: 'dramake.animatic.v1',
+      title, aspect_ratio: project.aspect_ratio, duration_s: tl.total, lang: zh ? 'zh' : 'en',
+      shots: tl.shots.map(s => ({
+        id: s.id, title: s.display_title, duration_s: s.duration_s,
+        timeline_in_s: s.timeline_in_s, timeline_out_s: s.timeline_out_s,
+        shot_size: s.shot_size, focal_length_mm: s.focal_length_mm,
+        camera_move: s.camera_move, characters: s.characters || []
+      })),
+      dialogues: tl.dialogues,
+      diagnostics: d
+    };
+    const safeJson = JSON.stringify(payload).replace(/<\//g, '<\\/');
+    return `<!DOCTYPE html><html lang="${zh ? 'zh-CN' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>${esc(title)} — Dramake Offline Beatboard</title><style>body{margin:0;background:#0b0f1a;color:#eef2ff;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;padding:18px}main{max-width:900px;margin:auto;display:grid;gap:14px}.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.kpi{background:#121827;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px}.kpi b{display:block;font-size:1.1rem;font-family:ui-monospace,monospace}.stage{background:#121827;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;display:grid;gap:10px}.box{position:relative;max-width:${isLand ? 560 : 300}px;width:100%;margin:auto;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.16)}svg{display:block;width:100%;height:auto}.sub{position:absolute;left:8px;right:8px;bottom:8px;text-align:center}.sub span{display:inline-block;background:rgba(6,10,20,.88);padding:5px 10px;border-radius:8px;font-size:.82rem}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}button{background:#1d2744;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600}button.p{background:#6366f1;border-color:#6366f1}input[type=range]{width:100%;accent-color:#6366f1}</style></head><body><main><div class="top"><strong>${esc(title)}</strong><span>${esc(project.aspect_ratio)} · ${tl.shots.length} shots · ${tl.total.toFixed(1)}s · Zero-CDN Offline</span></div><div class="kpis"><div class="kpi">Hook-3s<b>${d.hookScore}/100</b></div><div class="kpi">Cliffhanger<b>${d.cliffPassed ? 'PASS' : 'CHECK'} · ${d.cliffScore}</b></div><div class="kpi">ASL<b>${d.asl}s (${d.cpm}/min)</b></div></div><div class="stage"><div class="box"><svg id="v" viewBox="0 0 ${vbW} ${vbH}"></svg><div id="s" class="sub"></div></div><input id="r" type="range" min="0" max="${tl.total}" step="0.02" value="0"><div class="bar"><div><button id="pr">◀ Prev</button> <button id="pl" class="p">▶ Play</button> <button id="nx">Next ▶</button></div><span id="tc">00:00.00</span></div></div></main><script id="d" type="application/json">${safeJson}<\/script><script>(function(){const D=JSON.parse(document.getElementById('d').textContent),S=D.shots,C=D.dialogues||[],T=Math.max(.1,D.duration_s),W=${vbW},H=${vbH};let t=0,on=0,id=0,lt=0;const V=document.getElementById('v'),Sub=document.getElementById('s'),R=document.getElementById('r'),TC=document.getElementById('tc'),PL=document.getElementById('pl');const e=x=>String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');function idx(x){for(let i=0;i<S.length;i++)if(x<S[i].timeline_out_s-1e-4||i===S.length-1)return i;return 0}function draw(){const sh=S[idx(t)],p=(t-sh.timeline_in_s)/Math.max(.05,sh.duration_s),sc=sh.camera_move==='push'?1+p*.14:(sh.camera_move==='pull'?1.14-p*.14:1);V.innerHTML='<rect width="'+W+'" height="'+H+'" fill="#0b1124"/><g transform="translate('+(W*(1-sc)/2)+','+(H*(1-sc)/2)+') scale('+sc.toFixed(3)+')"><circle cx="'+(W/2)+'" cy="'+(H*.48)+'" r="28" fill="#334155" stroke="#94a3b8" stroke-width="2"/><rect x="'+(W/2-38)+'" y="'+(H*.56)+'" width="76" height="62" rx="16" fill="#4f46e5" opacity=".45"/></g><rect x="10" y="10" width="'+(W-20)+'" height="26" rx="7" fill="rgba(7,11,22,.85)"/><text x="18" y="27" fill="#fff" font-size="11" font-weight="700">'+e(sh.id)+'</text><text x="'+(W/2)+'" y="27" text-anchor="middle" fill="#93c5fd" font-size="10.5">'+e(sh.shot_size)+' · '+sh.focal_length_mm+'mm</text><text x="'+(W-18)+'" y="27" text-anchor="end" fill="#fbbf24" font-size="10.5">'+e(sh.camera_move)+'</text><text x="'+(W/2)+'" y="'+(H*.2)+'" text-anchor="middle" fill="#e2e8f0" font-size="11">'+e(sh.title.slice(0,38))+'</text>';const c=C.find(q=>t>=q.start_s-1e-4&&t<q.end_s);Sub.innerHTML=c?'<span><b>'+e(c.speaker)+'</b>: '+e(c.text)+'</span>':'';R.value=String(t);TC.textContent=t.toFixed(2)+'s / '+T.toFixed(2)+'s'}function tick(n){if(!on)return;t+=Math.min(.1,(n-lt)/1000);lt=n;if(t>=T){t=T;on=0;PL.textContent='▶ Play';draw();return}draw();id=requestAnimationFrame(tick)}PL.onclick=()=>{on=!on;PL.textContent=on?'❚❚ Pause':'▶ Play';if(on){if(t>=T-.02)t=0;lt=performance.now();id=requestAnimationFrame(tick)}else cancelAnimationFrame(id)};document.getElementById('pr').onclick=()=>{t=S[Math.max(0,idx(t)-1)].timeline_in_s;draw()};document.getElementById('nx').onclick=()=>{t=S[Math.min(S.length-1,idx(t)+1)].timeline_in_s;draw()};R.oninput=()=>{t=Number(R.value);draw()};draw()})();<\/script></body></html>`;
+  }
+
+  function downloadText(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = t('en', 'zh-CN');
+    document.title = t('Interactive Animatic Beatboard Lab · Dramake', '离线动态分镜实验室 · Dramake');
+    byId('lang').textContent = t('简体中文', 'English');
+    byId('lang').lang = t('zh-CN', 'en');
+    byId('home').href = t('./', 'zh.html');
+    byId('cont-link').href = t('continuity-lab.html', 'continuity-lab.html?lang=zh');
+    for (const [el, en] of labels) el.textContent = t(en, el.dataset.zh);
+    byId('play-btn').textContent = playing ? t('❚❚ Pause', '❚❚ 暂停') : t('▶ Play', '▶ 播放');
+    renderAll();
+  }
+
+  // Bind sample buttons
+  document.querySelectorAll('.sample-btn').forEach(btn => {
+    btn.onclick = () => {
+      playing = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      activeSample = btn.dataset.sample;
+      project = cloneSample(activeSample);
+      selectedIdx = 0;
+      currentTime = 0;
+      document.querySelectorAll('.sample-btn').forEach(b => b.classList.toggle('active-tab', b === btn));
+      byId('play-btn').textContent = t('▶ Play', '▶ 播放');
+      byId('export-status').textContent = '';
+      renderAll();
+    };
+  });
+
+  // Bind live editor fields
+  function syncFromEditor() {
+    const sh = project.shots[selectedIdx];
+    const titleVal = byId('f-title').value;
+    if (zh) sh.title_zh = titleVal; else sh.title = titleVal;
+    sh.duration_s = Math.max(0.5, Math.min(30, Number(byId('f-dur').value) || 2.0));
+    sh.shot_size = byId('f-size').value;
+    sh.focal_length_mm = Number(byId('f-mm').value) || 50;
+    sh.camera_move = byId('f-move').value;
+    sh.characters = byId('f-chars').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    sh.speaker = byId('f-spk').value.trim();
+    sh.dialogue_id = byId('f-did').value.trim();
+    const lineVal = byId('f-line').value;
+    if (zh) sh.line_zh = lineVal; else sh.line = lineVal;
+    renderAll();
+  }
+  ['f-title','f-dur','f-size','f-mm','f-move','f-chars','f-spk','f-did','f-line'].forEach(id => {
+    byId(id).addEventListener('input', syncFromEditor);
+    byId(id).addEventListener('change', syncFromEditor);
+  });
+
+  byId('add-shot-btn').onclick = () => {
+    const n = project.shots.length + 1;
+    project.shots.push({
+      id: 'S' + String(n).padStart(2, '0'),
+      title: 'New reaction shot with dramatic push-in',
+      title_zh: '新增反应镜头（缓推聚焦情绪）',
+      duration_s: 2.5, shot_size: 'CU', focal_length_mm: 85, camera_move: 'push',
+      characters: ['mei'], speaker: '', dialogue_id: '', line: '', line_zh: ''
+    });
+    selectedIdx = project.shots.length - 1;
+    const tl = computeTimeline();
+    currentTime = tl.shots[selectedIdx].timeline_in_s;
+    renderAll();
+  };
+  byId('del-shot-btn').onclick = () => {
+    if (project.shots.length <= 1) return;
+    project.shots.splice(selectedIdx, 1);
+    selectedIdx = Math.max(0, selectedIdx - 1);
+    const tl = computeTimeline();
+    currentTime = tl.shots[selectedIdx].timeline_in_s;
+    renderAll();
+  };
+
+  byId('prev-btn').onclick = () => seekToShot(selectedIdx - 1);
+  byId('next-btn').onclick = () => seekToShot(selectedIdx + 1);
+  byId('play-btn').onclick = togglePlay;
+  byId('speed-btn').onclick = () => {
+    rateIdx = (rateIdx + 1) % RATES.length;
+    byId('speed-btn').textContent = RATES[rateIdx].toFixed(2).replace(/\.00$/, '.0') + 'x';
+  };
+  byId('scrubber').oninput = () => {
+    const tl = computeTimeline();
+    currentTime = Number(byId('scrubber').value);
+    selectedIdx = shotIdxAt(tl.shots, currentTime);
+    renderFrame(tl);
+  };
+
+  byId('export-html-btn').onclick = () => {
+    const htmlStr = buildOfflineHtml();
+    window.__lastExportedAnimaticHtml = htmlStr;
+    downloadText(`${activeSample}-animatic.html`, htmlStr, 'text/html;charset=utf-8');
+    byId('export-status').textContent = t(
+      `Exported offline HTML (${(htmlStr.length / 1024).toFixed(1)} KB, zero external links)`,
+      `已导出单文件离线 HTML（${(htmlStr.length / 1024).toFixed(1)} KB，零外链）`
+    );
+  };
+  byId('export-json-btn').onclick = () => {
+    const tl = computeTimeline();
+    const manifest = {
+      schema_version: '1.0', source_tool: 'dramake', project_id: activeSample,
+      title: zh && project.title_zh ? project.title_zh : project.title,
+      fps: 24, aspect_ratio: project.aspect_ratio, duration_s: tl.total,
+      tracks: [{ id: 'v1', kind: 'video', label: 'Main Video', event_count: tl.shots.length, duration_s: tl.total }],
+      shots: tl.shots.map(s => ({
+        id: s.id, track_id: 'v1', title: s.display_title, media_kind: 'video',
+        source_uri: s.id.toLowerCase() + '.mp4', source_in_s: 0, source_out_s: s.duration_s,
+        timeline_in_s: s.timeline_in_s, timeline_out_s: s.timeline_out_s, duration_s: s.duration_s,
+        speed: 1, transition_in: 'cut', transition_out: 'cut',
+        shot_size: s.shot_size, focal_length_mm: s.focal_length_mm, camera_move: s.camera_move,
+        characters: s.characters || [], prompt: s.display_title, subtitles: []
+      })),
+      dialogues: {
+        schema: 'cutbridge.dialogues.v1', projectId: activeSample, revision: 'r1',
+        fps: { num: 24, den: 1, dropFrame: false }, durationUs: Math.round(tl.total * 1e6),
+        cues: tl.dialogues.map(c => ({
+          dialogueId: c.dialogue_id, speaker: c.speaker, semanticRevision: 1, text: c.text,
+          startUs: Math.round(c.start_s * 1e6), endUs: Math.round(c.end_s * 1e6), segments: []
+        }))
+      }
+    };
+    downloadText(`${activeSample}-shot-manifest.json`, JSON.stringify(manifest, null, 2) + '\n', 'application/json');
+    byId('export-status').textContent = t('Downloaded shot-manifest.json', '已下载 shot-manifest.json');
+  };
+  byId('copy-cli-btn').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(byId('cli-cmd').textContent);
+      byId('copy-cli-status').textContent = t('Copied', '已复制');
+    } catch {
+      byId('copy-cli-status').textContent = t('Select & copy command below', '请手动复制下方命令');
+    }
+  };
+  byId('lang').onclick = () => {
+    zh = !zh;
+    applyLanguage();
+    if (location.protocol !== 'file:') {
+      params.set('lang', t('en', 'zh'));
+      history.replaceState(null, '', '?' + params.toString() + location.hash);
+    }
+  };
+
+  applyLanguage();
+})();
+</script>
+</body>
+</html>

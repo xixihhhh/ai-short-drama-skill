@@ -4,7 +4,7 @@ description: 面向 Codex、Claude Code、WorkBuddy 和其他 Agent Skills 客�
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.4.0
+  version: 1.5.0
   category: video-production
   tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, wan-3, seedance, minimax-h3, kling-3-omni, kling-4.5
 ---
@@ -252,7 +252,7 @@ metadata:
 
 参考片审阅时使用 `python3 scripts/reference_frames.py sheets` 获取包含首尾的分页时间码图；交接实媒时使用 `python3 scripts/validate_plan.py --delivery` 核实已验收源区间和剪辑时间线。示例位于 `assets/examples/edit-handoff/`。
 
-核对成片的硬切时，给 `scripts/check_export.py` 同时传入 `--scene-list` 和 `--edit-timeline`。需要无外部 API 依赖的本地粗剪预览、HTML 分镜板、CMX 3600 EDL、剪映草稿或 `shot-manifest.json` 时，运行 `python3 scripts/render_roughcut.py`。随包的 `assets/examples/last-letter/` 含短片、分镜图、中英文 SRT 和两份对照用的时间表。
+核对成片的硬切时，给 `scripts/check_export.py` 同时传入 `--scene-list` 和 `--edit-timeline`。需要无外部 API 依赖的本地粗剪预览、HTML 分镜板、CMX 3600 EDL、剪映草稿或 `shot-manifest.json` 时，运行 `python3 scripts/render_roughcut.py`。在付费生成前，可运行 `python3 scripts/animatic_builder.py` 生成零外链单文件 HTML5 动态分镜故事板（含运镜箭头、同步字幕与 Hook-3s/悬念/节奏热力图诊断），并运行 `python3 scripts/budget_router.py`（使用用户可配置参考单价或 `--rates` 覆盖）做 10–80 镜多模型分层预算、超长镜精确等和拆镜及 ClipForge / MuxGate / NodeReel 生产包导出。随包的 `assets/examples/last-letter/` 含短片、分镜图、中英文 SRT 和两份对照用的时间表。
 
 
 ## 按任务范围交付

@@ -1,12 +1,12 @@
-# Dramake v1.4.0 验证报告
+# Dramake v1.5.0 验证报告
 
 [English](benchmark-report.en.md)
 
 日期：2026-12-30
 
-本版本使用结构化 `evals/evals.json` v2.0（32 个代表性场景、127 项客观可判检查点、70 项确定性检查映射、39 个已验证仓内文件引用），并通过 GitHub Actions CI（`ci.yml` + `security.yml`）与本地确定性测试验证 7 工具零依赖 `dramake-mcp`、6 大可运行生产示例包、5 语 README 与双语文档同步、10 个主/子 Skill、生态分发清单、13 份生产模板校验、离线粗剪/交接/切点工具与安装包完整性。
+本版本使用结构化 `evals/evals.json` v2.0（32 个代表性场景、127 项客观可判检查点、70 项确定性检查映射、39 个已验证仓内文件引用），并通过 GitHub Actions CI（`ci.yml` + `security.yml`）与本地确定性测试验证 9 工具零依赖 `dramake-mcp`、6 大可运行生产示例包、5 语 README 与双语文档同步、10 个主/子 Skill、生态分发清单、13 份生产模板校验、离线粗剪/动态分镜/分层预算/交接/切点工具与安装包完整性。
 
-v1.4.0 的新增测试还覆盖五套模型分镜、逐字段修复、过期补丁及互动页六个开关的 64 种组合。另可使用 Python MCP SDK 运行 `tests/mcp_sdk_smoke.py`。
+v1.5.0 的新增测试覆盖离线动态分镜故事板（构图/运镜/节奏诊断/零外链确定性/双语互动页）、多模型分层路由预算（三档策略/自定义 `--rates` 覆盖/超长镜精确等和拆分/ClipForge·MuxGate·NodeReel 生产包导出）、五套模型分镜、逐字段修复及互动页六个开关的 64 种组合，并同步通过官方 Python MCP SDK `1.30.0` 与 `2.4.1` 双代冒烟（`tests/mcp_sdk_smoke.py`）。
 
 ## 覆盖场景（32 项）
 
@@ -49,9 +49,9 @@ GitHub Actions CI（`.github/workflows/ci.yml`）与本地仓库测试检查：
 
 - 英文主 `README.md`、完整中文 `README.zh-CN.md`、兼容镜像 `README.en.md`、多语 `README.ja.md` / `README.ko.md` / `README.es.md`（5 语切换栏）以及全部参考/模板/示例/报告的双语与版本同步；
 - 主 Skill `SKILL.md` 与 `SKILL.en.md` 均不超过 500 行，且覆盖通用内容范围与核心参考路由；
-- 9 个模块化子 Skill（`skills/dramake-*/SKILL.md`）格式、版本（`1.4.0`）、描述与独立目录自包含隔离测试（无 `../` 断链）全部通过；
-- 全客户端插件清单（`plugin.json`、`.claude-plugin/`、`.agents/plugins/`、`.codex-plugin/`、`.cursor-plugin/`、`.clawhub/manifest.json`、`skills.sh.json`）与 `mcp/server.json` JSON 合法、版本（`1.4.0`）与全部 10 个 Skill 一致；
-- 零外部依赖 Python 3 标准库 `mcp/dramake_mcp.py` 7 工具 stdio JSON-RPC 2.0 端到端单测（`tests/test_mcp_server.py`，覆盖 NDJSON 与 Content-Length 双协议帧）；
+- 9 个模块化子 Skill（`skills/dramake-*/SKILL.md`）格式、版本（`1.5.0`）、描述与独立目录自包含隔离测试（无 `../` 断链）全部通过；
+- 全客户端插件清单（`plugin.json`、`.claude-plugin/`、`.agents/plugins/`、`.codex-plugin/`、`.cursor-plugin/`、`.clawhub/manifest.json`、`skills.sh.json`）与 `mcp/server.json` JSON 合法、版本（`1.5.0`）与全部 10 个 Skill 一致；
+- 零外部依赖 Python 3 标准库 `mcp/dramake_mcp.py` 9 工具 stdio JSON-RPC 2.0 端到端单测（`tests/test_mcp_server.py`，覆盖 NDJSON 与 Content-Length 双协议帧）；
 - 结构化 `evals/evals.json` v2.0 通过 `evals/check_evals.py` 与 `tests/test_evals_schema.py` 校验（32 用例、127 项检查点、70 项确定性检查、39 个仓内文件引用），并附双语诚实评测说明 `docs/evaluation.md` / `docs/evaluation.zh-CN.md`；
 - 全部 6 大生产示例包（`last-letter`、`lowfps-demo`、`standalone-90s`、`live-action-90s`、`anthology-episode`、`serialized-episode`）+ 30 秒体验包通过 `tests/test_examples.py` 与 `validate_plan.py` 离线校验；
 - 1280×640 导演监控台社交分享卡 `docs/assets/social-preview.png` 及 GitHub Pages `og:image`/`twitter:image` 元标签检查通过；
