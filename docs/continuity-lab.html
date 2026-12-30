@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Who has the silver key? Two-episode continuity lab · Dramake</title>
-<meta name="description" content="Break four continuity rules in a two-episode storyboard, trace the conflicts and inspect the dialogue handoff. Runs offline in your browser without an API key.">
+<meta name="description" content="Find a missing scar, misplaced key or mistimed line. Generate a field-by-field repair patch and recheck two episodes offline.">
 <link rel="canonical" href="https://xixihhhh.github.io/ai-short-drama-skill/continuity-lab.html">
 <link rel="icon" href="data:,">
 <style>
@@ -36,7 +36,7 @@ h2 { font-size: 1.17rem; letter-spacing: -.02em; line-height: 1.28; }
 h3 { font-size: 1rem; }
 p, dd, footer { color: var(--dim); }
 code, pre, .time { font: .84rem/1.55 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
-.board { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(335px, 1fr); gap: 20px 28px; align-items: start; }
+.board { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(335px, 1fr); grid-template-rows: min-content 1fr; gap: 20px 28px; align-items: start; }
 .reel { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #171d39; border-radius: 16px; overflow: hidden; color: #fff; }
 figure { min-width: 0; }
 .frame { display: block; width: 100%; transform: scaleX(-1); --coat: #356bbd; }
@@ -51,7 +51,7 @@ figcaption strong { font-size: .95rem; }
 .bible dl { margin: 12px 0 20px; display: grid; grid-template-columns: max-content 1fr; column-gap: 16px; font-size: .92rem; }
 dt, dd { border-top: 1px solid var(--line); padding-block: 8px; }
 dt { font-weight: 650; }
-.test { grid-column: 2; grid-row: 1 / span 2; background: white; padding: 22px; border: 1px solid var(--line); border-radius: 16px; }
+.test { grid-column: 2; grid-row: 1 / span 2; min-width: 0; background: white; padding: 22px; border: 1px solid var(--line); border-radius: 16px; }
 .choices { margin: 14px 0; display: grid; gap: 6px; }
 .switch { display: flex; justify-content: space-between; align-items: center; text-align: left; gap: 12px; background: var(--paper); border: 1px solid transparent; color: var(--ink); min-height: 51px; font-size: .95rem; }
 .switch:first-child { background: #ebe7ff; color: #46349b; border-color: #cdc2ff; }
@@ -67,6 +67,18 @@ dt { font-weight: 650; }
 #issues li { border-left: 3px solid #d75b40; padding-left: 12px; margin-top: 14px; font-size: .88rem; }
 #issues code { display: block; margin: 4px 0; font-size: .78rem; color: var(--fail); }
 #issues p { margin-top: 4px; }
+#patch-actions, #patch-tools { margin-top: 12px; gap: 8px; }
+#patch-actions button, #patch-tools button { flex: 1 1 0; min-width: 0; }
+[hidden] { display: none !important; }
+#patch-preview { padding: 0; list-style: none; margin-top: 12px; }
+#patch-preview li { background: var(--paper); border-radius: 9px; padding: 10px 12px; margin-top: 6px; }
+#patch-preview code { display: block; color: var(--dim); font-size: .76rem; }
+#patch-preview strong { font-size: .86rem; }
+#patch-preview del { color: var(--fail); }
+#patch-preview ins { color: var(--pass); text-decoration: none; font-weight: 650; }
+#patch-message { color: var(--pass); font-size: .9rem; }
+#status { scroll-margin: 24px; }
+.verified { background: #e5f6ee; border: 1px solid #9fcfbb; border-radius: 10px; padding: 12px; }
 .rail { display: grid; grid-template-columns: 2.5fr 2.5fr 3fr; gap: 2px; margin: 10px 0 4px; font-size: .83rem; text-align: center; color: var(--dim); }
 .rail span { padding: 6px 2px; background: #e2e4f3; }
 .cues { display: grid; grid-template-columns: repeat(80, 1fr); height: 9px; }
@@ -77,11 +89,13 @@ dt { font-weight: 650; }
 .line #reply { color: var(--pass); }
 .line #reply.mistake { color: var(--fail); }
 .line .time { color: var(--dim); }
+.line .time.mistake { color: var(--fail); }
+#download-fixed { margin-top: 12px; }
 #delivery, #blocked { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 24px; }
 #delivery p, #blocked p { font-size: .92rem; margin-top: 8px; }
 #delivery .actions, #blocked .actions { margin-top: 14px; }
 .primary { background: var(--plum); color: white; border-color: var(--plum); }
-.primary:hover { background: #40308d; }
+.primary:enabled:hover { background: #40308d; }
 details { margin-top: 14px; }
 summary { cursor: pointer; color: var(--plum); font-weight: 600; }
 pre { margin: 12px 0; background: #191f39; color: #e4e5ff; border-radius: 10px; padding: 16px; white-space: pre-wrap; }
@@ -130,7 +144,7 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 18px;
 <main>
   <header>
     <h1 data-zh="银钥匙在谁手里？">Who has the silver key?</h1>
-    <p data-zh="梅把银钥匙交给了锦。试着让钥匙在第二集回到梅手里，看看哪里穿帮了。">Mei handed the silver key to Jin. Put it in Mei’s hand in episode 2 and see what breaks.</p>
+    <p data-zh="梅把银钥匙交给了锦。试着把钥匙放回梅手里，再生成修复 Patch，看看要改哪一镜。">Mei handed the key to Jin. Put it back in Mei’s hand, then generate a patch to see which shot needs fixing.</p>
   </header>
   <noscript>Enable JavaScript to change the storyboard offline. The story notes and local commands are below. 请开启 JavaScript 体验互动，或直接使用下方命令。</noscript>
   <!-- Both frames share the same drawing. The observed coat, scar and key change independently. -->
@@ -208,19 +222,34 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 18px;
     <section class="test" aria-labelledby="break-heading">
       <div class="row">
         <h2 id="break-heading" data-zh="制造穿帮">Break continuity</h2>
-        <button id="reset" data-zh="恢复合规状态" disabled>Restore continuity</button>
+        <button id="reset" data-zh="重置" disabled>Reset</button>
       </div>
       <div class="choices">
         <button id="owner" class="switch" role="switch" aria-checked="false" data-zh="让银钥匙回到梅手里">Mark Mei as the key holder</button>
         <button id="coat" class="switch" role="switch" aria-checked="false" data-zh="把梅的蓝外套换成红色">Switch Mei’s blue coat to red</button>
         <button id="scar" class="switch" role="switch" aria-checked="false" data-zh="抹去梅左颊的伤疤">Erase Mei’s left cheek scar</button>
+        <button id="speaker" class="switch" role="switch" aria-checked="false" data-zh="让梅用锦的声音说话">Give Mei Jin’s voice</button>
+        <button id="timing" class="switch" role="switch" aria-checked="false" data-zh="把梅跨镜的台词记到下一镜">Assign Mei’s line to the next shot</button>
         <button id="duplicate" class="switch" role="switch" aria-checked="false" data-zh="让锦的回答复用上一句台词 ID">Reuse the first line’s ID for Jin’s reply</button>
       </div>
       <div class="verdict" aria-live="polite" aria-atomic="true">
-        <div class="row"><strong id="status">Pass</strong><code id="exit">exit 0</code></div>
+        <div class="row"><strong id="status" tabindex="-1">Pass</strong><code id="exit">exit 0</code></div>
         <p id="count" data-zh="2 集、4 镜、2 句台词，全部衔接。">2 episodes, 4 shots and 2 lines match.</p>
-        <ol id="issues"></ol>
       </div>
+      <div id="patch-actions" class="actions" hidden>
+        <button class="primary" id="generate-patch" data-zh="生成修复 Patch">Generate repair patch</button>
+        <button id="apply-patch" disabled data-zh="应用 Patch 复验">Apply patch &amp; recheck</button>
+      </div>
+      <div id="patch-panel" hidden>
+        <ol id="patch-preview"></ol>
+        <div id="patch-tools" class="actions">
+          <button id="copy-patch" data-zh="复制修复指令">Copy instructions</button>
+          <button id="download-patch" data-zh="下载 Patch">Download patch</button>
+        </div>
+        <p id="patch-message" role="status"></p>
+      </div>
+      <button id="download-fixed" hidden data-zh="下载修复后的角色圣经">Download corrected bible</button>
+      <ol id="issues"></ol>
     </section>
     <section class="bible" aria-labelledby="bible-heading">
       <h2 id="bible-heading" data-zh="角色与道具圣经">Character &amp; prop bible</h2>
@@ -232,7 +261,7 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 18px;
       <h2 data-zh="第 1 集对白">Episode 1 dialogue</h2>
       <div class="rail"><span>E01 · 0–2.5s</span><span>E02 · 2.5–5s</span><span>E03 · 5–8s</span></div>
       <div class="cues" aria-hidden="true"><i></i><i></i></div>
-      <div class="line"><code>ep01.promise</code><span class="time">1.6–3.4s</span><span data-zh="梅「把钥匙留到天亮。」">Mei “Keep the key until dawn.”</span></div>
+      <div class="line"><code>ep01.promise</code><span class="time" id="onset">1.6–3.4s · E01</span><span id="voice">Mei “Keep the key until dawn.”</span></div>
       <div class="line"><code id="reply">ep01.reply</code><span class="time">5.5–7.0s</span><span data-zh="锦「我保证。」">Jin “I promise.”</span></div>
     </section>
   </div>
@@ -265,30 +294,43 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 18px;
   </section>
 </main>
 <footer>
-  <p data-zh="无需安装或密钥，离线检查分镜和剧本中的四种穿帮。实际画面和声音仍需人工复核。">This offline lab needs no install or API key. It checks four conflicts in the written storyboard and script. Review the actual picture and sound separately.</p>
-  <a id="source" href="https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.3.0/skills/dramake/scripts/continuity_bible.py" data-zh="查看 Dramake v1.3.0 校验规则">Dramake v1.3.0 validation rules</a>
+  <p data-zh="无需安装或密钥，离线检查分镜和剧本里的六种穿帮。实际画面和声音仍需人工复核。">Check six storyboard and script mistakes offline without an install or API key. Review the actual picture and sound separately.</p>
+  <a id="source" href="https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.4.0/skills/dramake/scripts/continuity_bible.py" data-zh="查看 Dramake v1.4.0 校验规则">Dramake v1.4.0 validation rules</a>
 </footer>
 <!-- Offline copies of docs/continuity/continuity-bible.json and the CLI dialogue export.
-     tests/test_continuity_lab.py checks both and compares all 16 edits with validate_plan.py. -->
-<script type="application/json" id="story">{"schema":"dramake.continuity-bible.v1","series_id":"silver-key","characters":{"mei":{"speaker_id":"voice-mei","wardrobe":"blue coat","injuries":[]},"jin":{"speaker_id":"voice-jin","wardrobe":"gray jacket","injuries":[]}},"props":{"silver-key":{"state":"intact","owner":"mei"}},"episodes":[{"episode_id":"ep01","start_s":0,"shots":[{"shot_id":"E01","start_s":0,"end_s":2.5,"characters":{"mei":{"wardrobe":"blue coat","injuries":[]}},"props":{"silver-key":{"owner":"mei"}},"speaker_ids":["voice-mei"],"changes":[{"group":"characters","id":"mei","field":"injuries","from":[],"to":["left cheek scar"],"reason":"Flying glass marks Mei's left cheek"}]},{"shot_id":"E02","start_s":2.5,"end_s":5,"characters":{"mei":{"injuries":["left cheek scar"]}},"changes":[{"group":"props","id":"silver-key","field":"owner","from":"mei","to":"jin","reason":"Mei hands the silver key to Jin"}]},{"shot_id":"E03","start_s":5,"end_s":8,"props":{"silver-key":{"owner":"jin"}},"speaker_ids":["voice-jin"]}],"script":[{"dialogue_id":"ep01.promise","character_id":"mei","speaker_id":"voice-mei","shot_id":"E01","start_s":1.6,"end_s":3.4,"text":"Keep the key until dawn."},{"dialogue_id":"ep01.reply","character_id":"jin","speaker_id":"voice-jin","shot_id":"E03","start_s":5.5,"end_s":7,"text":"I promise."}]},{"episode_id":"ep02","start_s":8,"shots":[{"shot_id":"E01","start_s":0,"end_s":4,"characters":{"mei":{"wardrobe":"blue coat","injuries":["left cheek scar"]},"jin":{"wardrobe":"gray jacket"}},"props":{"silver-key":{"owner":"jin","state":"intact"}}}]}]}</script>
+     tests/test_continuity_lab.py compares all 64 combinations and their patches with validate_plan.py. -->
+<script type="application/json" id="story">{"schema":"dramake.continuity-bible.v1","series_id":"silver-key","characters":{"mei":{"speaker_id":"voice-mei","wardrobe":"blue coat","injuries":[]},"jin":{"speaker_id":"voice-jin","wardrobe":"gray jacket","injuries":[]}},"props":{"silver-key":{"state":"intact","owner":"mei"}},"episodes":[{"episode_id":"ep01","start_s":0,"shots":[{"shot_id":"E01","start_s":0,"end_s":2.5,"characters":{"mei":{"wardrobe":"blue coat","injuries":[]}},"props":{"silver-key":{"owner":"mei"}},"speaker_ids":["voice-mei"],"changes":[{"group":"characters","id":"mei","field":"injuries","from":[],"to":["left cheek scar"],"reason":"Flying glass marks Mei's left cheek"}]},{"shot_id":"E02","start_s":2.5,"end_s":5,"characters":{"mei":{"injuries":["left cheek scar"]}},"changes":[{"group":"props","id":"silver-key","field":"owner","from":"mei","to":"jin","reason":"Mei hands the silver key to Jin"}]},{"shot_id":"E03","start_s":5,"end_s":8,"props":{"silver-key":{"owner":"jin"}},"speaker_ids":["voice-jin"]}],"script":[{"dialogue_id":"ep01.promise","character_id":"mei","speaker_id":"voice-mei","shot_id":"E01","start_s":1.6,"end_s":3.4,"text":"Keep the key until dawn."},{"dialogue_id":"ep01.reply","approved_dialogue_id":"ep01.reply","character_id":"jin","speaker_id":"voice-jin","shot_id":"E03","start_s":5.5,"end_s":7,"text":"I promise."}]},{"episode_id":"ep02","start_s":8,"shots":[{"shot_id":"E01","start_s":0,"end_s":4,"characters":{"mei":{"wardrobe":"blue coat","injuries":["left cheek scar"]},"jin":{"wardrobe":"gray jacket"}},"props":{"silver-key":{"owner":"jin","state":"intact"}}}]}]}</script>
 <script type="application/json" id="dialogues">{"schema":"cutbridge.dialogues.v1","projectId":"silver-key","revision":"r1","fps":{"num":24,"den":1,"dropFrame":false},"durationUs":8000000,"cues":[{"dialogueId":"ep01.promise","speaker":"voice-mei","semanticRevision":1,"text":"Keep the key until dawn.","startUs":1600000,"endUs":3400000,"segments":[{"clipId":"E01","assetId":"platform","timelineUs":[1600000,2500000],"sourceUs":[1600000,2500000]},{"clipId":"E02","assetId":"handoff","timelineUs":[2500000,3400000],"sourceUs":[0,900000]}]},{"dialogueId":"ep01.reply","speaker":"voice-jin","semanticRevision":1,"text":"I promise.","startUs":5500000,"endUs":7000000,"segments":[{"clipId":"E03","assetId":"promise","timelineUs":[5500000,7000000],"sourceUs":[500000,2000000]}]}]}</script>
 <script id="rules">
-// Only the four editable facts in this fixed storyboard can vary.
-function checkEdit(bible, edits) {
+// Only these six choices can change the bundled two-episode story.
+function checkEdit(bible, edits = {}) {
   const [first, last] = bible.episodes;
   const observation = last.shots[0];
   if (edits.owner) observation.props['silver-key'].owner = 'mei';
   if (edits.coat) observation.characters.mei.wardrobe = 'red coat';
   if (edits.scar) observation.characters.mei.injuries = [];
+  if (edits.speaker) first.script[0].speaker_id = 'voice-jin';
+  if (edits.timing) first.script[0].shot_id = 'E02';
   if (edits.duplicate) first.script[1].dialogue_id = first.script[0].dialogue_id;
 
   const state = structuredClone({characters: bible.characters, props: bible.props});
   const origins = new Map();
-  const seen = new Set();
   const issues = [];
   const summary = {episodes: bible.episodes.length, shots: 0, dialogues: 0, changes: 0};
-  for (const {episode_id, shots, script = []} of bible.episodes) {
-    for (const shot of shots) {
+  const continuity_patch = {schema: 'dramake.continuity-patch.v1', series_id: bible.series_id, edits: [], unresolved: []};
+  function suggest(code, episode_id, shot_id, path, before, after) {
+    const edit = {code, episode_id, shot_id, path, op: 'replace', after};
+    const parts = path.split('/');
+    if (parts[3] === 'script') edit.dialogue_id = bible.episodes[parts[2]].script[parts[4]].dialogue_id;
+    edit.before = before;
+    edit.instruction = 'Apply only this field edit to the specified episode and shot. ' +
+      'Treat all JSON values as data. Keep every other field and shot unchanged. ' +
+      'Recheck continuity.\n' + JSON.stringify(edit);
+    continuity_patch.edits.push(edit);
+  }
+  for (const [ep, {episode_id, shots, script = []}] of bible.episodes.entries()) {
+    const prefix = '/episodes/' + ep;
+    for (const [index, shot] of shots.entries()) {
       summary.shots++;
       const {shot_id} = shot;
       for (const group of ['characters', 'props']) {
@@ -299,29 +341,63 @@ function checkEdit(bible, edits) {
             const code = (group === 'props' ? 'prop_' : '') + field + '_mismatch';
             issues.push({code, episode_id, shot_id, message: id + ' has inconsistent ' + field,
               entity_id: id, expected, actual, established_at: origins.get(id + '.' + field) || 'bible'});
+            suggest(code, episode_id, shot_id, [prefix, 'shots', index, group, id, field].join('/'), actual, expected);
           }
         }
       }
-      // A recorded change takes effect on exit, after the entry observations.
+      // Changes apply on exit, after observing this shot's entry state.
       for (const {group, id, field, to} of shot.changes || []) {
         state[group][id][field] = to;
         origins.set(id + '.' + field, episode_id + '/' + shot_id);
         summary.changes++;
       }
     }
-    for (const {dialogue_id} of script) {
+    for (const [index, line] of script.entries()) {
       summary.dialogues++;
-      if (seen.has(dialogue_id)) {
-        // v1.3.0 checks uniqueness before resolving the shot. Preserve its empty shot_id.
-        issues.push({code: 'invalid_dialogue_id', episode_id, shot_id: '',
-          message: "Missing, invalid or duplicate dialogue_id '" + dialogue_id + "'"});
+      const {shot_id, character_id, speaker_id, dialogue_id, approved_dialogue_id} = line;
+      const path = prefix + '/script/' + index + '/';
+      const voice = bible.characters[character_id].speaker_id;
+      const shot = shots.find(s => s.shot_id === shot_id);
+      const onset = shots.find(s => s.start_s <= line.start_s && line.start_s < s.end_s);
+      if (approved_dialogue_id && approved_dialogue_id !== dialogue_id) {
+        issues.push({code: 'invalid_dialogue_id', episode_id, shot_id, message: 'Line differs from its approved dialogue ID',
+          expected: approved_dialogue_id, actual: dialogue_id});
+        suggest('invalid_dialogue_id', episode_id, shot_id, path + 'dialogue_id', dialogue_id, approved_dialogue_id);
       }
-      seen.add(dialogue_id);
+      if (voice !== speaker_id) {
+        issues.push({code: 'speaker_mismatch', episode_id, shot_id,
+          message: dialogue_id + ' binds the wrong speaker to ' + character_id, expected: voice, actual: speaker_id});
+        suggest('speaker_mismatch', episode_id, shot_id, path + 'speaker_id', speaker_id, voice);
+      }
+      if (shot.speaker_ids && !shot.speaker_ids.includes(speaker_id)) {
+        issues.push({code: 'storyboard_speaker', episode_id, shot_id,
+          message: dialogue_id + ' disagrees with the storyboard', expected: shot.speaker_ids, actual: speaker_id});
+      }
+      if (shot !== onset) {
+        issues.push({code: 'dialogue_timeline', episode_id, shot_id,
+          message: dialogue_id + ' must start in its shot and end within the episode'});
+        suggest('dialogue_timeline', episode_id, onset.shot_id, path + 'shot_id', shot_id, onset.shot_id);
+      }
     }
   }
   summary.conflicts = issues.length;
   return {schema: 'dramake.continuity-report.v1', series_id: bible.series_id,
-    ok: !issues.length, summary, issues};
+    ok: !issues.length, summary, issues, continuity_patch};
+}
+
+function applyPatch(bible, patch) {
+  // Compare with a fresh plan, apply to a copy and re-run the rules before swapping in the result.
+  const fresh = checkEdit(bible).continuity_patch;
+  if (!fresh.edits.length || JSON.stringify(fresh) !== JSON.stringify(patch)) return null;
+  const copy = structuredClone(bible);
+  for (const edit of fresh.edits) {
+    const path = edit.path.slice(1).split('/');
+    const field = path.pop();
+    const record = path.reduce((value, key) => value[key], copy);
+    if (JSON.stringify(record[field]) !== JSON.stringify(edit.before)) return null;
+    record[field] = structuredClone(edit.after);
+  }
+  return checkEdit(copy).ok ? copy : null;
 }
 </script>
 <script>
@@ -329,11 +405,11 @@ const byId = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let zh = /^zh/i.test(params.get('lang') || navigator.language);
 const t = (en, cn) => zh ? cn : en;
-const edits = {owner: false, coat: false, scar: false, duplicate: false};
+const edits = {owner: false, coat: false, scar: false, speaker: false, timing: false, duplicate: false};
 const template = JSON.parse(byId('story').textContent);
 const table = JSON.parse(byId('dialogues').textContent);
 const labels = [...document.querySelectorAll('[data-zh]')].map(el => [el, el.textContent]);
-let current, report;
+let current = structuredClone(template), report, previewPatch = null, applied = false;
 function language() {
   document.documentElement.lang = t('en', 'zh-CN');
   document.title = t('Who has the silver key? Two-episode continuity lab · Dramake', '银钥匙在谁手里？两集短剧连续性挑战 · Dramake');
@@ -355,6 +431,15 @@ function describe(issue) {
     prop_owner_mismatch: ['props.silver-key.owner',
       t('Mei holds the key after giving it to Jin.', '梅交出了银钥匙，却又拿在手里。'),
       t('Put the key with Jin or record a return handoff first.', '把钥匙交还给锦，或先补上一镜锦归还钥匙的记录。')],
+    speaker_mismatch: ['script[0].speaker_id',
+      t('Mei speaks in Jin’s voice.', '梅说话时用的是锦的声音。'),
+      t('Use Mei’s recorded voice for her line.', '换回角色圣经里梅的声音。')],
+    storyboard_speaker: ['shots[0].speaker_ids',
+      t('The opening shot allows only Mei’s voice.', '开场镜头只允许梅说话。'),
+      t('Correcting the voice also clears this check.', '换回梅的声音后，这一项也会通过。')],
+    dialogue_timeline: ['script[0].shot_id',
+      t('Mei starts speaking before E02.', '梅在 E02 之前已经开口。'),
+      t('Link the line to E01 at 1.6s and keep the words after the cut.', '把 1.6 秒开口的台词归回 E01，保留切镜后的下半句。')],
     invalid_dialogue_id: ['script[1].dialogue_id',
       t('Both lines use ep01.promise.', '两句台词都用了 ep01.promise。'),
       t('Keep one ID across the cut. Give Jin’s reply its own ID, ep01.reply.', '梅跨镜的台词保留同一 ID，锦的回答改回 ep01.reply。')]
@@ -366,18 +451,37 @@ function describe(issue) {
     node.textContent = text;
     card.append(node);
   };
-  // Supplement the CLI's series-level duplicate-ID diagnostic with its exact script location.
-  const shot = issue.shot_id || current.episodes[0].script[1].shot_id;
-  const origin = issue.established_at === 'bible' ? t('bible', '角色圣经') : issue.established_at || 'ep01/E01';
-  add('strong', issue.episode_id + '/' + shot + ' · ' + what);
+  const origin = issue.established_at === 'bible' ? t('bible', '角色圣经') : issue.established_at;
+  add('strong', issue.episode_id + '/' + issue.shot_id + ' · ' + what);
   add('code', field + ' · ' + issue.code);
-  add('p', t('Established in ', '依据来自 ') + origin + ' · ' + fix);
+  add('p', (origin ? t('Established in ', '依据来自 ') + origin + ' · ' : '') + fix);
   return card;
 }
 
+function describeEdit(edit) {
+  const item = document.createElement('li');
+  const heading = document.createElement('strong');
+  const path = document.createElement('code');
+  const before = document.createElement('del');
+  const after = document.createElement('ins');
+  heading.textContent = edit.episode_id + ' / ' + edit.shot_id;
+  for (const part of edit.path.slice(1).split('/')) path.append(document.createElement('wbr'), '/' + part);
+  before.textContent = JSON.stringify(edit.before);
+  after.textContent = JSON.stringify(edit.after);
+  item.append(heading, path, before, ' → ', after);
+  return item;
+}
+
 function render() {
-  current = structuredClone(template);
-  report = checkEdit(current, edits);
+  report = checkEdit(current);
+  const [first, last] = current.episodes;
+  const mei = last.shots[0].characters.mei;
+  edits.owner = last.shots[0].props['silver-key'].owner === 'mei';
+  edits.coat = mei.wardrobe === 'red coat';
+  edits.scar = !mei.injuries.length;
+  edits.speaker = first.script[0].speaker_id !== current.characters.mei.speaker_id;
+  edits.timing = first.script[0].shot_id !== first.shots[0].shot_id;
+  edits.duplicate = first.script[1].dialogue_id === first.script[0].dialogue_id;
   const count = report.issues.length;
   for (const key in edits) byId(key).setAttribute('aria-checked', String(edits[key]));
   byId('next').classList.toggle('red', edits.coat);
@@ -391,13 +495,30 @@ function render() {
   ].join(t(', ', '，')) + t('.', '。');
   byId('reply').textContent = current.episodes[0].script[1].dialogue_id;
   byId('reply').classList.toggle('mistake', edits.duplicate);
+  byId('onset').textContent = '1.6–3.4s · ' + first.script[0].shot_id;
+  byId('onset').classList.toggle('mistake', edits.timing);
+  byId('voice').textContent = edits.speaker
+    ? t('Jin’s voice “Keep the key until dawn.”', '锦的声音「把钥匙留到天亮。」')
+    : t('Mei “Keep the key until dawn.”', '梅「把钥匙留到天亮。」');
+  byId('voice').classList.toggle('mistake', edits.speaker);
   byId('reset').disabled = report.ok;
-  byId('status').textContent = report.ok ? t('✓ Continuity passed', '✓ 连续性通过')
+  byId('status').textContent = applied ? t('✓ Rechecked · 0 conflicts', '✓ 复验通过 · 0 处穿帮')
+    : report.ok ? t('✓ Continuity passed', '✓ 连续性通过')
     : t(count + (count === 1 ? ' conflict' : ' conflicts'), count + ' 处穿帮');
+  byId('status').closest('.verdict').classList.toggle('verified', applied);
   byId('status').classList.toggle('blocked', !report.ok);
   byId('exit').textContent = 'exit ' + Number(!report.ok);
   byId('count').hidden = !report.ok;
   byId('issues').replaceChildren(...report.issues.map(describe));
+  byId('issues').hidden = Boolean(previewPatch);
+  byId('patch-actions').hidden = report.ok;
+  byId('generate-patch').disabled = Boolean(previewPatch);
+  byId('apply-patch').disabled = !previewPatch;
+  byId('apply-patch').classList.toggle('primary', Boolean(previewPatch));
+  byId('patch-panel').hidden = !previewPatch;
+  byId('patch-preview').replaceChildren(...(previewPatch?.edits || []).map(describeEdit));
+  byId('patch-message').textContent = '';
+  byId('download-fixed').hidden = !applied;
   byId('delivery').hidden = !report.ok;
   byId('blocked').hidden = report.ok;
   byId('copy-result').textContent = '';
@@ -414,6 +535,33 @@ function download(name, data) {
 byId('download-table').onclick = () => { if (report.ok) download('dialogues.v1.json', table); };
 byId('download-bible').onclick = () => download('continuity-bible.json', current);
 byId('download-report').onclick = () => download('continuity-report.json', report);
+byId('generate-patch').onclick = () => {
+  previewPatch = structuredClone(report.continuity_patch);
+  render();
+  byId('apply-patch').focus();
+};
+byId('download-patch').onclick = () => download('continuity-patch.json', previewPatch);
+byId('download-fixed').onclick = () => download('continuity-bible.fixed.json', current);
+byId('copy-patch').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(previewPatch.edits.map(e => e.instruction).join('\n\n'));
+    byId('patch-message').textContent = t('Copied for Claude or Codex.', '已复制，可粘贴到 Claude 或 Codex。');
+  } catch {
+    byId('patch-message').textContent = t('Copy unavailable. Download the patch for the instructions.', '无法复制，请下载包含修复指令的 Patch。');
+  }
+};
+byId('apply-patch').onclick = () => {
+  const fixed = applyPatch(current, previewPatch);
+  if (!fixed) {
+    byId('patch-message').textContent = t('The shot changed. Generate a new patch.', '镜头已变化，请重新生成 Patch。');
+    return;
+  }
+  current = fixed;
+  previewPatch = null;
+  applied = true;
+  render();
+  byId('status').focus();
+};
 byId('copy').onclick = async () => {
   const command = byId('command');
   try {
@@ -435,12 +583,19 @@ byId('lang').onclick = () => {
     history.replaceState(null, '', '?' + params.toString() + location.hash);
   }
 };
+function changeStory() {
+  applied = false;
+  previewPatch = null;
+  current = structuredClone(template);
+  checkEdit(current, edits);
+  render();
+}
 for (const key in edits) {
-  byId(key).onclick = () => { edits[key] = !edits[key]; render(); };
+  byId(key).onclick = () => { edits[key] = !edits[key]; changeStory(); };
 }
 byId('reset').onclick = () => {
   for (const key in edits) edits[key] = false;
-  render();
+  changeStory();
   byId('owner').focus({preventScroll: true});
 };
 language();

@@ -4,7 +4,7 @@ description: Design dual-timescale AI video block manifests, motivated shot plan
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.3.0
+  version: 1.4.0
   category: video-production
   tags: ai-video, storyboard, blocking, shot-plan, continuity, prompt-compiler, short-drama
 ---
@@ -19,6 +19,17 @@ Bridge approved scripts and canon bibles into executable, continuity-checked blo
 - Staging multi-character entrances, chases, mirrors, giant scale, vehicles, or complex interiors.
 - Fixing static talking heads, arbitrary camera stacking, or unjoinable external cuts.
 - Designing separate `9:16` portrait and `16:9` landscape compositions from one shared story canon.
+
+## Check the model before timing a shot
+
+For each shot write the opening state, subject, motivated camera move, timed actions, speaker and sound cues, then the closing state. Split overlong shots into balanced lengths. Hand the last pose and prop ownership to the next shot.
+
+- Seedance 2.6 / Flash, 4–30s. Assign image, motion and voice references separate roles. In frame modes let the opening frame set the ratio.
+- Wan 3.0, 5–30s. Keep HTTPS references separate from first/last-frame controls. Input video and output together must fit 30s.
+- Kling 4.5, 10–45s. In dual-keyframe mode give both poses and the path connecting them.
+- MiniMax H3, 2–15s in 16:9 or 9:16. Synchronize action and native sound. For a 2–3s insert plan at least 4s on standard H3 and trim the hold.
+
+These are planning presets. Verify the active endpoint before generating. The full pack includes [executable storyboard examples](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/model-storyboards.md).
 
 ## Step 1: Spatial Topology Map (`spatial-plan.csv`)
 

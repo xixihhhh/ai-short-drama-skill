@@ -1,0 +1,103 @@
+{
+  "schema": "dramake.model-shots.v1",
+  "shots": [
+    {
+      "shot_id": "platform-01",
+      "model": "Seedance 2.6",
+      "mode": "r2v",
+      "duration_s": 12,
+      "aspect_ratio": "9:16",
+      "native_audio": true,
+      "subject": "Mei in a blue coat and Jin in gray on an empty platform at dawn",
+      "entry_state": "a silver key inside Mei's closed left hand",
+      "camera": "Track parallel to the platform and settle on both hands",
+      "references": [
+        {"type": "image", "url": "https://media.example.org/mei.jpg", "role": "Mei's blue coat and left cheek scar"},
+        {"type": "video", "url": "https://media.example.org/track.mp4", "role": "camera speed only", "duration_s": 5},
+        {"type": "audio", "url": "https://media.example.org/mei.wav", "role": "Mei's voice only", "duration_s": 3}
+      ],
+      "beats": [
+        {"at_s": 0, "action": "Mei looks past Jin at the empty rails", "sfx": "wind through the canopy"},
+        {"at_s": 3, "action": "She turns back to Jin", "speaker": "Mei", "dialogue": "Keep it until dawn."},
+        {"at_s": 8, "action": "Mei drops the key into Jin's palm", "sfx": "one metal click"}
+      ],
+      "exit_state": "Jin holding the key in his open palm"
+    },
+    {
+      "shot_id": "platform-02",
+      "model": "Seedance 2.6 Flash",
+      "mode": "r2v",
+      "duration_s": 6,
+      "aspect_ratio": "16:9",
+      "native_audio": true,
+      "subject": "Jin in a gray jacket",
+      "entry_state": "the key resting in his open palm",
+      "camera": "Tilt from his hand to his eyes",
+      "references": [
+        {"type": "image", "url": "https://media.example.org/jin.jpg", "role": "Jin's face and jacket"},
+        {"type": "audio", "url": "https://media.example.org/jin.wav", "role": "Jin's voice", "duration_s": 3}
+      ],
+      "beats": [
+        {"at_s": 0, "action": "Jin closes his fingers around the key", "sfx": "soft sleeve rustle"},
+        {"at_s": 3, "action": "He nods once", "speaker": "Jin", "dialogue": "I promise."}
+      ],
+      "exit_state": "his eyes on Mei"
+    },
+    {
+      "shot_id": "platform-03",
+      "model": "Wan 3.0",
+      "mode": "first_last_frame",
+      "duration_s": 20,
+      "aspect_ratio": "16:9",
+      "native_audio": true,
+      "subject": "Mei in blue walks away from Jin under the station roof",
+      "first_frame": "https://media.example.org/platform.jpg",
+      "last_frame": "https://media.example.org/door.jpg",
+      "entry_state": "both figures beneath the clock",
+      "camera": "Dolly back as Mei approaches",
+      "beats": [
+        {"at_s": 0, "action": "Mei releases Jin's hand"},
+        {"at_s": 5, "action": "She walks along the platform", "sfx": "steps on wet concrete"},
+        {"at_s": 11, "action": "Her blue coat passes the red pillar"},
+        {"at_s": 17, "action": "She pauses in the doorway and glances back"}
+      ],
+      "exit_state": "Mei framed by the doorway with Jin far behind"
+    },
+    {
+      "shot_id": "platform-04",
+      "model": "Kling 4.5",
+      "mode": "first_last_frame",
+      "duration_s": 16,
+      "aspect_ratio": "16:9",
+      "native_audio": true,
+      "subject": "Jin walks from the clock to the railing",
+      "first_frame": "https://media.example.org/clock.jpg",
+      "last_frame": "https://media.example.org/railing.jpg",
+      "entry_state": "Jin centered beneath the clock with his fist closed",
+      "camera": "a low lateral tracking shot",
+      "beats": [
+        {"at_s": 0, "action": "Jin turns toward the tracks"},
+        {"at_s": 6, "action": "He reaches the railing"},
+        {"at_s": 12, "action": "He rests his knuckles on the rail", "sfx": "muted tap"}
+      ],
+      "exit_state": "his fist on the railing against morning light"
+    },
+    {
+      "shot_id": "platform-05",
+      "model": "MiniMax H3",
+      "mode": "t2v",
+      "duration_s": 5,
+      "aspect_ratio": "9:16",
+      "native_audio": true,
+      "subject": "Jin's hand in a gray cuff",
+      "entry_state": "a closed fist on a steel rail",
+      "camera": "Push in to a close-up of the fingers",
+      "beats": [
+        {"at_s": 0, "action": "His fingers uncurl"},
+        {"at_s": 2, "action": "The silver key meets steel", "sfx": "a short bright chime"},
+        {"at_s": 4, "action": "The key stops vibrating"}
+      ],
+      "exit_state": "the key lying still beneath his thumb"
+    }
+  ]
+}

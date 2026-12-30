@@ -1,0 +1,57 @@
+{
+  "schema": "dramake.storyboard-profiles.v1",
+  "as_of": "2026-12-30",
+  "scope": "Offline planning presets. Recheck the selected endpoint before generation.",
+  "profiles": {
+    "seedance-2.6": {
+      "name": "Seedance 2.6",
+      "duration_s": [4, 30],
+      "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"],
+      "modes": ["t2v", "first_frame", "first_last_frame", "r2v"],
+      "frame_ratio": "adaptive",
+      "reference_max": {"image": 30, "video": 10, "audio": 10},
+      "reference_seconds": {"video": [2, 30], "audio": [2, 30]},
+      "audio": [true, false],
+      "prompt": "{subject} | {duration}s, {ratio}. Bind identity, motion and voice separately. {bindings} Begin with {entry}. {camera}. {beats} End with {exit}. {sound} Keep listeners silent and match each speaking mouth to its voice."
+    },
+    "seedance-2.6-flash": {
+      "name": "Seedance 2.6 Flash",
+      "duration_s": [4, 30],
+      "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"],
+      "modes": ["t2v", "first_frame", "first_last_frame", "r2v"],
+      "frame_ratio": "adaptive",
+      "reference_max": {"image": 10, "video": 5, "audio": 5},
+      "reference_seconds": {"video": [2, 30], "audio": [2, 30]},
+      "audio": [true, false],
+      "prompt": "{duration}s {ratio} rehearsal. {subject}. {bindings} One camera move, {camera}. From {entry}. {beats} Hold on {exit}. {sound} Keep each voice with its speaker. No extra cuts."
+    },
+    "wan-3.0": {
+      "name": "Wan 3.0",
+      "duration_s": [5, 30],
+      "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"],
+      "modes": ["t2v", "first_frame", "first_last_frame", "r2v"],
+      "reference_max": {"image": 10, "video": 5, "audio": 5},
+      "reference_seconds": {"video": [1, 15], "audio": [1, 15]},
+      "video_plus_output_s": 30,
+      "audio": [true, false],
+      "prompt": "{duration}s {ratio} continuous performance. {subject}. {bindings} Opening composition: {entry}. {camera}. {beats} Re-anchor wardrobe and prop ownership at the last beat. Finish on {exit}. {sound}"
+    },
+    "kling-4.5": {
+      "name": "Kling 4.5",
+      "duration_s": [10, 45],
+      "aspect_ratios": ["16:9", "9:16", "1:1"],
+      "modes": ["t2v", "first_frame", "first_last_frame"],
+      "audio": [true],
+      "prompt": "{duration}s {ratio}. {subject}. {bindings} Opening pose: {entry}. Follow the same axis with {camera}. {beats} Preserve contact and momentum through the move. Last pose: {exit}. No jump cut or dissolve. {sound}"
+    },
+    "minimax-h3": {
+      "name": "MiniMax H3",
+      "duration_s": [2, 15],
+      "generate_min_s": 4,
+      "aspect_ratios": ["16:9", "9:16"],
+      "modes": ["t2v", "first_frame", "first_last_frame"],
+      "audio": [true],
+      "prompt": "{duration}s {ratio} audiovisual insert. {subject}. {bindings} Start on {entry}. {camera}. {beats} Match consonants and each contact sound to the visible action. Hold {exit} through the sound tail. {sound}"
+    }
+  }
+}

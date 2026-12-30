@@ -22,8 +22,8 @@
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.3.0-2563eb?style=flat-square" alt="Skill v1.3.0"></a>
-  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-6_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 6 Tools Zero-Dep"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.4.0-2563eb?style=flat-square" alt="Skill v1.4.0"></a>
+  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-7_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 7 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111827?style=flat-square" alt="MIT License"></a>
@@ -44,6 +44,8 @@
 > Dramake は単なるプロンプト集ではありません。物語設計、キャラクター・小道具の正典管理、空間ブロッキング、モデルルーティング、音声、コスト管理、低品質出力を防ぐ QA、そして NLE 納品までを一本の追跡可能な制作ラインに統合し、「バラバラな動画クリップの寄せ集め」ではなく「一本の作品」に仕上げます。
 
 **Claude Code**、**OpenAI Codex**、**Cursor**、**OpenClaw**、**WorkBuddy** など、`SKILL.md` / Agent Skills や stdio MCP に対応したあらゆるクライアントで利用可能。TikTok、YouTube Shorts、Douyin、紅果短劇、Instagram Reels、Bilibili に向け、実写ドラマ・単発ショート・アンソロジー・連続ドラマ・ペット・アニメ／モーションコミック・ブランド動画まで幅広く対応します。利用するプラットフォーム、API、MCP、モデルは常にユーザー自身が選択します。
+
+Seedance 2.6 と Flash、Wan 3.0、Kling 4.5、MiniMax H3 の[絵コンテ設定](skills/dramake/references/en/model-storyboards.md)を確認できます。[修正パッチ](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch)はコピーに適用して再検証します。
 
 <a id="quick-try"></a>
 
@@ -126,6 +128,8 @@ Skill 互換性は特定の有料サービスへのロックインを意味し�
 |---|---|---|
 | **`init_project.py`** · `init_project` | 作業規模（`script` / `pack` / `full`）に応じた構成を生成し、`deliverables/` と内部 `qa/` を分離、`--clean-script` で検品表を除去 | `python3 scripts/init_project.py my-drama --scope pack --lang en --clean-deliverable` |
 | **`validate_plan.py`** · `validate_plan` | 13 種の制作 CSV を横断検証。`--delivery` でローカル素材、採択区間、速度・ディゾルブ計算、`output_sha256` を厳密チェック | `python3 scripts/validate_plan.py --delivery --timeline skills/dramake/assets/examples/edit-handoff/edit-timeline.csv --jobs skills/dramake/assets/examples/edit-handoff/generation-jobs.csv --candidates skills/dramake/assets/examples/edit-handoff/candidate-scorecard.csv` |
+| **`validate_plan.py`** · `validate_plan` | 時間指定のプロンプトを生成して制約を確認。 | `python3 scripts/validate_plan.py --model-shots skills/dramake/assets/examples/model-shots.json --report-json -` |
+| **`validate_plan.py`** · `continuity_patch` | 各カットの修正案を出力。矛盾のある例は終了コード 1。 | `python3 scripts/validate_plan.py --continuity-bible skills/dramake/assets/examples/continuity-conflicts.json --continuity-patch output/repair.json` |
 | **`estimate_cost.py`** · `estimate_cost` | 有料生成を実行する前に `cost-plan.csv` から最小・想定・上限のリクエスト数と予算をオフライン試算 | `python3 scripts/estimate_cost.py skills/dramake/assets/templates/cost-plan.csv` |
 | **`render_roughcut.py`** · `render_roughcut` | `--out-dir` 1 コマンドで `roughcut.mp4`、スマホ枠 `storyboard.html`、`edit.edl`、`jianying/`、`shot-manifest.json` v1.0 を一括生成 | `python3 scripts/render_roughcut.py --timeline examples/quick-try/edit-timeline.csv --out-dir /tmp/dramake-try` |
 | **`check_export.py`** · `check_export` | 公開前チェック：回転・SAR を考慮した縦横比、音声トラック有無、UTF-8 SRT 範囲、PySceneDetect のカット点照合 | `python3 scripts/check_export.py examples/last-letter/media/last-letter.mp4 --layout portrait --require-audio --srt skills/dramake/assets/examples/last-letter/last-letter.en.srt --scene-list skills/dramake/assets/examples/last-letter/scenes.csv --edit-timeline skills/dramake/assets/examples/last-letter/edit-timeline.csv` |
@@ -183,7 +187,7 @@ Dramake は **Open AI Video Suite** 最後のピースである `dramake-mcp` �
 
 | スイート内リポジトリ | MCP サーバー | 起動コマンド | 制作ループ内の役割 |
 |---|---|---|---|
-| **Dramake**（本リポジトリ） | **[`dramake-mcp`](mcp/README.md)**（[`server.json`](mcp/server.json)） | `python3 mcp/dramake_mcp.py` | 外部依存ゼロ 6 ツール：初期化、13 CSV / `--delivery` 検証、予算計算、仮編集・スマホ審片・剪映・EDL・`shot-manifest.json` v1.0 |
+| **Dramake**（本リポジトリ） | **[`dramake-mcp`](mcp/README.md)**（[`server.json`](mcp/server.json)） | `python3 mcp/dramake_mcp.py` | 外部依存ゼロ 7 ツール：初期化、13 CSV / `--delivery` 検証、予算計算、仮編集・スマホ審片・剪映・EDL・`shot-manifest.json` v1.0 |
 | **[ClipForge](https://github.com/xixihhhh/clipforge)** | `clipforge-mcp v0.3.2` | `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp` | API キー不要の素材/TTS 仮合成、商品固定コマース動画、N×M A/B バリエーション量産 |
 | **[HotClip](https://github.com/xixihhhh/hotclip)** | `hotclip-mcp v0.39.0` | `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz` | ローカル ASR 文字起こし、見どころ自動抽出、9:16 縦型リフレーム＆編集可能バイリンガル SRT |
 

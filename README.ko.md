@@ -22,8 +22,8 @@
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.3.0-2563eb?style=flat-square" alt="Skill v1.3.0"></a>
-  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-6_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 6 Tools Zero-Dep"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.4.0-2563eb?style=flat-square" alt="Skill v1.4.0"></a>
+  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-7_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 7 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111827?style=flat-square" alt="MIT License"></a>
@@ -44,6 +44,8 @@
 > Dramake는 단순한 프롬프트 모음이 아닙니다. 스토리, 인물·소품 바이블, 공간 동선, 모델 라우팅, 사운드, 예산 통제, 안티-슬롭(Anti-Slop) QA, 그리고 NLE 납품을 하나의 추적 가능한 제작 라인으로 묶어 서로 따로 노는 AI 클립이 아니라 진짜 한 편의 영상으로 완성합니다.
 
 **Claude Code**, **OpenAI Codex**, **Cursor**, **OpenClaw**, **WorkBuddy** 등 `SKILL.md` / Agent Skills 또는 stdio MCP를 지원하는 모든 클라이언트에서 바로 작동합니다. TikTok, YouTube Shorts, Instagram Reels, Douyin, 훙궈 숏드라마, Bilibili 등에서 실사 드라마·단편·옴니버스·연재 숏드라마·반려동물·애니/모션코믹·브랜드 영상까지 폭넓게 지원하며, 플랫폼·API·MCP·모델 선택권은 항상 사용자에게 있습니다.
+
+Seedance 2.6 및 Flash, Wan 3.0, Kling 4.5, MiniMax H3의 [스토리보드 설정](skills/dramake/references/en/model-storyboards.md)을 확인하세요. [수정 패치](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch)를 사본에 적용하고 다시 검사할 수 있습니다.
 
 <a id="quick-try"></a>
 
@@ -120,12 +122,14 @@ Skill 호환성은 특정 유료 플랫폼 종속을 의미하지 않습니다. 
 
 ## 오프라인 제작 툴체인 & 제로 의존성 MCP 서버
 
-6개 스크립트 모두 Python 3 표준 라이브러리(영상 검사/렌더링은 로컬 FFmpeg/ffprobe)만으로 실행되며 **클라우드 API 키가 필요 없습니다**. 동일한 6개 도구를 **[`dramake-mcp`](mcp/README.md)** (`python3 mcp/dramake_mcp.py`, 외부 pip 패키지 0개)에서 표준 stdio JSON-RPC 2.0으로 바로 호출할 수 있습니다:
+6개 스크립트 모두 Python 3 표준 라이브러리(영상 검사/렌더링은 로컬 FFmpeg/ffprobe)만으로 실행되며 **클라우드 API 키가 필요 없습니다**. 7개 도구를 **[`dramake-mcp`](mcp/README.md)** (`python3 mcp/dramake_mcp.py`, 외부 pip 패키지 0개)에서 표준 stdio JSON-RPC 2.0으로 바로 호출할 수 있습니다:
 
 | CLI 스크립트 & MCP 도구 | 기능 | 바로 실행 명령 |
 |---|---|---|
 | **`init_project.py`** · `init_project` | 작업 범위(`script` / `pack` / `full`)에 맞는 프로젝트 뼈대 생성, `deliverables/`와 내부 `qa/` 분리, `--clean-script`로 검수표 제거 | `python3 scripts/init_project.py my-drama --scope pack --lang en --clean-deliverable` |
 | **`validate_plan.py`** · `validate_plan` | 13개 제작 CSV 교차 검증 + `--delivery` 로컬 미디어·채택 구간·배속·페어 디졸브·`output_sha256` 무결성 검증 | `python3 scripts/validate_plan.py --delivery --timeline skills/dramake/assets/examples/edit-handoff/edit-timeline.csv --jobs skills/dramake/assets/examples/edit-handoff/generation-jobs.csv --candidates skills/dramake/assets/examples/edit-handoff/candidate-scorecard.csv` |
+| **`validate_plan.py`** · `validate_plan` | 모델별 제한을 검사하고 시간대별 프롬프트를 만듭니다. | `python3 scripts/validate_plan.py --model-shots skills/dramake/assets/examples/model-shots.json --report-json -` |
+| **`validate_plan.py`** · `continuity_patch` | 장면별 수정안을 생성합니다. 오류 예제는 종료 코드 1을 반환합니다. | `python3 scripts/validate_plan.py --continuity-bible skills/dramake/assets/examples/continuity-conflicts.json --continuity-patch output/repair.json` |
 | **`estimate_cost.py`** · `estimate_cost` | 유료 호출 전 `cost-plan.csv` 기반 최소·예상·상한 요청 수 및 비용 오프라인 산출 | `python3 scripts/estimate_cost.py skills/dramake/assets/templates/cost-plan.csv` |
 | **`render_roughcut.py`** · `render_roughcut` | `--out-dir` 한 번으로 `roughcut.mp4`, 폰 프레임 `storyboard.html`, `edit.edl`, `jianying/`, `shot-manifest.json` v1.0 일괄 생성 | `python3 scripts/render_roughcut.py --timeline examples/quick-try/edit-timeline.csv --out-dir /tmp/dramake-try` |
 | **`check_export.py`** · `check_export` | 공개 전 기술 검수: 회전/SAR 반영 화면 방향, 필수 오디오, UTF-8 SRT 범위, PySceneDetect 하드컷 대조 | `python3 scripts/check_export.py examples/last-letter/media/last-letter.mp4 --layout portrait --require-audio --srt skills/dramake/assets/examples/last-letter/last-letter.en.srt --scene-list skills/dramake/assets/examples/last-letter/scenes.csv --edit-timeline skills/dramake/assets/examples/last-letter/edit-timeline.csv` |
@@ -183,7 +187,7 @@ Dramake는 `dramake-mcp`를 더해 **Open AI Video Suite** 3개 저장소 MCP �
 
 | 스위트 저장소 | MCP 서버 | 실행 명령 | 제작 플라이휠 내 역할 |
 |---|---|---|---|
-| **Dramake** (본 저장소) | **[`dramake-mcp`](mcp/README.md)** ([`server.json`](mcp/server.json)) | `python3 mcp/dramake_mcp.py` | 외부 의존성 0개 6대 로컬 도구: 초기화, 13 CSV/`--delivery` 검증, 비용 추산, 가편집/폰 프레임/CapCut/EDL & `shot-manifest.json` v1.0 |
+| **Dramake** (본 저장소) | **[`dramake-mcp`](mcp/README.md)** ([`server.json`](mcp/server.json)) | `python3 mcp/dramake_mcp.py` | 외부 의존성 0개 7대 로컬 도구: 초기화, 13 CSV/`--delivery` 검증, 비용 추산, 가편집/폰 프레임/CapCut/EDL & `shot-manifest.json` v1.0 |
 | **[ClipForge](https://github.com/xixihhhh/clipforge)** | `clipforge-mcp v0.3.2` | `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp` | 키리스 스톡/TTS 합성, 상품 고정 커머스 스토리, 자막 & N×M A/B 변형 매트릭스 |
 | **[HotClip](https://github.com/xixihhhh/hotclip)** | `hotclip-mcp v0.39.0` | `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz` | 로컬 ASR 자막 추출, 하이라이트 슬라이싱, 9:16 리프레이밍 & 편집 가능 이중 언어 SRT |
 

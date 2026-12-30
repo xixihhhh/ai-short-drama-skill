@@ -41,7 +41,8 @@
           "shot_id": "E01", "start_s": 1.6, "end_s": 3.4, "text": "Keep the key until dawn."
         },
         {
-          "dialogue_id": "ep01.reply", "character_id": "jin", "speaker_id": "voice-jin",
+          "dialogue_id": "ep01.reply", "approved_dialogue_id": "ep01.reply",
+          "character_id": "jin", "speaker_id": "voice-jin",
           "shot_id": "E03", "start_s": 5.5, "end_s": 7, "text": "I promise."
         }
       ]

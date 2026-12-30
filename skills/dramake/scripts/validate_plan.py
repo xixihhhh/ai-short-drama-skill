@@ -11,7 +11,8 @@ import re
 import unicodedata
 from pathlib import Path
 
-from continuity_bible import markdown, validate_bible
+from continuity_bible import check_bible, load_json, markdown
+from model_shots import check_model_shots, model_markdown
 from timeline_delivery import validate_delivery
 
 
@@ -698,7 +699,11 @@ def validate_cross_files(args: argparse.Namespace) -> list[str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--continuity-bible", type=Path, help="multi-episode script and storyboard JSON")
-    parser.add_argument("--report-json", "--json-report", type=Path, help="continuity report file or - for stdout")
+    parser.add_argument("--continuity-patch", "--patch-json", type=Path, help="write proposed field edits or - for stdout")
+    parser.add_argument("--apply-patch", type=Path, help="recheck a reviewed continuity patch against its source")
+    parser.add_argument("--patched-bible", type=Path, help="new file for the revalidated bible, never the original")
+    parser.add_argument("--model-shots", type=Path, help="offline model storyboard JSON with timed beats")
+    parser.add_argument("--report-json", "--json-report", type=Path, help="validation report file or - for stdout")
     parser.add_argument("--report-markdown", "--markdown-report", type=Path, help="Markdown report file or - for stdout")
     parser.add_argument("--continuity", type=Path)
     parser.add_argument("--block-manifest", type=Path)
@@ -720,12 +725,19 @@ def main() -> None:
         parser.error("--delivery requires --timeline, --jobs and --candidates")
     if args.media_root and not args.delivery:
         parser.error("--media-root requires --delivery")
-    reports = [p for p in (args.report_json, args.report_markdown) if p]
-    if reports and not args.continuity_bible:
-        parser.error("report outputs require --continuity-bible")
-    inputs = [p for k, p in vars(args).items() if isinstance(p, Path) and not k.startswith("report_")]
-    if len({p.resolve() for p in reports}) != len(reports) or any(
-            p.resolve() == source.resolve() for p in reports for source in inputs):
+    if (args.continuity_patch or args.apply_patch or args.patched_bible) and not args.continuity_bible:
+        parser.error("patches require --continuity-bible")
+    if bool(args.apply_patch) != bool(args.patched_bible) or args.patched_bible == Path("-"):
+        parser.error("use --apply-patch with --patched-bible NEW_FILE")
+    if args.apply_patch and args.continuity_patch:
+        parser.error("generate and apply patches in separate runs")
+    outputs = ("report_json", "report_markdown", "continuity_patch", "patched_bible")
+    reports = [getattr(args, key) for key in outputs if getattr(args, key)]
+    if reports and not (args.continuity_bible or args.model_shots):
+        parser.error("report outputs require --continuity-bible or --model-shots")
+    inputs = [p for k, p in vars(args).items() if isinstance(p, Path) and k not in outputs]
+    if any(p.resolve() == other.resolve() or (p.exists() and other.exists() and p.samefile(other))
+           for i, p in enumerate(reports) for other in inputs + reports[:i]):
         parser.error("use separate paths for reports and input files")
     errors: list[str] = []
     if args.continuity:
@@ -762,14 +774,39 @@ def main() -> None:
         jobs, _ = read_csv(args.jobs, JOBS_REQUIRED)
         reviews, _ = read_csv(args.candidates, CANDIDATE_REQUIRED)
         errors += validate_delivery(events, jobs, reviews, args.media_root or args.timeline.parent)
-    if args.continuity_bible:
-        report = validate_bible(args.continuity_bible)
+    if args.continuity_bible or args.model_shots:
+        model = check_model_shots(args.model_shots) if args.model_shots else None
+        if args.continuity_bible:
+            try:
+                patch = load_json(args.apply_patch) if args.apply_patch else None
+                if args.apply_patch and not isinstance(patch, dict):
+                    raise ValueError("Expected a continuity patch object")
+                bible, report = check_bible(args.continuity_bible, patch)
+            except (OSError, ValueError, RecursionError) as error:
+                parser.error(str(error))
+            if model:
+                report["model_report"] = model
+                report["issues"].extend(model["issues"])
+        else:
+            report = model
         for error in errors:
             report["issues"].append({"code": "manifest", "message": error})
         report["summary"]["conflicts"] = len(report["issues"])
         report["ok"] = not report["issues"]
+        summary = markdown(report) if args.continuity_bible else ""
+        if model:
+            summary += model_markdown(model)
+        if args.patched_bible and report["ok"]:
+            try:
+                args.patched_bible.parent.mkdir(parents=True, exist_ok=True)
+                with args.patched_bible.open("x", encoding="utf-8") as out:
+                    json.dump(bible, out, ensure_ascii=False, indent=2)
+                    out.write("\n")
+            except OSError as error:
+                parser.error(f"Cannot create patched bible: {error}")
         for path, body in ((args.report_json, json.dumps(report, ensure_ascii=False, indent=2) + "\n"),
-                           (args.report_markdown, markdown(report))):
+                           (args.report_markdown, summary),
+                           (args.continuity_patch, json.dumps(report.get("continuity_patch"), ensure_ascii=False, indent=2) + "\n")):
             if path == Path("-"):
                 print(body, end="")
             elif path:
@@ -779,7 +816,7 @@ def main() -> None:
                 except OSError as error:
                     parser.error(f"Cannot write report: {error}")
         if Path("-") not in reports:
-            print(markdown(report), end="")
+            print(summary, end="")
         raise SystemExit(0 if report["ok"] else 1)
     if errors:
         print("\n".join(errors))

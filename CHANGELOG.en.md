@@ -2,6 +2,12 @@
 
 [简体中文](CHANGELOG.md)
 
+## 1.4.0 - 2026-12-30
+
+- Compile timed storyboard prompts for Seedance 2.6 and Flash, Wan 3.0, Kling 4.5 and MiniMax H3. Check duration, frame controls, audio and reference combinations offline.
+- Review `continuity_patch` field edits in CLI and MCP reports. Apply a reviewed proposal to a separate copy and recheck it. The new MCP tool works entirely in memory.
+- Try six mistakes in the [two-episode lab](https://xixihhhh.github.io/ai-short-drama-skill/continuity-lab.html), copy repair instructions and download a CLI-compatible patch.
+
 ## 1.3.0 - 2026-12-27
 
 - Check a timed series script and storyboard together. JSON and Markdown reports identify unexplained changes in costumes, injuries, prop state or ownership, speaker assignments and timing.

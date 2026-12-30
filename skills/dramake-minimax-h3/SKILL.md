@@ -4,7 +4,7 @@ description: Route 4–15 second high-motion hero inserts, impact shots, sensory
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.3.0
+  version: 1.4.0
   category: video-production
   tags: ai-video, minimax-h3, hero-insert, impact-shot, first-last-frame, model-routing
 ---
@@ -14,6 +14,8 @@ metadata:
 Use this skill to concentrate **Hero Insert** budget on short, high-impact audiovisual shots—hooks, collisions, rapid choreography, emotional close-ups, product reveals, or strict `first_frame` / `last_frame` bridges—using **MiniMax H3 / H3 Max** on any user-chosen execution surface. Fully self-contained for standalone use.
 
 ## When to Use MiniMax H3 / H3 Max
+
+Dramake plans 2–15s H3 inserts in 16:9 or 9:16 with native sound. For a 2–3s edit, generate at least 4s on standard H3 and trim the hold in post. Verify the minimum for other variants independently.
 
 - **4–15s high-motion hero inserts & sensory peaks** where flat wide coverage kills excitement.
 - **Strict `first_frame` / `last_frame` visual bridges** connecting two approved keyframes.

@@ -1,5 +1,7 @@
 # Model Router
 
+For the December 2026 planning ranges and executable Seedance 2.6, 2.6 Flash, Wan 3.0, Kling 4.5 and MiniMax H3 prompts, start with [Model storyboards](model-storyboards.md).
+
 Route from required capability first, then compare providers, price, queue time, and user preference. Names below describe tested model families; always inspect the current endpoint schema. A launch page describes the family; the live schema controls this exact request.
 
 ## Runtime capability resolver

@@ -1,12 +1,12 @@
 ---
 name: dramake
-description: For Codex, Claude Code, WorkBuddy, and other Agent Skills clients, turn an idea, story outline, manuscript, copy, screenplay, storyboard, or existing media into a coherent, publishable AI short drama or short film. Use for landscape or portrait content on Douyin, Hongguo Short Drama, WeChat Channels, Kuaishou, Bilibili, YouTube, and other channels; live action, standalone shorts, anthology episodes, serialized drama, pets, anthropomorphic fantasy, animation/motion comics, UGC, and branded narratives. Covers story diagnosis, scripting, storyboarding, character and recurring-prop consistency, Wan 3, Seedance 2.5/2.0/Fast, MiniMax H3, 15–30 second blocks, native dialogue, reference audio, dubbing, spend control, continuity editing, physical QA, and cold-viewer review. Especially useful for avoiding clip piles, random jumps, static talking heads, identity/wardrobe/prop drift, malformed text, wrong motion direction, penetration, flat observational camera, voice drift, music restarts, and confusing plots.
+description: For Codex, Claude Code, WorkBuddy, and other Agent Skills clients, turn an idea, story outline, manuscript, copy, screenplay, storyboard, or existing media into a coherent, publishable AI short drama or short film. Use for landscape or portrait content on Douyin, Hongguo Short Drama, WeChat Channels, Kuaishou, Bilibili, YouTube, and other channels; live action, standalone shorts, anthology episodes, serialized drama, pets, anthropomorphic fantasy, animation/motion comics, UGC, and branded narratives. Covers story diagnosis, scripting, storyboarding, character and recurring-prop consistency, Wan 3, Seedance 2.6/Flash, Kling 4.5, MiniMax H3, 15–30 second blocks, native dialogue, reference audio, dubbing, spend control, continuity editing, physical QA, and cold-viewer review. Especially useful for avoiding clip piles, random jumps, static talking heads, identity/wardrobe/prop drift, malformed text, wrong motion direction, penetration, flat observational camera, voice drift, music restarts, and confusing plots.
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.3.0
+  version: 1.4.0
   category: video-production
-  tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, wan-3, seedance, minimax-h3, kling-3-omni
+  tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, wan-3, seedance, minimax-h3, kling-3-omni, kling-4.5
 ---
 
 # Dramake
@@ -193,6 +193,8 @@ Treat a new location, time, or core spatial relationship as a scene boundary. Re
 
 Use [model-router.md](references/en/model-router.md). Re-check the provider's current documentation before submitting.
 
+Use the [2026 storyboard presets](references/en/model-storyboards.md) for Seedance 2.6, 2.6 Flash, Wan 3.0, Kling 4.5 or MiniMax H3. Run `python3 scripts/validate_plan.py --model-shots assets/examples/model-shots.json --report-json -` and resolve shot length, framing, reference and audio errors before previewing a request.
+
 General routing:
 
 - **Wan 3-class 30s generation:** long narrative blocks, reference-driven multi-character native dialogue, fewer external joins, and 720p economy/balanced work. Choose mixed R2V or strict frame locking—not both—and check character/voice binding plus late-block drift.
@@ -281,7 +283,7 @@ For multiple candidates, pass binary MUST-HIT gates before using [candidate-scor
 
 For final assembly, read [editing-delivery-and-release.md](references/en/editing-delivery-and-release.md) and use [edit-timeline.csv](assets/templates/edit-timeline.csv) to place only accepted usable ranges, normalize working and delivery formats, retain editable caption/title layers and audio stems, and check missing media, timeline gaps, black/frozen/duplicate frames, loudness, safe areas, and landscape/portrait versions. Generated is not edited; uploaded is not released.
 
-For episodic scripts, run `python3 scripts/validate_plan.py --continuity-bible assets/examples/continuity-bible.json` with your own observations. Review changes to wardrobe, injuries, props, speakers and timing before exporting `dialogues.v1.json`. Follow [Episode continuity and localization](references/en/episode-continuity.md) to retain each utterance across cuts and languages.
+For episodic scripts, run `python3 scripts/validate_plan.py --continuity-bible assets/examples/continuity-bible.json` with your own observations. Review each shot in `continuity_patch` and use `--apply-patch` to recheck a copy before exporting `dialogues.v1.json`. Follow [Episode continuity and localization](references/en/episode-continuity.md) to retain each utterance across cuts and languages.
 
 For reference review, use `python3 scripts/reference_frames.py sheets` for paged timecodes including the first and final frames. For media handoff, use `python3 scripts/validate_plan.py --delivery` to verify approved source ranges against the edit. A runnable example is in `assets/examples/edit-handoff/`.
 

@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.en.md)
 
+## 1.4.0 - 2026-12-30
+
+- 新增 Seedance 2.6 和 Flash、Wan 3.0、Kling 4.5、MiniMax H3 的分镜提示词模板，离线检查时长、画幅、首尾帧、参考素材和原生音画。
+- CLI 与 MCP 产出逐字段的 `continuity_patch` 和单镜修复指令，审阅后在副本上应用并复验。新增 MCP 工具只在内存里处理副本。
+- [两集互动页](https://xixihhhh.github.io/ai-short-drama-skill/continuity-lab.html?lang=zh)支持六种穿帮，可复制修复指令、下载补丁或直接应用复验。
+
 ## 1.3.0 - 2026-12-27
 
 - 跨集核对剧本和分镜，输出 JSON 与 Markdown 报告，定位服装、伤痕、道具状态与归属、说话人和时间线冲突。

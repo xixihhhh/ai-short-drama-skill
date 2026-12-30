@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-dependency MCP stdio JSON-RPC 2.0 server for Dramake's 6 deterministic offline tools.
+"""Zero-dependency MCP stdio JSON-RPC 2.0 server for Dramake's 7 deterministic offline tools.
 
 Requires only Python 3.9+/3.10+ stdlib (plus local FFmpeg/ffprobe for media tools).
 Delegates 100% of execution directly to skills/dramake/scripts/ without duplicating logic.
@@ -19,11 +19,15 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = REPO_ROOT / "skills" / "dramake" / "scripts"
+sys.path.insert(0, str(SCRIPTS_DIR))
+from continuity_bible import check_bible, markdown
+
 SERVER_NAME = "dramake-mcp"
 SUPPORTED_PROTOCOLS = ("2025-03-26", "2024-11-05")
 DEFAULT_PROTOCOL = "2024-11-05"
 
 MANIFEST_FLAGS: tuple[tuple[str, str, str], ...] = (
+    ("model_shots", "--model-shots", "model-shots.json"),
     ("continuity_bible", "--continuity-bible", "continuity-bible.json"),
     ("continuity", "--continuity", "continuity-ledger.csv"),
     ("block_manifest", "--block-manifest", "block-manifest.csv"),
@@ -47,7 +51,7 @@ def _read_server_version() -> str:
         match = re.search(r"(?m)^\s*version:\s*(.+?)\s*$", skill_md.read_text(encoding="utf-8"))
         if match:
             return match.group(1).strip()
-    return "1.3.0"
+    return "1.4.0"
 
 
 SERVER_VERSION = _read_server_version()
@@ -121,7 +125,8 @@ TOOLS: list[dict[str, Any]] = [
             "Validate Dramake's 13 production CSV manifests (continuity, blocks, shots, voice bible, "
             "audio continuity, cost, coverage, spend, jobs, spatial, story memory, candidate scorecard, "
             "edit timeline), optional local delivery checks and multi-episode continuity. "
-            "Return JSON and Markdown findings for wardrobe, injuries, props, speakers and timing."
+            "Return model-specific storyboard prompts and boundary checks, plus a continuity_patch "
+            "for wardrobe, injuries, props, speakers and timing."
         ),
         "annotations": {
             "readOnlyHint": True,
@@ -137,6 +142,7 @@ TOOLS: list[dict[str, Any]] = [
                     "description": "Optional directory to auto-discover standard Dramake CSV manifests.",
                 },
                 "continuity_bible": {"type": "string", "description": "Multi-episode continuity-bible.json path."},
+                "model_shots": {"type": "string", "description": "Local dramake.model-shots.v1 JSON path."},
                 "continuity": {"type": "string", "description": "Path to continuity-ledger.csv."},
                 "block_manifest": {"type": "string", "description": "Path to block-manifest.csv."},
                 "shot_plan": {"type": "string", "description": "Path to shot-plan.csv."},
@@ -160,6 +166,24 @@ TOOLS: list[dict[str, Any]] = [
                     "description": "Optional base directory for relative media paths (requires delivery=true).",
                 },
             },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "continuity_patch",
+        "description": (
+            "Preview exact per-shot edits. Pass the returned patch unchanged to apply in memory and "
+            "recheck the episode bible. Returns patched_bible only after a clean check. Never writes files."
+        ),
+        "annotations": {"readOnlyHint": True, "destructiveHint": False,
+                        "idempotentHint": True, "openWorldHint": False},
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "continuity_bible": {"type": "string", "description": "Local continuity-bible.json path."},
+                "patch": {"type": "object", "description": "Reviewed dramake.continuity-patch.v1 object."},
+            },
+            "required": ["continuity_bible"],
             "additionalProperties": False,
         },
     },
@@ -450,7 +474,8 @@ def _handle_validate_plan(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
     if "media_root" in args and args["media_root"] is not None:
         argv.extend(["--media-root", str(_resolve_input_path(_check_clean_str(args["media_root"], "media_root")))])
 
-    if "continuity_bible" in resolved:
+    structured = "continuity_bible" in resolved or "model_shots" in resolved
+    if structured:
         argv.extend(["--report-json", "-"])
     proc = _run_script("validate_plan.py", argv)
     error_lines = [line for line in (proc.stdout + "\n" + proc.stderr).splitlines() if line.strip()] if proc.returncode != 0 else []
@@ -463,16 +488,30 @@ def _handle_validate_plan(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
         "stderr": proc.stderr.strip(),
         "errors": error_lines,
     }
-    if "continuity_bible" in resolved and proc.stdout.strip():
-        if str(SCRIPTS_DIR) not in sys.path:
-            sys.path.insert(0, str(SCRIPTS_DIR))
-        from continuity_bible import markdown
+    if structured and proc.stdout.strip():
         report = json.loads(proc.stdout)
-        payload["continuity_report"] = report
-        payload["continuity_markdown"] = markdown(report)
-        payload["stdout"] = "Continuity validation passed" if report["ok"] else "Continuity conflicts found"
+        if "continuity_bible" in resolved:
+            payload["continuity_report"] = report
+            payload["continuity_markdown"] = markdown(report)
+            payload["continuity_patch"] = report["continuity_patch"]
+        if "model_shots" in resolved:
+            payload["model_report"] = report.get("model_report", report)
+        payload["stdout"] = "Plan validation passed" if report["ok"] else "Plan conflicts found"
         payload["errors"] = [issue["message"] for issue in report["issues"]]
     return proc.returncode == 0, payload
+
+
+def _handle_continuity_patch(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
+    source = _resolve_input_path(_check_clean_str(args.get("continuity_bible"), "continuity_bible"))
+    if args.keys() - {"continuity_bible", "patch"} or ("patch" in args and not isinstance(args["patch"], dict)):
+        raise ValueError("Use continuity_bible with an optional reviewed patch object.")
+    bible, report = check_bible(source, args.get("patch"))
+    patch = report["continuity_patch"]
+    ok = not patch["unresolved"]
+    payload = {"ok": ok, "continuity_report": report, "continuity_patch": patch}
+    if "patch" in args:
+        payload["patched_bible"] = bible
+    return ok, payload
 
 
 def _handle_estimate_cost(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
@@ -630,6 +669,7 @@ def _handle_reference_frames(args: dict[str, Any]) -> tuple[bool, dict[str, Any]
 HANDLERS = {
     "init_project": _handle_init_project,
     "validate_plan": _handle_validate_plan,
+    "continuity_patch": _handle_continuity_patch,
     "estimate_cost": _handle_estimate_cost,
     "render_roughcut": _handle_render_roughcut,
     "check_export": _handle_check_export,
@@ -722,7 +762,7 @@ def handle_request(msg: dict[str, Any]) -> dict[str, Any] | None:
                 },
                 "instructions": (
                     "Dramake offline deterministic production MCP server (zero cloud API keys). "
-                    "Use init_project, validate_plan, estimate_cost, render_roughcut, check_export, "
+                    "Use init_project, validate_plan, continuity_patch, estimate_cost, render_roughcut, check_export, "
                     "and reference_frames to scaffold, verify, rough-cut, and QA AI short dramas."
                 ),
             },

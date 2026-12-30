@@ -34,14 +34,19 @@ class ContinuityLabTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node.js required to run the browser rules")
     def test_all_edits_match_cli_reports_and_exit_codes(self):
-        keys = ["owner", "coat", "scar", "duplicate"]
-        cases = [dict(zip(keys, flags)) for flags in itertools.product([False, True], repeat=4)]
+        keys = ["owner", "coat", "scar", "duplicate", "speaker", "timing"]
+        cases = [dict(zip(keys, flags)) for flags in itertools.product([False, True], repeat=len(keys))]
         probe = script("rules") + """
 const input = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
 console.log(JSON.stringify(input.cases.map(edits => {
   const bible = structuredClone(input.story);
   const report = checkEdit(bible, edits);
-  return {bible, report};
+  const patch = report.continuity_patch;
+  const fixed = patch.edits.length ? applyPatch(bible, patch) : bible;
+  const stale = structuredClone(patch);
+  if (stale.edits.length) stale.edits[0].after = 'tampered';
+  if (applyPatch(bible, stale)) throw Error("accepted a modified patch");
+  return {bible, report, fixed};
 })));
 """
         results = json.loads(subprocess.run(
@@ -58,4 +63,20 @@ console.log(JSON.stringify(input.cases.map(edits => {
                                          cwd=ROOT, capture_output=True, text=True)
                     self.assertEqual(cli.returncode, int(any(edits.values())), cli.stderr)
                     self.assertEqual(result["report"], json.loads(cli.stdout))
-                    self.assertEqual(len(result["report"]["issues"]), sum(edits.values()))
+                    extra = int(edits["speaker"] and not edits["timing"])
+                    self.assertEqual(len(result["report"]["issues"]), sum(edits.values()) + extra)
+                    patch = result["report"]["continuity_patch"]
+                    self.assertEqual(len(patch["edits"]), sum(edits.values()))
+                    self.assertEqual(result["fixed"], json.loads(script("story")))
+                    if patch["edits"]:
+                        sidecar = Path(tmp) / "patch.json"
+                        output = Path(tmp) / ("fixed-" + str(cases.index(edits)) + ".json")
+                        sidecar.write_text(json.dumps(patch), encoding="utf-8")
+                        proc = subprocess.run([sys.executable, "scripts/validate_plan.py",
+                                               "--continuity-bible", path, "--apply-patch", sidecar,
+                                               "--patched-bible", output, "--report-json", "-"],
+                                              cwd=ROOT, capture_output=True, text=True)
+                        self.assertEqual(proc.returncode, 0, proc.stderr)
+                        self.assertTrue(json.loads(proc.stdout)["ok"])
+                        self.assertEqual(json.loads(output.read_text()), result["fixed"])
+                        self.assertEqual(json.loads(path.read_text()), result["bible"])

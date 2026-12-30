@@ -26,6 +26,24 @@ Put visible facts under `characters` and `props` at shot entry. The same fields 
 
 If the envelope returns to Mei without a recorded handoff, the report names the episode, shot, expected owner, observed owner and last accepted change. Fix the relevant observation or add a documented change, then rerun. Exit status 1 indicates conflicts. Use `--report-json -` for machine-readable stdout. MCP `validate_plan` accepts `continuity_bible` or discovers `continuity-bible.json` via `project_dir`. It returns `continuity_report` and `continuity_markdown` inline. A pass checks declared facts only. Inspect the actual image and sound separately.
 
+## Review and apply a patch
+
+The [broken example](../../assets/examples/continuity-conflicts.json) changes Mei’s coat, injury, letter ownership, voice and starting shot. The first command deliberately exits 1 with five suggested edits. Review them before running the second command. It creates a new copy only if validation passes.
+
+```bash
+python3 scripts/validate_plan.py --continuity-bible assets/examples/continuity-conflicts.json \
+  --continuity-patch output/repair.json --report-json output/before.json
+
+python3 scripts/validate_plan.py --continuity-bible assets/examples/continuity-conflicts.json \
+  --apply-patch output/repair.json --patched-bible output/fixed.json --report-json -
+```
+
+Each entry in `continuity_patch.edits` identifies the episode, shot, dialogue ID where applicable, JSON Pointer path and proposed value. A `replace` includes the original value. An `add` fills a missing field. Send the `instruction` entries for one shot to Claude or Codex for a scoped revision. In MCP, call `continuity_patch` with `continuity_bible` to preview, then pass the returned object unchanged as `patch` alongside that path. A successful check returns `patched_bible` in memory. Neither call writes files.
+
+Recorded cast, prop handoffs and voice assignments take precedence. A missing storyboard voice is added without removing other permitted voices. A misplaced line keeps its times when a unique onset shot exists. An overrun can be clipped to the episode end. For overlapping lines by one speaker the later onset moves first if there is room. Check speech length and lip sync before delivery.
+
+Only a trusted `approved_dialogue_id` can restore a lost line ID. Ambiguous overlaps, disputed state changes and other remaining conflicts appear in `unresolved`. An unresolved conflict, a changed proposal or an existing destination stops application. Correct the source and regenerate the patch. The [interactive lab](https://xixihhhh.github.io/ai-short-drama-skill/continuity-lab.html) lets you download a broken bible and patch to recheck with the same commands.
+
 ## Keep one line across cuts
 
 `--output-manifest` and `--out-dir` also save `dialogues.v1.json`. Use `--output-dialogues PATH` to override its location or request only the dialogue table. `shot-manifest.json` embeds the same `cutbridge.dialogues.v1` table. The example's first line runs from 1.6 to 3.4 seconds. It has one ID and two subtitle fragments split at 2.5 seconds. Each fragment keeps the full text. The table stores integer microseconds, the original speaker and speed-adjusted source intervals. An `asset_id` column can supply a persistent asset reference. The fallback identifies the source URI, without proving an unchanged file.

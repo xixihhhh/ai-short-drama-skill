@@ -15,6 +15,7 @@ MCP_SERVER = ROOT / "mcp" / "dramake_mcp.py"
 EXPECTED_TOOLS = {
     "init_project",
     "validate_plan",
+    "continuity_patch",
     "estimate_cost",
     "render_roughcut",
     "check_export",
@@ -291,6 +292,20 @@ class DramakeMcpServerTests(unittest.TestCase):
                 self.assertFalse(failed["ok"])
                 self.assertEqual(failed["continuity_report"]["issues"][0]["code"], "injuries_mismatch")
                 self.assertIn("ep02", failed["continuity_markdown"])
+                patch = failed["continuity_patch"]
+                self.assertEqual(patch, failed["continuity_report"]["continuity_patch"])
+                self.assertEqual(len(patch["edits"]), 1)
+                preview = call("continuity_patch", continuity_bible=str(Path(tmp) / example.name))
+                self.assertEqual(preview["continuity_patch"], patch)
+                self.assertNotIn("patched_bible", preview)
+                fixed = call("continuity_patch", continuity_bible=str(Path(tmp) / example.name), patch=patch)
+                self.assertEqual(fixed["patched_bible"], json.loads(example.read_text()))
+                self.assertTrue(fixed["continuity_report"]["ok"])
+                patch["edits"][0]["after"] = ["other injury"]
+                self.assertFalse(call("continuity_patch", continuity_bible=str(Path(tmp) / example.name), patch=patch)["ok"])
+                self.assertEqual(json.loads((Path(tmp) / example.name).read_text()), broken)
+                model = call("validate_plan", model_shots=str(example.with_name("model-shots.json")))
+                self.assertEqual(len(model["model_report"]["prompts"]), 5)
                 self.assertEqual(len(list(Path(tmp).iterdir())), 1)  # readOnlyHint is accurate
                 output = Path(tmp) / "shot-manifest.json"
                 response = call("render_roughcut", timeline="examples/quick-try/edit-timeline.csv",

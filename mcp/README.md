@@ -4,12 +4,13 @@
 
 It is a **pure Python 3 stdlib** MCP stdio JSON-RPC 2.0 server (`mcp/dramake_mcp.py`, `0755`) with **zero third-party pip packages, zero cloud API keys, and zero telemetry**. Every tool directly delegates to Dramake's real offline scripts in `skills/dramake/scripts/` so CLI and MCP behavior stay 100% identical.
 
-## 6 Deterministic Tools
+## 7 Deterministic Tools
 
 | Tool | Backing Script | What It Does Offline |
 |---|---|---|
 | `init_project` | `skills/dramake/scripts/init_project.py` | Scaffolds `script` / `pack` / `full` project folders, isolates `deliverables/` from `qa/`, and strips QA tables (`clean_script`) |
-| `validate_plan` | `skills/dramake/scripts/validate_plan.py` | Cross-validates all 13 production CSVs (`project_dir` auto-discovery or explicit paths) plus `--delivery` SHA-256, speed & dissolve gates |
+| `validate_plan` | `skills/dramake/scripts/validate_plan.py` | Checks 13 CSVs, delivery, model-specific shot constraints and episode continuity. Includes proposed field edits on failure. |
+| `continuity_patch` | `skills/dramake/scripts/continuity_bible.py` | Previews edits and rechecks a corrected copy in memory. Leaves the input file untouched. |
 | `estimate_cost` | `skills/dramake/scripts/estimate_cost.py` | Computes best, expected, and capped request counts and spend from `cost-plan.csv` before any paid API call |
 | `render_roughcut` | `skills/dramake/scripts/render_roughcut.py` | One-shot `out_dir` bundle producing `roughcut.mp4`, zero-CDN phone-frame `storyboard.html`, `edit.edl`, `jianying/`, and `shot-manifest.json` v1.0 |
 | `check_export` | `skills/dramake/scripts/check_export.py` | Verifies exported video display orientation (rotation + SAR), required audio, UTF-8 SRT bounds, and PySceneDetect hard-cut parity |
@@ -31,6 +32,20 @@ Works out of the box with **Claude Code** (`.mcp.json`), **OpenAI Codex**, **Cur
 ```
 
 > Run from the repository root (or replace `"mcp/dramake_mcp.py"` with the absolute path to `mcp/dramake_mcp.py`). Media tools (`render_roughcut`, `check_export`, `reference_frames`, and `validate_plan` with `delivery: true`) require local `ffmpeg` and `ffprobe` on `PATH`.
+
+## Preview and recheck a repair
+
+Send the following arguments to `validate_plan`. The sample has five errors, so the tool sets `isError`. Its JSON response includes `continuity_patch`, the same object as `continuity_report.continuity_patch`.
+
+```json
+{"continuity_bible":"skills/dramake/assets/examples/continuity-conflicts.json"}
+```
+
+Call `continuity_patch` with the same arguments for a read-only preview. Review the `edits` and give each `instruction` to Claude or Codex for a targeted revision. To test the exact edits, call `continuity_patch` again with those arguments plus `patch` set to the returned object. A successful check returns the full `patched_bible` and `continuity_report.ok=true`. Save it separately if desired. A changed proposal or any `unresolved` conflict blocks application.
+
+Call `validate_plan` with `{"model_shots":"skills/dramake/assets/examples/model-shots.json"}` to compile five timed prompts. Review `model_report.issues` and `model_report.warnings` before using any prompt. The server never fetches reference media or submits jobs.
+
+For an optional integration test, run `uv run --with mcp==2.4.1 tests/mcp_sdk_smoke.py` from the repository root. The same test supports `mcp==1.30.0`. Both clients check the seven tools, the patch round trip, rejection of a modified proposal and the five presets.
 
 ## Check two episodes and export one
 

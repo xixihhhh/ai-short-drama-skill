@@ -24,8 +24,8 @@ A provider-neutral Agent Skill pack and zero-dependency local MCP server. Check 
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.3.0-2563eb?style=flat-square" alt="Skill v1.3.0"></a>
-  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-6_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 6 Tools Zero-Dep"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.4.0-2563eb?style=flat-square" alt="Skill v1.4.0"></a>
+  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-7_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 7 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111827?style=flat-square" alt="MIT License"></a>
@@ -46,6 +46,8 @@ A provider-neutral Agent Skill pack and zero-dependency local MCP server. Check 
 > Dramake is not a prompt pile. It puts story, character/prop canon, spatial blocking, model routing, sound, spend control, anti-slop QA, and NLE delivery into one traceable production line—so the result feels like a film instead of a pile of unrelated clips.
 
 Built for **Claude Code**, **OpenAI Codex**, **Cursor**, **OpenClaw**, **WorkBuddy**, and any client supporting `SKILL.md` / Agent Skills or MCP stdio servers. Works for Douyin, Hongguo Short Drama, TikTok, YouTube Shorts, WeChat Channels, Kuaishou, and Bilibili across live action, standalone shorts, anthology episodes, serialized drama, pets, anthropomorphic fantasy, animation/motion comics, UGC, and branded narratives. The user always chooses the execution platform, API, MCP server, and model surface.
+
+[Review five storyboard presets](skills/dramake/references/en/model-storyboards.md) for Seedance 2.6 and Flash, Wan 3.0, Kling 4.5 and MiniMax H3. [Repair a continuity error](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch) on a copy and recheck it offline.
 
 <a id="quick-try"></a>
 
@@ -124,12 +126,14 @@ Skill compatibility never locks you into one paid backend. Your agent connects t
 
 ## Offline Production Toolchain & Zero-Dep MCP Server
 
-Every script runs locally with Python 3 stdlib (plus FFmpeg/ffprobe for video inspection/rendering) and **zero cloud API keys**. All 6 tools are also exposed over standard stdio JSON-RPC 2.0 by **[`dramake-mcp`](mcp/README.md)** (`python3 mcp/dramake_mcp.py`, zero pip packages):
+Every script runs locally with Python 3 stdlib (plus FFmpeg/ffprobe for video inspection/rendering) and **zero cloud API keys**. All 7 tools are also exposed over standard stdio JSON-RPC 2.0 by **[`dramake-mcp`](mcp/README.md)** (`python3 mcp/dramake_mcp.py`, zero pip packages):
 
 | CLI Script & MCP Tool | Purpose | Runnable Command |
 |---|---|---|
 | **`init_project.py`** · `init_project` | Scaffolds scope-matched templates (`script`, `pack`, `full`), separates `deliverables/` from internal `qa/`, and strips QA tables (`--clean-script`) | `python3 scripts/init_project.py my-drama --scope pack --lang en --clean-deliverable` |
 | **`validate_plan.py`** · `validate_plan` | Cross-file validator across all 13 CSV manifests plus `--delivery` local media, accepted-range, speed, paired-dissolve, and `output_sha256` verification | `python3 scripts/validate_plan.py --delivery --timeline skills/dramake/assets/examples/edit-handoff/edit-timeline.csv --jobs skills/dramake/assets/examples/edit-handoff/generation-jobs.csv --candidates skills/dramake/assets/examples/edit-handoff/candidate-scorecard.csv` |
+| **`validate_plan.py`** · `validate_plan` | Compile timed prompts and check shot limits. | `python3 scripts/validate_plan.py --model-shots skills/dramake/assets/examples/model-shots.json --report-json -` |
+| **`validate_plan.py`** · `continuity_patch` | Propose field edits for a single shot. The broken sample exits 1. | `python3 scripts/validate_plan.py --continuity-bible skills/dramake/assets/examples/continuity-conflicts.json --continuity-patch output/repair.json` |
 | **`estimate_cost.py`** · `estimate_cost` | Computes best, expected, and capped request counts and spend from `cost-plan.csv` before any paid call | `python3 scripts/estimate_cost.py skills/dramake/assets/templates/cost-plan.csv` |
 | **`render_roughcut.py`** · `render_roughcut` | One-shot `--out-dir` builder producing `roughcut.mp4`, offline phone-frame `storyboard.html` (safe zones + Agent revision prompt), `edit.edl`, `jianying/`, and unified `shot-manifest.json` v1.0 | `python3 scripts/render_roughcut.py --timeline examples/quick-try/edit-timeline.csv --out-dir /tmp/dramake-try` |
 | **`check_export.py`** · `check_export` | Pre-release export gate verifying display orientation (rotation + SAR), required audio, UTF-8 SRT timing, and PySceneDetect hard-cut diff | `python3 scripts/check_export.py examples/last-letter/media/last-letter.mp4 --layout portrait --require-audio --srt skills/dramake/assets/examples/last-letter/last-letter.en.srt --scene-list skills/dramake/assets/examples/last-letter/scenes.csv --edit-timeline skills/dramake/assets/examples/last-letter/edit-timeline.csv` |
@@ -187,7 +191,7 @@ Dramake completes the **Open AI Video Suite** three-repo MCP triangle—connecti
 
 | Suite Repo | MCP Server | Launch Command | Role in the Flywheel |
 |---|---|---|---|
-| **Dramake** (this repo) | **[`dramake-mcp`](mcp/README.md)** ([`server.json`](mcp/server.json)) | `python3 mcp/dramake_mcp.py` | Zero-dep 6-tool local server: scaffolding, 13-CSV/`--delivery` QA, cost cap, rough-cut/phone-frame/Jianying/EDL & `shot-manifest.json` v1.0 |
+| **Dramake** (this repo) | **[`dramake-mcp`](mcp/README.md)** ([`server.json`](mcp/server.json)) | `python3 mcp/dramake_mcp.py` | Zero-dep 7-tool local server: scaffolding, 13-CSV/`--delivery` QA, cost cap, rough-cut/phone-frame/Jianying/EDL & `shot-manifest.json` v1.0 |
 | **[ClipForge](https://github.com/xixihhhh/clipforge)** | `clipforge-mcp v0.3.2` | `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp` | Keyless stock/TTS synthesis, locked-product commerce narratives, captions & N×M A/B variant matrices |
 | **[HotClip](https://github.com/xixihhhh/hotclip)** | `hotclip-mcp v0.39.0` | `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz` | Local ASR transcription, highlight slicing, 9:16 reframing & editable bilingual SRT export |
 

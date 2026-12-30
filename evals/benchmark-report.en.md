@@ -1,10 +1,10 @@
-# Dramake v1.3.0 Validation Report
+# Dramake v1.4.0 Validation Report
 
 [简体中文](benchmark-report.md)
 
-Date: 2026-12-27
+Date: 2026-12-30
 
-This release validates structured `evals/evals.json` v2.0 (32 representative scenarios, 127 objective pass/fail expectations, 70 mapped deterministic checks, 39 verified repository file references) and uses GitHub Actions CI (`ci.yml` + `security.yml`) plus local deterministic tests to verify the zero-dependency 6-tool `dramake-mcp` server, all 6 runnable production packs, 5-language READMEs and bilingual parity, all 10 main/modular skills, ecosystem distribution manifests, all 13 production templates, offline rough-cut/handoff/cut-diff tooling, and packaged archive integrity.
+This release validates structured `evals/evals.json` v2.0 (32 representative scenarios, 127 objective pass/fail expectations, 70 mapped deterministic checks, 39 verified repository file references) and uses GitHub Actions CI (`ci.yml` + `security.yml`) plus local deterministic tests to verify the zero-dependency 7-tool `dramake-mcp` server, all 6 runnable production packs, 5-language READMEs and bilingual parity, all 10 main/modular skills, ecosystem distribution manifests, all 13 production templates, offline rough-cut/handoff/cut-diff tooling, and packaged archive integrity.
 
 ## Covered Scenarios (32 Cases)
 
@@ -43,13 +43,15 @@ This release validates structured `evals/evals.json` v2.0 (32 representative sce
 
 ## Deterministic Checks
 
+The v1.4.0 tests also exercise five timed storyboard presets, protected field edits, stale proposals and all 64 combinations of the lab’s six switches. `tests/mcp_sdk_smoke.py` is a separate optional check with the Python MCP SDK.
+
 GitHub Actions CI (`.github/workflows/ci.yml`) and the local unit test suite verify:
 
 - Synchronization and version parity across English-first `README.md`, Simplified Chinese `README.zh-CN.md`, compatible `README.en.md`, Japanese/Korean/Spanish READMEs (`README.ja.md`, `README.ko.md`, `README.es.md` with 5-language switcher), and all reference/template/example/report pairs;
 - Both `skills/dramake/SKILL.md` and `skills/dramake/SKILL.en.md` stay at or under 500 lines and route every core capability;
-- All 9 modular sub-skills (`skills/dramake-*/SKILL.md`) carry valid YAML frontmatter, version `1.3.0`, concise instructions, and pass standalone isolation checks (zero `../` parent-traversal links);
-- Multi-client plugin manifests (`plugin.json`, `.claude-plugin/`, `.agents/plugins/`, `.codex-plugin/`, `.cursor-plugin/`, `.clawhub/manifest.json`, `skills.sh.json`) and `mcp/server.json` are valid JSON matching version `1.3.0` and listing all 10 skills;
-- End-to-end stdio JSON-RPC 2.0 tests (`tests/test_mcp_server.py`) for the zero-external-dependency Python 3 stdlib `mcp/dramake_mcp.py` 6-tool server (both NDJSON and `Content-Length` framing);
+- All 9 modular sub-skills (`skills/dramake-*/SKILL.md`) carry valid YAML frontmatter, version `1.4.0`, concise instructions, and pass standalone isolation checks (zero `../` parent-traversal links);
+- Multi-client plugin manifests (`plugin.json`, `.claude-plugin/`, `.agents/plugins/`, `.codex-plugin/`, `.cursor-plugin/`, `.clawhub/manifest.json`, `skills.sh.json`) and `mcp/server.json` are valid JSON matching version `1.4.0` and listing all 10 skills;
+- End-to-end stdio JSON-RPC 2.0 tests (`tests/test_mcp_server.py`) for the zero-external-dependency Python 3 stdlib `mcp/dramake_mcp.py` 7-tool server (both NDJSON and `Content-Length` framing);
 - Structured `evals/evals.json` v2.0 passes `evals/check_evals.py` and `tests/test_evals_schema.py` (32 evals, 127 objective expectations, 70 deterministic checks, 39 verified file references), documented in bilingual `docs/evaluation.md` / `docs/evaluation.zh-CN.md`;
 - All 6 runnable production packs (`last-letter`, `lowfps-demo`, `standalone-90s`, `live-action-90s`, `anthology-episode`, `serialized-episode`) plus the 30-second quick-try pack pass `tests/test_examples.py` and `validate_plan.py` offline;
 - The 1280×640 director monitor social card (`docs/assets/social-preview.png`) and GitHub Pages `og:image`/`twitter:image` meta tags pass automated asset and budget checks;

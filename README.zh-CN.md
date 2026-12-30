@@ -24,8 +24,8 @@ Dramake 提供导演级 Agent Skill 套件与零依赖本地 MCP 服务。离线
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.3.0-2563eb?style=flat-square" alt="Skill v1.3.0"></a>
-  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-6_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 6 Tools Zero-Dep"></a>
+  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.4.0-2563eb?style=flat-square" alt="Skill v1.4.0"></a>
+  <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-7_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 7 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html"><img src="https://img.shields.io/badge/在线官网-GitHub_Pages-10b981?style=flat-square" alt="在线演示官网"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111827?style=flat-square" alt="MIT License"></a>
@@ -46,6 +46,8 @@ Dramake 提供导演级 Agent Skill 套件与零依赖本地 MCP 服务。离线
 > Dramake 不是提示词合集。它把故事、角色与道具母版、空间走位、模型路由、声音、预算、防“水片”质检和剪辑交付放进同一条可追踪的生产线，让结果更像一部影片，而不是一堆互不相干的小视频。
 
 可用于 **Claude Code**、**OpenAI Codex**、**Cursor**、**OpenClaw**、**WorkBuddy** 及其他支持 `SKILL.md` / Agent Skills 或 MCP stdio 服务的智能体。面向抖音、红果短剧、视频号、快手、B站、TikTok、YouTube 等渠道，同时支持横屏（`16:9`）与竖屏（`9:16`）独立构图与交付；覆盖真人短剧、独立短片、单元剧、连续剧、萌宠、拟人奇幻、动画/漫剧、UGC 与品牌剧情。执行平台、API、MCP 和模型入口始终由用户选择。
+
+[运行五套分镜预设](skills/dramake/references/model-storyboards.md)，检查 Seedance 2.6 和 Flash、Wan 3.0、Kling 4.5、MiniMax H3 的镜头参数。发现穿帮时可[生成修复 Patch 并在副本上复验](skills/dramake/references/episode-continuity.md#审阅并应用修复-patch)。
 
 <a id="quick-try"></a>
 
@@ -129,6 +131,8 @@ python3 scripts/render_roughcut.py \
 |---|---|---|
 | **`init_project.py`** · `init_project` | 按任务深度（`script` / `pack` / `full`）脚手架初始化目录，隔离 `deliverables/` 与 `qa/`，剥离交付剧本里的自检表（`--clean-script`） | `python3 scripts/init_project.py my-drama --scope pack --lang zh --clean-deliverable` |
 | **`validate_plan.py`** · `validate_plan` | 13 份生产模板跨文件校验；开启 `--delivery` 实测本地媒体、验收源区间、变速、成对溶解与 `output_sha256` 完整性 | `python3 scripts/validate_plan.py --delivery --timeline skills/dramake/assets/examples/edit-handoff/edit-timeline.csv --jobs skills/dramake/assets/examples/edit-handoff/generation-jobs.csv --candidates skills/dramake/assets/examples/edit-handoff/candidate-scorecard.csv` |
+| **`validate_plan.py`** · `validate_plan` | 按模型校验镜头参数并编排提示词。 | `python3 scripts/validate_plan.py --model-shots skills/dramake/assets/examples/model-shots.json --report-json -` |
+| **`validate_plan.py`** · `continuity_patch` | 生成单镜修复指令。冲突样例预期退出码为 1。 | `python3 scripts/validate_plan.py --continuity-bible skills/dramake/assets/examples/continuity-conflicts.json --continuity-patch output/repair.json` |
 | **`estimate_cost.py`** · `estimate_cost` | 付费调用前从 `cost-plan.csv` 核算最佳/预期/上限请求数与费用 | `python3 scripts/estimate_cost.py skills/dramake/assets/templates/cost-plan.csv` |
 | **`render_roughcut.py`** · `render_roughcut` | 一条 `--out-dir` 命令产出 `roughcut.mp4`、离线手机框审片页 `storyboard.html`（安全区 + 一键复制修改指令）、`edit.edl`、`jianying/` 与 `shot-manifest.json` v1.0 | `python3 scripts/render_roughcut.py --timeline examples/quick-try/edit-timeline.csv --out-dir /tmp/dramake-try` |
 | **`check_export.py`** · `check_export` | 发布前离线成片预检：旋转/SAR 显示画幅、必备音轨、UTF-8 SRT 时间范围，以及 PySceneDetect 场景表对比 `edit-timeline.csv` 查漏剪/多剪 | `python3 scripts/check_export.py examples/last-letter/media/last-letter.mp4 --layout portrait --require-audio --srt skills/dramake/assets/examples/last-letter/last-letter.zh.srt --scene-list skills/dramake/assets/examples/last-letter/scenes.csv --edit-timeline skills/dramake/assets/examples/last-letter/edit-timeline.csv` |
@@ -186,7 +190,7 @@ Dramake 补齐了 **Open AI Video Suite** 三仓 MCP 闭环，通过统一 **`sh
 
 | 生态仓库 | MCP 服务 | 启动命令 | 承担环节 |
 |---|---|---|---|
-| **Dramake**（本仓库） | **[`dramake-mcp`](mcp/README.md)**（[`server.json`](mcp/server.json)） | `python3 mcp/dramake_mcp.py` | 零依赖 6 工具本地服务：脚手架、13 表/`--delivery` 质检、预算估算、粗剪/手机框/剪映/EDL 与 `shot-manifest.json` v1.0 |
+| **Dramake**（本仓库） | **[`dramake-mcp`](mcp/README.md)**（[`server.json`](mcp/server.json)） | `python3 mcp/dramake_mcp.py` | 零依赖 7 工具本地服务：脚手架、13 表/`--delivery` 质检、预算估算、粗剪/手机框/剪映/EDL 与 `shot-manifest.json` v1.0 |
 | **[ClipForge](https://github.com/xixihhhh/clipforge)** | `clipforge-mcp v0.3.2` | `npx -y --package https://github.com/xixihhhh/clipforge/releases/download/v0.13.2/clipforge-mcp-0.3.2.tgz clipforge-mcp` | 零密钥素材/配音快剪、商品原图保真带货剧情与 N×M A/B 变体矩阵 |
 | **[HotClip](https://github.com/xixihhhh/hotclip)** | `hotclip-mcp v0.39.0` | `npx -y https://github.com/xixihhhh/hotclip/releases/download/v0.39.0/hotclip-mcp-0.39.0.tgz` | 本地 ASR 转写、成片高光切片、9:16 竖屏重排与可编辑双语 SRT 导出 |
 

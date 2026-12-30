@@ -838,7 +838,7 @@
         {
           "kind": "mcp_tool",
           "target": "mcp/dramake_mcp.py",
-          "check": "Provides local 6-tool stdio MCP server completing the three-repo suite."
+          "check": "Provides local 7-tool stdio MCP server completing the three-repo suite."
         }
       ],
       "files": [

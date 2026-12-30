@@ -1,12 +1,12 @@
 ---
 name: dramake
-description: 面向 Codex、Claude Code、WorkBuddy 和其他 Agent Skills 客户端，把一句话点子、故事梗概、小说、文案、剧本、分镜或已有素材，串成可理解、可衔接、可发布的 AI 短剧与 AI 短片。适用于抖音、红果短剧、视频号、快手、B站、YouTube 等横屏或竖屏内容；支持真人、独立短片、单元剧、连续剧、宠物、拟人奇幻、动画/漫剧、UGC 和品牌剧情。用于故事诊断、编剧、分镜、角色/重复道具一致性、Wan 3、Seedance 2.5/2.0/Fast、MiniMax H3 等模型选路、15–30 秒长段、原生对白、参考音频、配音、付费预算、连续性剪辑、物理质检和冷观众验收，尤其用于避免碎片硬拼、随机跳切、站桩对白、身份/服装/道具漂移、文字变形、运动方向错误、穿模、平淡观察镜头、口型/声线不一致、音乐重启和剧情看不懂。
+description: 面向 Codex、Claude Code、WorkBuddy 和其他 Agent Skills 客户端，把一句话点子、故事梗概、小说、文案、剧本、分镜或已有素材，串成可理解、可衔接、可发布的 AI 短剧与 AI 短片。适用于抖音、红果短剧、视频号、快手、B站、YouTube 等横屏或竖屏内容；支持真人、独立短片、单元剧、连续剧、宠物、拟人奇幻、动画/漫剧、UGC 和品牌剧情。用于故事诊断、编剧、分镜、角色/重复道具一致性、Wan 3、Seedance 2.6/Flash、Kling 4.5、MiniMax H3 等模型选路、15–30 秒长段、原生对白、参考音频、配音、付费预算、连续性剪辑、物理质检和冷观众验收，尤其用于避免碎片硬拼、随机跳切、站桩对白、身份/服装/道具漂移、文字变形、运动方向错误、穿模、平淡观察镜头、口型/声线不一致、音乐重启和剧情看不懂。
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.3.0
+  version: 1.4.0
   category: video-production
-  tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, wan-3, seedance, minimax-h3, kling-3-omni
+  tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, wan-3, seedance, minimax-h3, kling-3-omni, kling-4.5
 ---
 
 # Dramake
@@ -165,6 +165,8 @@ metadata:
 
 阅读 [model-router.md](references/model-router.md)，提交前核实当前入口。
 
+用 [2026 分镜预设](references/model-storyboards.md) 编排 Seedance 2.6、2.6 Flash、Wan 3.0、Kling 4.5 或 MiniMax H3。运行 `python3 scripts/validate_plan.py --model-shots assets/examples/model-shots.json --report-json -`，先处理时长、画幅、参考素材和声音冲突，再预览生成请求。
+
 - **Wan 3 类长段：**优先测试 20–30 秒多节拍段、参考驱动多角色原生对白、减少外部接缝和 720p 经济/均衡任务；混合 R2V 与严格首尾帧二选一，重点查角色/声线绑定和后半段漂移。
 - **Seedance 2.5 类：**高价值对白、多图/视频/音频参考、参考声线、编辑、续写和修复。
 - **Seedance 2.0：**4–15 秒对白、动作和过渡。
@@ -246,7 +248,7 @@ metadata:
 
 进入成片阶段阅读 [editing-delivery-and-release.md](references/editing-delivery-and-release.md)，用 [edit-timeline.csv](assets/templates/edit-timeline.csv) 只装入已验收的真实可用区间，统一工作格式与交付配置，保留字幕/艺术字和音频分轨，并检查缺失媒体、时间线空洞、黑/冻/重复帧、响度、字幕安全区和横竖版本。生成完成不等于剪辑完成，上传成功不等于发布通过。
 
-连续剧先按样例填写剧本和分镜，再运行 `python3 scripts/validate_plan.py --continuity-bible assets/examples/continuity-bible.json` 核对服装、伤痕、道具、说话人与时间线。按[跨集连续性与多语交接](references/episode-continuity.md)导出 `dialogues.v1.json`，让一句台词跨切点或换语言时保留同一身份。
+连续剧先按样例填写剧本和分镜，再运行 `python3 scripts/validate_plan.py --continuity-bible assets/examples/continuity-bible.json` 核对服装、伤痕、道具、说话人与时间线。发现冲突时逐镜审阅 `continuity_patch`，使用 `--apply-patch` 复验副本。按[跨集连续性与多语交接](references/episode-continuity.md)导出 `dialogues.v1.json`，让一句台词跨切点或换语言时保留同一身份。
 
 参考片审阅时使用 `python3 scripts/reference_frames.py sheets` 获取包含首尾的分页时间码图；交接实媒时使用 `python3 scripts/validate_plan.py --delivery` 核实已验收源区间和剪辑时间线。示例位于 `assets/examples/edit-handoff/`。
 

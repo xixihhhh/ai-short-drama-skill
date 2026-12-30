@@ -112,7 +112,7 @@ python3 scripts/check_export.py examples/last-letter/media/last-letter.mp4 \
 
 ## 4. Connect `dramake-mcp` & Sibling MCP Servers (Open AI Video Suite)
 
-Dramake ships its own **zero-external-dependency Python 3 stdlib MCP server** (`mcp/dramake_mcp.py`, 6 deterministic offline tools: `init_project`, `validate_plan`, `estimate_cost`, `render_roughcut`, `check_export`, `reference_frames` — see [`mcp/README.md`](mcp/README.md) & [`mcp/server.json`](mcp/server.json)). Pair it with sibling **ClipForge** and **HotClip** zero-clone MCP servers in your `.mcp.json`, Codex, Cursor, or OpenClaw config:
+Dramake ships its own **zero-external-dependency Python 3 stdlib MCP server** (`mcp/dramake_mcp.py`, 7 deterministic offline tools: `init_project`, `validate_plan`, `continuity_patch`, `estimate_cost`, `render_roughcut`, `check_export`, `reference_frames` — see [`mcp/README.md`](mcp/README.md) & [`mcp/server.json`](mcp/server.json)). Pair it with sibling **ClipForge** and **HotClip** zero-clone MCP servers in your `.mcp.json`, Codex, Cursor, or OpenClaw config:
 
 ```json
 {
