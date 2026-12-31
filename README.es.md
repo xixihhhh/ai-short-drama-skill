@@ -22,7 +22,7 @@ Un paquete de Agent Skills de nivel director, neutral respecto al proveedor, má
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.6.0-2563eb?style=flat-square" alt="Skill v1.6.0"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.6.1-2563eb?style=flat-square" alt="Skill v1.6.1"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
@@ -45,7 +45,7 @@ Un paquete de Agent Skills de nivel director, neutral respecto al proveedor, má
 
 Diseñado para **Claude Code**, **OpenAI Codex**, **Cursor**, **OpenClaw**, **WorkBuddy** y cualquier cliente compatible con `SKILL.md` / Agent Skills o servidores MCP stdio. Funciona para TikTok, YouTube Shorts, Reels, Douyin, Hongguo Short Drama y Bilibili en acción real, cortos independientes, antologías, series, mascotas, animación/motion comics y narrativa de marca. El usuario siempre elige la plataforma, API, servidor MCP y modelo.
 
-[Comprueba los once perfiles](skills/dramake/references/en/model-storyboards.md) de Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, LTX-2, Wan 3.0, Kling 4.5 y MiniMax H3 (con bloqueo automático de la API retirada de Sora), prueba el [Laboratorio de Animatic Interactivo](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html) y optimiza presupuestos por niveles con `budget_router.py` (tarifas de referencia configurables mediante `--rates` y exportación con IDs oficiales de modelo). [Aplica el parche](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch) a una copia y vuelve a validarla.
+[Comprueba los doce perfiles](skills/dramake/references/en/model-storyboards.md) de HappyWan (Wan 4.0, 45s/70 refs), Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, LTX-2, Wan 3.0, Kling 4.5 y MiniMax H3 (con bloqueo automático de la API retirada de Sora), prueba el [Laboratorio de Animatic Interactivo](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html) y optimiza presupuestos por niveles con `budget_router.py` (tarifas de referencia configurables mediante `--rates` y exportación con IDs oficiales de modelo). [Aplica el parche](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch) a una copia y vuelve a validarla.
 
 <a id="quick-try"></a>
 
@@ -111,7 +111,7 @@ Instala el paquete completo `dramake` / `dramake-en` o instala cualquiera de los
 | [`dramake-character-bible`](skills/dramake-character-bible/SKILL.md) | Biblias consistentes de personajes, utilería recurrente, voces y grafo de referencias | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-character-bible` |
 | [`dramake-storyboard`](skills/dramake-storyboard/SKILL.md) | Bloques de doble escala temporal, puesta en escena, plan de planos y compilador de prompts | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-storyboard` |
 | [`dramake-seedance25`](skills/dramake-seedance25/SKILL.md) | Seedance 2.5 multimodal, diálogos con audio nativo de 15–30s y edición/extensión puntual | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-seedance25` |
-| [`dramake-wan3`](skills/dramake-wan3/SKILL.md) | Wan 3.0 / 3.0 Prime bloques largos de 20–30s y diálogo R2V multihablante | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-wan3` |
+| [`dramake-wan3`](skills/dramake-wan3/SKILL.md) | HappyWan (Wan 4.0, 2–45s / 70 refs) y Wan 3.0 / 3.0 Prime bloques largos R2V | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-wan3` |
 | [`dramake-minimax-h3`](skills/dramake-minimax-h3/SKILL.md) | MiniMax H3 / H3 Max insertos de alto movimiento y puentes primer/último fotograma | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-minimax-h3` |
 | [`dramake-magi2`](skills/dramake-magi2/SKILL.md) | Sand.ai MAGI-2 (20 refs) y MAGI-2.5 (70 refs, `video_edit`/`video_extend`) multicorte 1080p 25fps | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-magi2` |
 | [`dramake-muse2`](skills/dramake-muse2/SKILL.md) | Meta Muse Video 2 diálogo 4–30s, `continue-video` y aviso de reescalado desde 720p nativo | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-muse2` |

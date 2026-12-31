@@ -307,7 +307,7 @@ class DramakeMcpServerTests(unittest.TestCase):
                 self.assertFalse(call("continuity_patch", continuity_bible=str(Path(tmp) / example.name), patch=patch)["ok"])
                 self.assertEqual(json.loads((Path(tmp) / example.name).read_text()), broken)
                 model = call("validate_plan", model_shots=str(example.with_name("model-shots.json")))
-                self.assertEqual(len(model["model_report"]["prompts"]), 11)
+                self.assertEqual(len(model["model_report"]["prompts"]), 12)
                 self.assertEqual(len(list(Path(tmp).iterdir())), 1)  # readOnlyHint is accurate
                 output = Path(tmp) / "shot-manifest.json"
                 response = call("render_roughcut", timeline="examples/quick-try/edit-timeline.csv",

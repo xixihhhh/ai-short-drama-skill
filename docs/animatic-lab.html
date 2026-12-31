@@ -250,7 +250,7 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px;
           </div>
           <div class="field">
             <label for="f-dur" data-zh="时长（秒）">Duration (s)</label>
-            <input id="f-dur" type="number" min="0.5" max="30" step="0.5">
+            <input id="f-dur" type="number" min="0.5" max="45" step="0.5">
           </div>
           <div class="field">
             <label for="f-size" data-zh="景别">Shot Size</label>
@@ -292,6 +292,7 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px;
           <div class="field full">
             <label for="f-model" data-zh="2026 目标视频模型（可配置参考路由）">2026 Target Video Model (Configurable Reference Route)</label>
             <select id="f-model">
+              <option value="happywan">HappyWan (Wan 4.0) · happywan / alibaba/happywan (2–45s · 70 refs · 30+ langs)</option>
               <option value="seedance-2.6">Seedance 2.6 · doubao-seedance-2-6-261215 (4–30s · 1080p)</option>
               <option value="seedance-2.6-flash">Seedance 2.6 Flash · doubao-seedance-2-6-flash-261215 (4–30s)</option>
               <option value="magi-2">MAGI-2 · sand-ai/magi-2/text-to-video (4–30s · 1080p 25fps · 20 refs)</option>
@@ -343,7 +344,7 @@ python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strate
 
 <footer>
   <span data-zh="纯浏览器离线运行，零外链导出单文件 HTML5 故事板；参考单价可通过 --rates 覆盖，已退役的 Sora API 将被自动拦截。">Runs 100% locally with zero external assets. Reference rates are user-configurable via --rates; retired Sora API IDs are blocked automatically.</span>
-  <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.6.0/skills/dramake/scripts/animatic_builder.py" data-zh="查看 Dramake v1.6.0 源码">Dramake v1.6.0 animatic_builder.py</a>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.6.1/skills/dramake/scripts/animatic_builder.py" data-zh="查看 Dramake v1.6.1 源码">Dramake v1.6.1 animatic_builder.py</a>
 </footer>
 
 <script id="samples" type="application/json">
@@ -410,6 +411,7 @@ python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strate
   };
   const RATES = [0.75, 1.0, 1.25, 1.5];
   const MODEL_SPECS = {
+    'happywan': { id: 'happywan', label: 'HappyWan (Wan 4.0)', en: '2–45s one-take · 480p/720p/1080p 24fps · 70 refs (50/10/10) · 30+ langs & dialects · OpenRouter/NodeReel: alibaba/happywan · fal: alibaba/happy-wan/text-to-video · ref $0.11/s', zh: '2–45s 一镜到底免拆镜 · 480p/720p/1080p 24fps · 70 参考（50/10/10）· 30+ 语种方言 · NodeReel: alibaba/happywan · 参考 $0.11/s（可 --rates 覆盖）' },
     'seedance-2.6': { id: 'doubao-seedance-2-6-261215', label: 'Seedance 2.6', en: '4–30s · 1080p 24fps · 30 img/10 vid/10 aud · ref $0.12/s (override via --rates)', zh: '4–30s · 1080p 24fps · 30 图/10 影/10 音 · 参考 $0.12/s（可 --rates 覆盖）' },
     'seedance-2.6-flash': { id: 'doubao-seedance-2-6-flash-261215', label: 'Seedance 2.6 Flash', en: '4–30s · fast rehearsal & B-roll · ref $0.05/s (override via --rates)', zh: '4–30s · 快速预演与过渡空镜 · 参考 $0.05/s（可 --rates 覆盖）' },
     'magi-2': { id: 'sand-ai/magi-2/text-to-video', label: 'MAGI-2', en: '4–30s · 1080p 25fps · 44.1kHz stereo · 20 combined refs · [0-4s] multi-cut', zh: '4–30s · 1080p 25fps · 44.1kHz 立体声 · 20 综合参考 · [0-4s] 时间区间切镜' },
@@ -827,7 +829,7 @@ python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strate
     const sh = project.shots[selectedIdx];
     const titleVal = byId('f-title').value;
     if (zh) sh.title_zh = titleVal; else sh.title = titleVal;
-    sh.duration_s = Math.max(0.5, Math.min(30, Number(byId('f-dur').value) || 2.0));
+    sh.duration_s = Math.max(0.5, Math.min(45, Number(byId('f-dur').value) || 2.0));
     sh.shot_size = byId('f-size').value;
     sh.focal_length_mm = Number(byId('f-mm').value) || 50;
     sh.camera_move = byId('f-move').value;

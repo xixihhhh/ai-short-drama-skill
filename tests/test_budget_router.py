@@ -78,16 +78,17 @@ class BudgetRouterTests(unittest.TestCase):
                 self.assertIn("--rates", plan["pricing_disclaimer"])
                 self.assertIn("用户可配置参考费率", plan["pricing_disclaimer_zh"])
 
-            # Quality plan leverages flagship roster (Seedance 2.6, MAGI-2, MAGI-2.5, Kling 4.5, Veo 3.1)
+            # Quality plan leverages flagship roster (HappyWan, Seedance 2.6, MAGI-2, MAGI-2.5, Kling 4.5, Veo 3.1)
             quality_models = {row["model"] for row in plans["quality"]["model_breakdown"]}
-            for flagship in ("seedance-2.6", "magi-2", "magi-2.5", "kling-4.5", "veo-3.1"):
+            for flagship in ("happywan", "seedance-2.6", "magi-2", "magi-2.5", "kling-4.5", "veo-3.1"):
                 self.assertIn(flagship, quality_models, quality_models)
 
-            # Balanced plan routes dialogue to muse-video-2, big scenes to seedance-2.6 / magi-2 / kling-4.5 / minimax-h3,
+            # Balanced plan routes >30s-45s dialogue to happywan (no split!), routine dialogue to muse-video-2,
+            # big scenes to seedance-2.6 / magi-2 / kling-4.5 / minimax-h3,
             # transitions to seedance-2.6-flash / wan-3.0, static plates to local-static-stock
             balanced_models = {row["model"] for row in plans["balanced"]["model_breakdown"]}
             for expected in (
-                "seedance-2.6", "muse-video-2", "magi-2", "kling-4.5",
+                "happywan", "seedance-2.6", "muse-video-2", "magi-2", "kling-4.5",
                 "minimax-h3", "seedance-2.6-flash", "wan-3.0", "local-static-stock",
             ):
                 self.assertIn(expected, balanced_models, balanced_models)
@@ -110,11 +111,24 @@ class BudgetRouterTests(unittest.TestCase):
             plan = budget_router.optimize_episode_budget(ep, strategy="balanced")
             splits = {s["shot_id"]: s for s in plan["split_shots"]}
             self.assertIn("S03", splits)  # 52s > Kling 4.5 45s cap
-            self.assertIn("S07", splits)  # 38s > Muse Video 2 30s cap
+            self.assertNotIn("S07", splits)  # 38s dialogue routes to HappyWan (45s cap) WITHOUT splitting!
             for sp in splits.values():
                 self.assertTrue(sp["exact_sum_verified"])
                 self.assertAlmostEqual(sum(sp["sub_durations_s"]), sp["original_duration_s"], places=6)
                 self.assertTrue(all(d <= sp["model_max_duration_s"] for d in sp["sub_durations_s"]))
+
+            # Check S07 (38s confession monologue) stays unsplit on HappyWan (45s cap)
+            s07 = next(s for s in plan["routed_shots"] if s["shot_id"] == "S07")
+            self.assertEqual(s07["model"], "happywan")
+            self.assertEqual(s07["official_model_id"], "happywan")
+            self.assertFalse(s07["was_split"])
+            self.assertEqual(len(s07["sub_shots"]), 1)
+
+            # Check routine dialogue shot (S09, 6s) routes to Muse Video 2 with 720p native advisory
+            s09 = next(s for s in plan["routed_shots"] if s["shot_id"] == "S09")
+            self.assertEqual(s09["model"], "muse-video-2")
+            self.assertEqual(s09["official_model_id"], "meta/muse-video-2")
+            self.assertIn("720p", s09["sub_shots"][0]["resolution_note"])
 
             # Check S08 (2.5s complex action on MiniMax H3) gets 4.0s billable generate_s + trim warning
             s08 = next(s for s in plan["routed_shots"] if s["shot_id"] == "S08")
@@ -122,11 +136,15 @@ class BudgetRouterTests(unittest.TestCase):
             self.assertEqual(s08["sub_shots"][0]["generate_s"], 4.0)
             self.assertIn("trim", s08["sub_shots"][0]["trim_warning"].lower())
 
-            # Check Muse Video 2 carries explicit 720p native resolution advisory
-            s07 = next(s for s in plan["routed_shots"] if s["shot_id"] == "S07")
-            self.assertEqual(s07["model"], "muse-video-2")
-            self.assertEqual(s07["official_model_id"], "meta/muse-video-2")
-            self.assertIn("720p", s07["sub_shots"][0]["resolution_note"])
+            # Check >45s dialogue shot splits cleanly on HappyWan (54s -> 27s + 27s)
+            over45 = Path(tmp) / "over45.json"
+            over45.write_text(json.dumps({
+                "project_id": "long-take",
+                "shots": [{"id": "L01", "title": "54s continuous monologue", "shot_type": "hero_dialogue_closeup", "duration_s": 54.0}],
+            }), encoding="utf-8")
+            over_plan = budget_router.optimize_episode_budget(over45, strategy="balanced")
+            self.assertEqual(over_plan["split_shots"][0]["model"], "happywan")
+            self.assertEqual(over_plan["split_shots"][0]["sub_durations_s"], [27.0, 27.0])
 
             # Sub-shot timeline continuity check on split S03
             s03 = next(s for s in plan["routed_shots"] if s["shot_id"] == "S03")
@@ -179,6 +197,8 @@ class BudgetRouterTests(unittest.TestCase):
                         "muse-video-2": {"unit_price_per_s": 0.55},
                         "veo-3.1": {"unit_price_per_s": 1.25},
                         "vidu-q3": {"unit_price_per_s": 0.5},
+                        "happywan": {"unit_price_per_s": 0.85},
+                        "happywan-prime": {"unit_price_per_s": 0.65},
                         "wan-3.0": {"unit_price_per_s": 0.25, "max_duration_s": 10},
                         "kling-4.5": {"unit_price_per_s": 0.9, "max_duration_s": 25},
                         "minimax-h3": {"unit_price_per_s": 0.6},
@@ -210,10 +230,22 @@ class BudgetRouterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             ep = self._write_40_shot_episode(work / "ep40.json")
-            for strategy, required_ids in (
-                ("balanced", {"doubao-seedance-2-6-261215", "meta/muse-video-2", "sand-ai/magi-2/text-to-video", "wan3.0-video"}),
-                ("quality", {"doubao-seedance-2-6-261215", "sand-ai/magi-2.5/text-to-video", "google/veo-3.1"}),
-                ("economy", {"meta/muse-video-2", "fal-ai/ltx-2/text-to-video/fast", "local/static-stock"}),
+            for strategy, cf_mg_ids, nr_ids in (
+                (
+                    "balanced",
+                    {"happywan", "doubao-seedance-2-6-261215", "meta/muse-video-2", "sand-ai/magi-2/text-to-video", "wan3.0-video"},
+                    {"alibaba/happywan", "doubao-seedance-2-6-261215", "meta/muse-video-2", "sand-ai/magi-2/text-to-video", "wan3.0-video"},
+                ),
+                (
+                    "quality",
+                    {"happywan", "doubao-seedance-2-6-261215", "sand-ai/magi-2.5/text-to-video", "google/veo-3.1"},
+                    {"alibaba/happywan", "doubao-seedance-2-6-261215", "sand-ai/magi-2.5/text-to-video", "google/veo-3.1"},
+                ),
+                (
+                    "economy",
+                    {"meta/muse-video-2", "fal-ai/ltx-2/text-to-video/fast", "local/static-stock"},
+                    {"meta/muse-video-2", "fal-ai/ltx-2/text-to-video/fast", "local/static-stock"},
+                ),
             ):
                 bundle_dir = work / f"bundle-{strategy}"
                 proc = subprocess.run(
@@ -240,26 +272,30 @@ class BudgetRouterTests(unittest.TestCase):
                 self.assertEqual(len(cf["shots"]), plan["summary"]["execution_units"])
                 self.assertEqual(cf["tracks"][0]["kind"], "video")
                 cf_routes = {s["model_route"] for s in cf["shots"]}
-                for official_id in required_ids:
+                for official_id in cf_mg_ids:
                     self.assertIn(official_id, cf_routes, (strategy, cf_routes))
 
-                # Verify MuxGate export uses official Model IDs
+                # Verify MuxGate export uses official Model IDs + provider_routes for HappyWan
                 mg = json.loads((bundle_dir / "muxgate-jobs.json").read_text(encoding="utf-8"))
                 self.assertEqual(mg["schema"], "muxgate.batch.v1")
                 self.assertEqual(len(mg["jobs"]), plan["summary"]["execution_units"])
                 mg_models = {j["provider_model"] for j in mg["jobs"]}
-                for official_id in required_ids:
+                for official_id in cf_mg_ids:
                     self.assertIn(official_id, mg_models, (strategy, mg_models))
 
-                # Verify NodeReel export uses official Model IDs
+                # Verify NodeReel export uses official Model IDs (alibaba/happywan for HappyWan)
                 nr = json.loads((bundle_dir / "nodereel-pipeline.json").read_text(encoding="utf-8"))
                 self.assertEqual(nr["schema"], "nodereel.pipeline.v1")
                 nr_models = {n["config"]["model"] for n in nr["nodes"] if "model" in n.get("config", {})}
-                for official_id in required_ids:
+                for official_id in nr_ids:
                     self.assertIn(official_id, nr_models, (strategy, nr_models))
                 self.assertTrue(any(n["id"] == "output.assemble" for n in nr["nodes"]))
 
                 if strategy == "balanced":
+                    hw_job = next(j for j in mg["jobs"] if j["shot_id"] == "S07")
+                    self.assertEqual(hw_job["provider_model"], "happywan")
+                    self.assertEqual(hw_job["provider_routes"]["openrouter"], "alibaba/happywan")
+                    self.assertEqual(hw_job["provider_routes"]["fal"], "alibaba/happy-wan/text-to-video")
                     s03_part2 = next(j for j in mg["jobs"] if j["shot_id"] == "S03.2")
                     self.assertEqual(s03_part2["depends_on"], ["S03.1"])
                     self.assertTrue(s03_part2["idempotency_key"].startswith("drk-"))

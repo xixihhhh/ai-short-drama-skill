@@ -34,6 +34,7 @@ class StoryboardTests(unittest.TestCase):
             self.veo31,
             self.viduq3,
             self.ltx2,
+            self.happywan,
         ) = self.plan["shots"]
 
     def check(self, shot, code=None):
@@ -53,7 +54,7 @@ class StoryboardTests(unittest.TestCase):
         self.assertEqual(catalog["as_of"], "2026-12-31")
         expected_profiles = {
             "seedance-2.6", "seedance-2.6-flash", "wan-3.0", "kling-4.5", "minimax-h3",
-            "magi-2", "magi-2.5", "muse-video-2", "veo-3.1", "vidu-q3", "ltx-2",
+            "magi-2", "magi-2.5", "muse-video-2", "veo-3.1", "vidu-q3", "ltx-2", "happywan",
         }
         self.assertEqual(set(catalog["profiles"].keys()), expected_profiles)
         for key, prof in catalog["profiles"].items():
@@ -63,7 +64,7 @@ class StoryboardTests(unittest.TestCase):
 
     def test_real_examples_render_model_specific_timed_prompts_and_hide_urls(self):
         report = check_model_shots(EXAMPLE)
-        self.assertEqual(report["summary"], {"shots": 11, "conflicts": 0})
+        self.assertEqual(report["summary"], {"shots": 12, "conflicts": 0})
         self.assertEqual(report["warnings"], [])
         self.assertNotIn("media.example.org", json.dumps(report))
         expected_tokens = (
@@ -78,6 +79,7 @@ class StoryboardTests(unittest.TestCase):
             "cinematic native audiovisual",
             "zh/en/ja audiovisual",
             "4K 50fps open-source DiT",
+            "HappyWan / Wan 4.0",
         )
         for i, token in enumerate(expected_tokens):
             prompt = report["prompts"][i]["prompt"]
@@ -103,6 +105,7 @@ class StoryboardTests(unittest.TestCase):
             (self.muse2, 4, 30),
             (self.viduq3, 1, 16),
             (self.ltx2, 2, 20),
+            (self.happywan, 2, 45),
         ]
         for source, low, high in continuous_specs:
             shot = deepcopy(source)
@@ -235,6 +238,57 @@ class StoryboardTests(unittest.TestCase):
         self.assertIn("4K 50fps", rep["prompts"][0]["prompt"])
         self.assertIn("ComfyUI-friendly", rep["prompts"][0]["prompt"])
         self.check(dict(self.ltx2, mode="r2v"), "mode")
+
+    def test_happywan_45s_70_refs_modes_and_provider_ids(self):
+        img = {"type": "image", "url": "https://media.example.org/cast.jpg", "role": "character canon"}
+        vid = {"type": "video", "url": "https://media.example.org/cam.mp4", "role": "camera arc", "duration_s": 3}
+        aud = {"type": "audio", "url": "https://media.example.org/voice.wav", "role": "dialect voice", "duration_s": 3}
+        # 45s max duration + 50 img / 10 vid (30s total) / 10 aud (30s total) = 70 total refs passes cleanly
+        max_shot = dict(self.happywan, duration_s=45, references=[img] * 50 + [vid] * 10 + [aud] * 10)
+        rep = self.check(max_shot)
+        self.assertEqual(rep["prompts"][0]["official_model_id"], "happywan")
+        self.assertEqual(rep["prompts"][0]["provider_model_ids"]["openrouter"], "alibaba/happywan")
+        self.assertEqual(rep["prompts"][0]["provider_model_ids"]["fal"], "alibaba/happy-wan/text-to-video")
+        self.assertEqual(rep["warnings"], [])
+        # >30s combined video reference duration triggers reference_total
+        self.check(dict(self.happywan, references=[dict(vid, duration_s=4)] * 10), "reference_total")
+        # >45s (46s) triggers split_shot into balanced 23s + 23s
+        over = self.check(dict(self.happywan, duration_s=46), "split_shot")["issues"][0]
+        self.assertEqual(over["split"], [{"count": 2, "duration_s": 23}])
+        # >50 images fails reference_count; >10 video fails reference_count
+        self.check(dict(self.happywan, references=[img] * 51), "reference_count")
+        self.check(dict(self.happywan, references=[vid] * 11), "reference_count")
+        # 480p / 720p / 1080p warning-free; 4K emits upscale_required reminder
+        for res in ("480p", "720p", "1080p"):
+            self.assertEqual(self.check(dict(self.happywan, resolution=res))["warnings"], [])
+        hi_rep = self.check(dict(self.happywan, resolution="4K"))
+        self.assertEqual(hi_rep["warnings"][0]["code"], "upscale_required")
+        # All 7 aspect ratios + happywan-prime / alibaba/happywan aliases accepted
+        for ar in ("16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "adaptive"):
+            self.check(dict(self.happywan, aspect_ratio=ar))
+        for alias in ("happywan-prime", "Wan 4.0", "alibaba/happywan", "alibaba/happy-wan/text-to-video"):
+            self.check(dict(self.happywan, model=alias))
+        # video_edit & video_extend require HTTPS source_video
+        for mode in ("video_edit", "video_extend"):
+            m_shot = dict(self.happywan, mode=mode, source_video="https://media.example.org/prev.mp4")
+            self.check(m_shot)
+            no_src = deepcopy(m_shot)
+            del no_src["source_video"]
+            self.check(no_src, "keyframe_combination")
+        # >25,000 char compiled prompt (e.g. dense 45s multi-beat script) rejected cleanly
+        dense_beats = [
+            {
+                "at_s": i,
+                "action": "a" * 240,
+                "speaker": "Lin",
+                "dialogue": "d" * 240,
+                "sfx": "s" * 240,
+                "music": "m" * 240,
+            }
+            for i in range(28)
+        ]
+        huge = dict(self.happywan, duration_s=45, beats=dense_beats)
+        self.check(huge, "prompt_length")
 
     def test_deprecated_sora_models_are_blocked_with_alternatives(self):
         for retired in ("sora", "sora-2", "sora-2-pro", "Sora 2", "Sora 2 Pro"):

@@ -925,6 +925,27 @@
         "examples/live-action-90s/shot-plan.csv",
         "skills/dramake/scripts/budget_router.py"
       ]
+    },
+    {
+      "id": 35,
+      "category": "model-routing-and-budget",
+      "prompt": "Plan an uninterrupted 38-second two-character dialect confrontation with 70 multimodal references on Alibaba HappyWan (Wan 4.0) without splitting, verify >45s splitting, and export aligned ClipForge, MuxGate, and NodeReel provider IDs.",
+      "expected_output": "Validate HappyWan (2–45s, 480p/720p/1080p 24fps, 50 img + 10 vid + 10 aud = 70 refs, video_edit/video_extend, 25,000-char prompt) in model_shots.py with >45s split enforcement; route >30s–45s dialogue one-takes directly to happywan in budget_router.py without splitting; export ClipForge/MuxGate as happywan, NodeReel/OpenRouter as alibaba/happywan, and fal route metadata as alibaba/happy-wan/text-to-video.",
+      "expectations": [
+        "Accepts 2–45s duration and 50 image + 10 video + 10 audio (70 total) references on happywan while rejecting >45s via split_shot and >70 references.",
+        "Routes 31–45s continuous dialogue shots to happywan without splitting in balanced/quality budget strategies while preserving configurable --rates pricing.",
+        "Exports downstream provider IDs cleanly: ClipForge and MuxGate use happywan, NodeReel uses alibaba/happywan, and provider_routes records DashScope, OpenRouter, and fal IDs."
+      ],
+      "deterministic_checks": [
+        {"kind": "validator_gate", "target": "skills/dramake/scripts/model_shots.py", "check": "Validates HappyWan 2–45s duration, 70-ref ceiling, video_edit/video_extend, and 25,000-char prompt bound."},
+        {"kind": "unit_test", "target": "tests/test_model_shots.py", "check": "Tests HappyWan 45s pass, 46s split_shot, 70-ref cap, and happywan-prime alias."},
+        {"kind": "unit_test", "target": "tests/test_budget_router.py", "check": "Tests HappyWan >30s–45s unsplit one-take routing and ClipForge/MuxGate/NodeReel provider ID exports."}
+      ],
+      "files": [
+        "skills/dramake/assets/templates/storyboard-profiles.json",
+        "skills/dramake/assets/examples/model-shots.json",
+        "skills/dramake-wan3/SKILL.md"
+      ]
     }
   ]
 }

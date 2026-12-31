@@ -72,6 +72,13 @@ MODEL_ALIASES: dict[str, str] = {
     "vidu/vidu-q3": "vidu-q3",
     "fal-ai/ltx-2/text-to-video/fast": "ltx-2",
     "local/static-stock": "local-static-stock",
+    "happy-wan": "happywan",
+    "happywan-(wan-4.0)": "happywan",
+    "wan-4.0": "happywan",
+    "wan4.0": "happywan",
+    "wan-4": "happywan",
+    "alibaba/happywan": "happywan",
+    "alibaba/happy-wan/text-to-video": "happywan",
 }
 
 # Configurable reference catalog aligned with skills/dramake/assets/templates/storyboard-profiles.json
@@ -197,6 +204,58 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "native_audio": True,
         "best_for": ["narrative_medium", "transition_broll"],
         "fallbacks": ["seedance-2.6-flash", "ltx-2"],
+    },
+    "happywan": {
+        "name": "HappyWan (Wan 4.0)",
+        "lifecycle": "active",
+        "official_model_id": "happywan",
+        "clipforge_model_id": "happywan",
+        "muxgate_model_id": "happywan",
+        "nodereel_model_id": "alibaba/happywan",
+        "provider_model_ids": {
+            "dashscope": "happywan",
+            "clipforge": "happywan",
+            "muxgate": "happywan",
+            "openrouter": "alibaba/happywan",
+            "nodereel": "alibaba/happywan",
+            "fal": "alibaba/happy-wan/text-to-video",
+        },
+        "tier": "flagship-longtake",
+        "native_resolution": "1080p",
+        "min_duration_s": 2.0,
+        "generate_min_s": 2.0,
+        "max_duration_s": 45.0,
+        "unit_price_per_s": 0.11,
+        "retry_factor": 1.2,
+        "native_audio": True,
+        "best_for": ["hero_dialogue_closeup", "narrative_medium"],
+        "fallbacks": ["magi-2.5", "seedance-2.6", "wan-3.0"],
+    },
+    "happywan-prime": {
+        "name": "HappyWan Prime (Accelerated)",
+        "lifecycle": "active",
+        "official_model_id": "happywan-prime",
+        "clipforge_model_id": "happywan-prime",
+        "muxgate_model_id": "happywan-prime",
+        "nodereel_model_id": "alibaba/happywan",
+        "provider_model_ids": {
+            "dashscope": "happywan-prime",
+            "clipforge": "happywan-prime",
+            "muxgate": "happywan-prime",
+            "openrouter": "alibaba/happywan",
+            "nodereel": "alibaba/happywan",
+            "fal": "alibaba/happy-wan/text-to-video",
+        },
+        "tier": "balanced-longtake",
+        "native_resolution": "1080p",
+        "min_duration_s": 2.0,
+        "generate_min_s": 2.0,
+        "max_duration_s": 45.0,
+        "unit_price_per_s": 0.085,
+        "retry_factor": 1.2,
+        "native_audio": True,
+        "best_for": ["hero_dialogue_closeup", "narrative_medium"],
+        "fallbacks": ["happywan", "muse-video-2", "wan-3.0"],
     },
     "kling-4.5": {
         "name": "Kling 4.5",
@@ -571,6 +630,8 @@ def _select_model(
 
     if strategy == "quality":
         if shot_type == "hero_dialogue_closeup":
+            if duration_s > 30.0:
+                return "happywan", 2, "quality: uninterrupted >30s–45s long-take dialogue routed to HappyWan (Wan 4.0) without splitting"
             if heavy_edit or duration_s >= 16.0:
                 return "magi-2.5", 2, "quality: long/multi-ref flagship performance routed to MAGI-2.5 (70 refs, 1080p 25fps)"
             if duration_s in (4.0, 6.0, 8.0) and not is_anchor_beat:
@@ -587,6 +648,8 @@ def _select_model(
                 return "veo-3.1", 2, "quality: cinematic 4/6/8s action peak on Veo 3.1"
             return "magi-2", 2, "quality: 1080p 25fps stereo multi-cut action routed to MAGI-2"
         if shot_type == "narrative_medium":
+            if duration_s > 30.0:
+                return "happywan", 1, "quality: uninterrupted >30s–45s continuous narrative take on HappyWan (Wan 4.0)"
             if heavy_edit or duration_s >= 15.0:
                 return "magi-2.5", 1, "quality: long multi-ref narrative sequence on MAGI-2.5"
             return "magi-2", 1, "quality: 1080p 25fps multi-cut narrative staging on MAGI-2"
@@ -611,6 +674,8 @@ def _select_model(
 
     # balanced (default)
     if shot_type == "hero_dialogue_closeup":
+        if duration_s > 30.0:
+            return "happywan", 1, "balanced: uninterrupted >30s–45s long-take dialogue routed to HappyWan (Wan 4.0) to avoid splitting"
         if is_anchor_beat:
             return "seedance-2.6", 2, "balanced: reserve flagship Seedance 2.6 for hook/climax hero close-up"
         if duration_s < 4.0:
@@ -623,6 +688,8 @@ def _select_model(
             return "magi-2", (2 if is_anchor_beat else 1), "balanced: complex big-scene action routed to MAGI-2 (1080p 25fps stereo)"
         return "minimax-h3", (2 if is_anchor_beat else 1), "balanced: crisp short action insert on MiniMax H3"
     if shot_type == "narrative_medium":
+        if duration_s > 30.0:
+            return "happywan", 1, "balanced: >30s–45s continuous narrative take routed to HappyWan (Wan 4.0) without splitting"
         if heavy_edit or duration_s >= 15.0:
             return "magi-2", 1, "balanced: complex multi-beat scene routed to MAGI-2"
         if duration_s < 5.0:
@@ -860,7 +927,7 @@ def optimize_episode_budget(
     # Compute transparent single-model baselines
     baselines = {
         key: _single_model_baseline(shots, key, catalog)
-        for key in ("seedance-2.6", "magi-2", "muse-video-2", "kling-4.5", "wan-3.0")
+        for key in ("seedance-2.6", "happywan", "magi-2", "muse-video-2", "kling-4.5", "wan-3.0")
     }
     if norm_baseline not in baselines:
         baselines[norm_baseline] = _single_model_baseline(shots, norm_baseline, catalog)
@@ -943,7 +1010,7 @@ def _build_production_exports(
     clipforge_shots = []
     for u in units:
         spec = catalog[u["model"]]
-        clipforge_shots.append({
+        cf_shot: dict[str, Any] = {
             "id": u["unit_id"],
             "track_id": "v1",
             "title": u["title"],
@@ -958,11 +1025,14 @@ def _build_production_exports(
             "transition_in": "cut",
             "transition_out": "cut",
             "prompt": u["prompt"],
-            "model_route": spec["official_model_id"],
+            "model_route": spec.get("clipforge_model_id", spec["official_model_id"]),
             "model_preset": u["model"],
             "generate_s": u["generate_s"],
             "subtitles": [],
-        })
+        }
+        if spec.get("provider_model_ids"):
+            cf_shot["provider_routes"] = spec["provider_model_ids"]
+        clipforge_shots.append(cf_shot)
     clipforge = {
         "schema_version": "1.0",
         "source_tool": "dramake",
@@ -997,11 +1067,11 @@ def _build_production_exports(
     muxgate_jobs = []
     for idx, u in enumerate(units, 1):
         spec = catalog[u["model"]]
-        muxgate_jobs.append({
+        mg_job: dict[str, Any] = {
             "job_id": f"MG-{idx:03d}",
             "shot_id": u["unit_id"],
             "parent_shot_id": u["parent_shot_id"],
-            "provider_model": spec["official_model_id"],
+            "provider_model": spec.get("muxgate_model_id", spec["official_model_id"]),
             "model_preset": u["model"],
             "model_name": u["model_name"],
             "tier": spec["tier"],
@@ -1011,12 +1081,18 @@ def _build_production_exports(
             "aspect_ratio": u["aspect_ratio"],
             "candidates": u["candidates"],
             "retry_factor": u["retry_factor"],
-            "fallback_models": [catalog[fb]["official_model_id"] for fb in spec["fallbacks"] if fb in catalog],
+            "fallback_models": [
+                catalog[fb].get("muxgate_model_id", catalog[fb]["official_model_id"])
+                for fb in spec["fallbacks"] if fb in catalog
+            ],
             "depends_on": [u["carry_exit_state_from"]] if u["carry_exit_state_from"] else [],
             "idempotency_key": u["idempotency_key"],
             "estimated_reference_cost": u["expected_cost"],
             "currency": currency,
-        })
+        }
+        if spec.get("provider_model_ids"):
+            mg_job["provider_routes"] = spec["provider_model_ids"]
+        muxgate_jobs.append(mg_job)
     muxgate = {
         "schema": "muxgate.batch.v1",
         "source_tool": "dramake",
@@ -1041,19 +1117,22 @@ def _build_production_exports(
     for u in units:
         spec = catalog[u["model"]]
         node_id = f"shot.{u['unit_id']}"
+        nr_cfg: dict[str, Any] = {
+            "model": spec.get("nodereel_model_id", spec["official_model_id"]),
+            "model_preset": u["model"],
+            "shot_type": u["shot_type"],
+            "duration_s": u["duration_s"],
+            "generate_s": u["generate_s"],
+            "aspect_ratio": u["aspect_ratio"],
+            "idempotency_key": u["idempotency_key"],
+        }
+        if spec.get("provider_model_ids"):
+            nr_cfg["provider_routes"] = spec["provider_model_ids"]
         nr_nodes.append({
             "id": node_id,
             "kind": "local_plate" if u["model"] == "local-static-stock" else "video_gen",
             "label": f"{u['unit_id']} · {u['model_name']}",
-            "config": {
-                "model": spec["official_model_id"],
-                "model_preset": u["model"],
-                "shot_type": u["shot_type"],
-                "duration_s": u["duration_s"],
-                "generate_s": u["generate_s"],
-                "aspect_ratio": u["aspect_ratio"],
-                "idempotency_key": u["idempotency_key"],
-            },
+            "config": nr_cfg,
         })
         if u["carry_exit_state_from"]:
             nr_edges.append({

@@ -1,6 +1,6 @@
 # 模型路由
 
-2026 年 12 月 31 日的 11 套活跃分镜预设（Seedance 2.6 / Flash、MAGI-2 / MAGI-2.5、Meta Muse Video 2、Veo 3.1、Vidu Q3、LTX-2、Wan 3.0、Kling 4.5、MiniMax H3）及已退役 Sora 拦截见[模型分镜](model-storyboards.md)。
+2026 年 12 月 31 日的 12 套活跃分镜预设（HappyWan / Wan 4.0、Seedance 2.6 / Flash、MAGI-2 / MAGI-2.5、Meta Muse Video 2、Veo 3.1、Vidu Q3、LTX-2、Wan 3.0、Kling 4.5、MiniMax H3）及已退役 Sora 拦截见[模型分镜](model-storyboards.md)。
 
 先按所需能力选模型，再比较执行入口、价格、队列和用户偏好。模型系列只是实测起点；当前参数页/API/UI 才是参数真相。产品发布页说明“模型家族能做什么”，具体入口 schema 决定“这次调用能传什么”，两者不得混用。
 
@@ -26,6 +26,7 @@
 | 低成本测试与备选 | Seedance 2.0 Fast 类 | 迭代快、成本低 | 不能免除终片质检 |
 | 4–15 秒高运动/首尾帧 | MiniMax H3 类 I2V/R2V | 适合选择性重点镜头 | 普通镜头全部使用不经济 |
 | 5–15 秒多镜头/元素绑定 | Kling 3 Omni 类 | 多镜头、元素绑定与关键帧桥接可减少外部调用 | 子镜头过载、入口差异、内部切镜不可控 |
+| 30–45 秒一镜到底长对白 / 70 参考 / 30+ 语种方言 | HappyWan（阿里通义万相 × HappyHorse，又称 Wan 4.0；可选 `happywan-prime`） | 单次最高 45 秒（免拆镜）、`480p/720p/1080p` 24fps、50 图/10 影/10 音（共 70 参考）、`video_edit`/`video_extend`、Prompt 25,000 字符、原生多语种方言+BGM+音效 | 长镜超过 25 秒需多节拍引导并抽查尾段漂移；不同入口 ID（DashScope `happywan`、OpenRouter `alibaba/happywan`、fal `alibaba/happy-wan/text-to-video`）按实际入口映射 |
 | 4–30 秒多镜切镜 / 1080p 25fps 立体声 | MAGI-2（482B MoE）/ MAGI-2.5（托管旗舰） | 原生 1080p 25fps 音画、时间区间多镜切换（`[0-4s] ...`）；MAGI-2 最多 20 综合参考，MAGI-2.5 支持 70 参考与 `video_edit`/`video_extend` | 与 24fps 素材混剪前统一帧率；限制单段物理链负载 |
 | 高性价比 4–30 秒对白表演与续拍 | Meta Muse Video 2（`meta/muse-video-2`） | 引号+时间码台词导演、音色参考、最多 20 图、`continue-video`、6 种画幅与 `$0.08/s` 可配置参考档位 | **原生仅 720p 24fps**，1080p/4K 交付需后期外部超分 |
 | 4/6/8 秒高电影质感主镜头 | Veo 3.1（`google/veo-3.1`） | 高电影光影质感、原生音画、首尾帧控制 | 仅接受 4/6/8 秒离散时长，其他时长需拆镜或裁切 |

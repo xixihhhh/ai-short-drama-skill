@@ -216,6 +216,32 @@
         {"at_s": 3, "action": "Concentric ripples expand and calm under soft dawn haze", "sfx": "light rain patter"}
       ],
       "exit_state": "the reflected clock hands steady again in pale morning light"
+    },
+    {
+      "shot_id": "platform-12",
+      "model": "HappyWan",
+      "mode": "r2v",
+      "duration_s": 36,
+      "aspect_ratio": "9:16",
+      "resolution": "1080p",
+      "native_audio": true,
+      "subject": "Mei and Jin holding a tense uninterrupted one-take dialogue across the empty station bench",
+      "entry_state": "Mei seated at the far edge of the wooden bench with Jin standing three steps away",
+      "camera": "Slow uninterrupted 36-second steadicam arc circling from two-shot into tight face-off",
+      "references": [
+        {"type": "image", "url": "https://media.example.org/mei.jpg", "role": "Mei face, left-cheek scar, and blue coat"},
+        {"type": "image", "url": "https://media.example.org/jin.jpg", "role": "Jin face and gray jacket"},
+        {"type": "video", "url": "https://media.example.org/steadicam-arc.mp4", "role": "slow circular camera arc only", "duration_s": 8},
+        {"type": "audio", "url": "https://media.example.org/mei.wav", "role": "Mei voice timbre", "duration_s": 4},
+        {"type": "audio", "url": "https://media.example.org/jin.wav", "role": "Jin voice timbre", "duration_s": 4}
+      ],
+      "beats": [
+        {"at_s": 0, "action": "Mei sets her thermos down on the bench", "sfx": "soft metal thud"},
+        {"at_s": 8, "action": "She speaks calmly while watching the departure clock", "speaker": "Mei", "dialogue": "If the 6:10 train leaves without us, nobody tracks the key."},
+        {"at_s": 18, "action": "Jin steps closer and checks the silver key in his palm", "speaker": "Jin", "dialogue": "Then why did you keep the spare envelope?"},
+        {"at_s": 28, "action": "Mei rises slowly, locking eyes with Jin as distant station bells chime", "sfx": "distant platform bell", "music": "subtle low string sustain"}
+      ],
+      "exit_state": "Mei and Jin standing eye-to-eye beneath the glowing clock at 06:09"
     }
   ]
 }

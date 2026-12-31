@@ -3,11 +3,11 @@
   "id": "xixihhhh/dramake",
   "name": "dramake",
   "display_name": "Dramake — AI Short Drama & Film Director Skill Pack",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "license": "MIT",
   "homepage": "https://xixihhhh.github.io/ai-short-drama-skill/",
   "repository": "https://github.com/xixihhhh/ai-short-drama-skill",
-  "description": "Provider-neutral AI short drama and short film production skill pack: story diagnosis, novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, Seedance 2.6 / MAGI-2 & 2.5 / Meta Muse Video 2 / Veo 3.1 / Vidu Q3 / LTX-2 / Wan 3 / Kling 4.5 / MiniMax H3 routing with retired-model guards, anti-slop QA, offline animatic/phone-frame review, rough-cut/EDL/Jianying delivery, and unified shot-manifest.json v1.0 MCP bridges.",
+  "description": "Provider-neutral AI short drama and short film production skill pack: story diagnosis, novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, HappyWan (Wan 4.0, 45s/70 refs) / Seedance 2.6 / MAGI-2 & 2.5 / Meta Muse Video 2 / Veo 3.1 / Vidu Q3 / LTX-2 / Wan 3 / Kling 4.5 / MiniMax H3 routing with retired-model guards, anti-slop QA, offline animatic/phone-frame review, rough-cut/EDL/Jianying delivery, and unified shot-manifest.json v1.0 MCP bridges.",
   "interop": {
     "produces": ["shot-manifest@1.0", "jianying-draft@5.9", "cmx3600-edl"],
     "compatible_with": ["clipforge", "hotclip"],
@@ -38,6 +38,8 @@
     "storyboard",
     "continuity",
     "character-consistency",
+    "happywan",
+    "wan-4.0",
     "wan-3",
     "seedance-2.6",
     "magi-2",
@@ -95,7 +97,7 @@
       "name": "dramake-wan3",
       "path": "skills/dramake-wan3/SKILL.md",
       "language": "en",
-      "summary": "Wan 3.0 / 3.0 Prime 20-30s long block and R2V multi-speaker dialogue routing"
+      "summary": "HappyWan (Wan 4.0, 45s / 70 refs / 30+ dialects) & Wan 3.0 / 3.0 Prime 20-30s long block and R2V dialogue routing"
     },
     {
       "name": "dramake-minimax-h3",

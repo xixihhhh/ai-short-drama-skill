@@ -22,7 +22,7 @@
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.6.0-2563eb?style=flat-square" alt="Skill v1.6.0"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.6.1-2563eb?style=flat-square" alt="Skill v1.6.1"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
@@ -45,7 +45,7 @@
 
 **Claude Code**, **OpenAI Codex**, **Cursor**, **OpenClaw**, **WorkBuddy** 등 `SKILL.md` / Agent Skills 또는 stdio MCP를 지원하는 모든 클라이언트에서 바로 작동합니다. TikTok, YouTube Shorts, Instagram Reels, Douyin, 훙궈 숏드라마, Bilibili 등에서 실사 드라마·단편·옴니버스·연재 숏드라마·반려동물·애니/모션코믹·브랜드 영상까지 폭넓게 지원하며, 플랫폼·API·MCP·모델 선택권은 항상 사용자에게 있습니다.
 
-Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, LTX-2, Wan 3.0, Kling 4.5, MiniMax H3의 [11개 모델 스토리보드 설정](skills/dramake/references/en/model-storyboards.md)(종료된 OpenAI Sora API 자동 차단 포함)과 [인터랙티브 애니매틱 랩](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html)을 확인하세요. [수정 패치](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch)를 사본에 적용하고, `budget_router.py`의 사용자 설정 가능 참고 단가(`--rates`)로 공식 Model ID 기반 멀티 모델 계층 예산을 최적화할 수 있습니다.
+HappyWan(Wan 4.0, 최대 45초/70 참조), Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, LTX-2, Wan 3.0, Kling 4.5, MiniMax H3의 [12개 모델 스토리보드 설정](skills/dramake/references/en/model-storyboards.md)(종료된 OpenAI Sora API 자동 차단 포함)과 [인터랙티브 애니매틱 랩](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html)을 확인하세요. [수정 패치](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch)를 사본에 적용하고, `budget_router.py`의 사용자 설정 가능 참고 단가(`--rates`)로 공식 Model ID 기반 멀티 모델 계층 예산을 최적화할 수 있습니다.
 
 <a id="quick-try"></a>
 
@@ -111,7 +111,7 @@ until its parent passes narrative, identity, physics, and audio review.
 | [`dramake-character-bible`](skills/dramake-character-bible/SKILL.md) | 일관된 인물·반복 소품·보이스 바이블 및 레퍼런스 의존 그래프 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-character-bible` |
 | [`dramake-storyboard`](skills/dramake-storyboard/SKILL.md) | 이중 타임스케일 블록 매니페스트, 공간 동선, 샷 플랜 & 프롬프트 컴파일러 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-storyboard` |
 | [`dramake-seedance25`](skills/dramake-seedance25/SKILL.md) | Seedance 2.5 멀티모달 참조, 15–30초 음성 동기화 대사 & 부분 `edit`/`extend` | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-seedance25` |
-| [`dramake-wan3`](skills/dramake-wan3/SKILL.md) | Wan 3.0 / 3.0 Prime 20–30초 롱블록 & R2V 다중 화자 네이티브 대사 라우팅 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-wan3` |
+| [`dramake-wan3`](skills/dramake-wan3/SKILL.md) | HappyWan(Wan 4.0, 45초/70 참조) & Wan 3.0 / 3.0 Prime 롱블록 R2V 대사 라우팅 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-wan3` |
 | [`dramake-minimax-h3`](skills/dramake-minimax-h3/SKILL.md) | MiniMax H3 / H3 Max 고강도 액션 히어로 인서트 & 첫/끝 프레임 브리지 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-minimax-h3` |
 | [`dramake-magi2`](skills/dramake-magi2/SKILL.md) | Sand.ai MAGI-2(20 참조) & MAGI-2.5(70 참조, `video_edit`/`video_extend`) 1080p 25fps 멀티컷 라우팅 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-magi2` |
 | [`dramake-muse2`](skills/dramake-muse2/SKILL.md) | Meta Muse Video 2 4–30초 대사 연출, `continue-video` & 720p 네이티브 업스케일 가이드 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-muse2` |

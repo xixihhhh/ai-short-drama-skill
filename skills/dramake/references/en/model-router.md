@@ -1,6 +1,6 @@
 # Model Router
 
-For the December 31, 2026 planning ranges covering all 11 active presets (Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, LTX-2, Wan 3.0, Kling 4.5, MiniMax H3) plus retired Sora interception, start with [Model storyboards](model-storyboards.md).
+For the December 31, 2026 planning ranges covering all 12 active presets (HappyWan / Wan 4.0, Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, LTX-2, Wan 3.0, Kling 4.5, MiniMax H3) plus retired Sora interception, start with [Model storyboards](model-storyboards.md).
 
 Route from required capability first, then compare providers, price, queue time, and user preference. Names below describe tested model families; always inspect the current endpoint schema. A launch page describes the family; the live schema controls this exact request.
 
@@ -26,6 +26,7 @@ Never copy exact parameters from another aggregator, an old screenshot, or an ol
 | Cheap tests and alternates | Seedance 2.0 Fast-class | Lower-cost iteration | Do not waive final QA |
 | 4–15s hero action or first/last lock | MiniMax H3-class I2V/R2V | Selective high-motion/high-resolution insert | Not economical for every ordinary shot |
 | 5–15s multi-shot or element binding | Kling 3 Omni-class | Multi-shot, element binding, and keyframe bridges can reduce external calls | Sub-shot overload, surface differences, uncontrolled internal cuts |
+| 30–45s uninterrupted long-take dialogue / 70 refs / 30+ dialects | HappyWan (Alibaba Wanxiang × HappyHorse, Wan 4.0; optional `happywan-prime`) | Up to 45s single-pass (avoids splitting), `480p/720p/1080p` 24fps, 50 img / 10 vid / 10 aud (70 refs), `video_edit`/`video_extend`, 25,000-char prompt, 30+ languages & dialects + BGM + SFX | Script 6–9 timed beats and inspect final-third drift; map surface IDs explicitly (DashScope `happywan`, OpenRouter `alibaba/happywan`, fal `alibaba/happy-wan/text-to-video`) |
 | 4–30s multi-cut 1080p 25fps stereo | MAGI-2 (482B MoE) / MAGI-2.5 (hosted flagship) | Native 1080p 25fps audiovisual with prompt time-interval cuts (`[0-4s] ...`); MAGI-2 caps combined refs at 20, MAGI-2.5 scales to 70 refs + `video_edit`/`video_extend` | Conform 25fps explicitly when intercutting with 24fps clips; keep physical chains bounded |
 | High-value 4–30s dialogue & continuation | Meta Muse Video 2 (`meta/muse-video-2`) | Quoted + timecode dialogue directing, voice timbre refs, up to 20 images, `continue-video`, 6 aspect ratios & `$0.08/s` configurable reference tier | **Native 720p 24fps only** — plan external post upscaling for 1080p/4K delivery |
 | 4/6/8s cinematic hero shots | Veo 3.1 (`google/veo-3.1`) | High-cinema lighting, native audiovisual, first/last-frame locking | Accepts discrete 4s / 6s / 8s durations only; split or trim other lengths |

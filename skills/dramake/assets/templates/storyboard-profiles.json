@@ -164,6 +164,35 @@
       "modes": ["t2v", "first_frame"],
       "audio": [true, false],
       "prompt": "{duration}s {ratio} single-pass 4K 50fps open-source DiT (ComfyUI-friendly). {subject}. {bindings} Open on {entry}. {camera}. {beats} End on {exit}. {sound}"
+    },
+    "happywan": {
+      "name": "HappyWan (Wan 4.0)",
+      "lifecycle": "active",
+      "official_model_id": "happywan",
+      "provider_model_ids": {
+        "dashscope": "happywan",
+        "clipforge": "happywan",
+        "muxgate": "happywan",
+        "openrouter": "alibaba/happywan",
+        "nodereel": "alibaba/happywan",
+        "fal": "alibaba/happy-wan/text-to-video"
+      },
+      "variants": ["happywan", "happywan-prime"],
+      "native_resolution": "1080p",
+      "supported_resolutions": ["480p", "720p", "1080p"],
+      "upscale_warning_resolutions": ["2k", "4k"],
+      "native_fps": 24,
+      "prompt_max_chars": 25000,
+      "audio_spec": "30+ languages and regional dialects native dialogue, BGM and SFX",
+      "duration_s": [2, 45],
+      "aspect_ratios": ["16:9", "9:16", "1:1", "21:9", "4:3", "3:4", "adaptive"],
+      "modes": ["t2v", "first_frame", "first_last_frame", "r2v", "video_edit", "video_extend"],
+      "reference_max": {"image": 50, "video": 10, "audio": 10},
+      "reference_total_max": 70,
+      "reference_seconds": {"video": [1, 30], "audio": [1, 30]},
+      "audio": [true, false],
+      "supports_score": true,
+      "prompt": "{duration}s {ratio} 1080p 24fps continuous long-take (HappyWan / Wan 4.0). {subject}. {bindings} Open on {entry}. {camera}. {beats} Re-anchor wardrobe, dialects, and prop ownership at the last beat. Finish on {exit}. {sound}"
     }
   },
   "deprecated_models": {

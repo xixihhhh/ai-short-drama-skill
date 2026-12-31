@@ -16,7 +16,7 @@ It is a **pure Python 3 stdlib** MCP stdio JSON-RPC 2.0 server (`mcp/dramake_mcp
 | `check_export` | `skills/dramake/scripts/check_export.py` | Verifies exported video display orientation (rotation + SAR), required audio, UTF-8 SRT bounds, and PySceneDetect hard-cut parity |
 | `reference_frames` | `skills/dramake/scripts/reference_frames.py` | Generates paged 12-frame per-cell timecoded review contact sheets through the final frame (`sheets`) or extracts exact decoded tail frames (`tail`) |
 | `build_animatic_preview` | `skills/dramake/scripts/animatic_builder.py` | Builds a zero-CDN single-file offline HTML5 interactive animatic beatboard with SVG framing & camera-move arrows, synced dialogues, Hook-3s score, cliffhanger check, pacing curve heatmap, cast share, and continuity status |
-| `optimize_episode_budget` | `skills/dramake/scripts/budget_router.py` | Tier-routes 10–80 shot episodes across the late-2026 11-model lineup (Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, Wan 3.0, Kling 4.5, MiniMax H3, LTX-2 open-weights) + local static/stock using user-configurable reference rates (`rates_path`), intercepts retired Sora API IDs, auto-splits over-limit shots to exact sums, and exports ClipForge / MuxGate / NodeReel manifests with official Model IDs |
+| `optimize_episode_budget` | `skills/dramake/scripts/budget_router.py` | Tier-routes 10–80 shot episodes across the late-2026 12-model lineup (HappyWan / Wan 4.0 up to 45s, Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, Wan 3.0, Kling 4.5, MiniMax H3, LTX-2 open-weights) + local static/stock using user-configurable reference rates (`rates_path`), intercepts retired Sora API IDs, routes >30s–45s dialogue one-takes to HappyWan without splitting, auto-splits >45s shots to exact sums, and exports ClipForge / MuxGate / NodeReel manifests with official provider Model IDs |
 
 ## Quick MCP Client Setup
 
@@ -35,7 +35,7 @@ Works out of the box with **Claude Code** (`.mcp.json`), **OpenAI Codex**, **Cur
 
 > Run from the repository root (or replace `"mcp/dramake_mcp.py"` with the absolute path to `mcp/dramake_mcp.py`). Media tools (`render_roughcut`, `check_export`, `reference_frames`, and `validate_plan` with `delivery: true`) require local `ffmpeg` and `ffprobe` on `PATH`.
 
-## Playable Animatic Beatboard, Late-2026 Model Lineup & Tiered Budget Routing (v1.6.0)
+## Playable Animatic Beatboard, Late-2026 12-Model Lineup & Tiered Budget Routing (v1.6.1)
 
 Build an offline interactive beatboard with pacing diagnostics directly from `shot-manifest.json`, `dialogues.v1.json`, and an optional `continuity-bible.json`:
 
@@ -70,9 +70,9 @@ Send the following arguments to `validate_plan`. The sample has five errors, so 
 
 Call `continuity_patch` with the same arguments for a read-only preview. Review the `edits` and give each `instruction` to Claude or Codex for a targeted revision. To test the exact edits, call `continuity_patch` again with those arguments plus `patch` set to the returned object. A successful check returns the full `patched_bible` and `continuity_report.ok=true`. Save it separately if desired. A changed proposal or any `unresolved` conflict blocks application.
 
-Call `validate_plan` with `{"model_shots":"skills/dramake/assets/examples/model-shots.json"}` to compile all eleven late-2026 timed presets (Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, LTX-2, Wan 3.0, Kling 4.5, MiniMax H3) and enforce retired Sora API interception (`sora`/`sora-2`/`sora-2-pro`, shut down 2026-09-24). Review `model_report.issues` and `model_report.warnings` (such as Muse Video 2 `upscale_required` or MiniMax H3 `trim_required`) before using any prompt. The server never fetches reference media or submits jobs.
+Call `validate_plan` with `{"model_shots":"skills/dramake/assets/examples/model-shots.json"}` to compile all twelve late-2026 timed presets (HappyWan / Wan 4.0 45s flagship, Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, LTX-2, Wan 3.0, Kling 4.5, MiniMax H3) and enforce retired Sora API interception (`sora`/`sora-2`/`sora-2-pro`, shut down 2026-09-24). Review `model_report.issues` and `model_report.warnings` (such as Muse Video 2 `upscale_required` or MiniMax H3 `trim_required`) before using any prompt. The server never fetches reference media or submits jobs.
 
-For an optional integration test, run `uv run --with mcp==2.4.1 tests/mcp_sdk_smoke.py` from the repository root. The same test supports `mcp==1.30.0`. Both clients check all nine tools, the patch round trip, rejection of a modified proposal, all eleven presets + Sora retirement block, `build_animatic_preview`, and `optimize_episode_budget`.
+For an optional integration test, run `uv run --with mcp==2.4.1 tests/mcp_sdk_smoke.py` from the repository root. The same test supports `mcp==1.30.0`. Both clients check all nine tools, the patch round trip, rejection of a modified proposal, all twelve presets + Sora retirement block, `build_animatic_preview`, and `optimize_episode_budget`.
 
 ## Check two episodes and export one
 

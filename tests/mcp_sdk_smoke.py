@@ -59,7 +59,7 @@ async def main():
             await call("continuity_patch", {**args, "patch": patch}, error=True)
             assert json.loads(path.read_text(encoding="utf-8")) == source and list(tmp_dir.iterdir()) == [path]
             model = await call("validate_plan", {"model_shots": str(ASSETS / "model-shots.json")})
-            assert len(model["model_report"]["prompts"]) == 11
+            assert len(model["model_report"]["prompts"]) == 12
 
             # v1.6.0: retired Sora interception over MCP
             sora_path = tmp_dir / "sora-shots.json"
@@ -131,7 +131,7 @@ async def main():
             assert "meta/muse-video-2" in mg_models or "doubao-seedance-2-6-261215" in mg_models
 
             print(
-                "9 tools verified: continuity patch, 11 model presets + Sora guard, "
+                "9 tools verified: continuity patch, 12 model presets (incl. HappyWan 45s) + Sora guard, "
                 f"animatic ({anim['shot_count']} shots, hook={anim['diagnostics']['hook_3s']['score']}), "
                 f"budget ({plan['summary']['original_shots']} shots, savings={plan['summary']['savings_pct']}%)"
             )

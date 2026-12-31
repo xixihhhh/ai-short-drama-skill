@@ -4,7 +4,7 @@ description: Design dual-timescale AI video block manifests, motivated shot plan
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.6.0
+  version: 1.6.1
   category: video-production
   tags: ai-video, storyboard, blocking, shot-plan, continuity, prompt-compiler, short-drama
 ---
@@ -24,6 +24,7 @@ Bridge approved scripts and canon bibles into executable, continuity-checked blo
 
 For each shot write the opening state, subject, motivated camera move, timed actions, speaker and sound cues, then the closing state. Split overlong shots into balanced lengths. Hand the last pose and prop ownership to the next shot.
 
+- HappyWan (Wan 4.0), 2–45s single-pass flagship (480p/720p/1080p 24fps, 70 refs = 50 img / 10 vid / 10 aud, 30+ languages & dialects, `video_edit`/`video_extend`, 25k chars); ideal for uninterrupted 31–45s dialogue one-takes.
 - Seedance 2.6 / Flash, 4–30s. Assign image, motion and voice references separate roles. In frame modes let the opening frame set the ratio.
 - MAGI-2 / MAGI-2.5, 4–30s native 1080p 25fps with time-interval cuts (`[0-4s] ...`). MAGI-2 caps combined refs at 20; MAGI-2.5 supports 70 refs (50 img / 10 vid / 10 aud) plus `video_edit`/`video_extend`.
 - Meta Muse Video 2, 4–30s native **720p 24fps** (external upscale needed for 1080p/4K), 6 aspect ratios, quoted+timecode dialogue, up to 20 images, `continue-video`.

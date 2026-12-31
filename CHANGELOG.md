@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.en.md)
 
+## 1.6.1 - 2026-12-31
+
+- **新增阿里旗舰 HappyWan（通义万相 × HappyHorse，又称 Wan 4.0）与 12 套活跃预设**：在 `storyboard-profiles.json`（扩展至 12 套活跃预设）与 `model_shots.py` 接入 **`happywan`**（并支持 `happywan-prime` 加速档别名）：`duration_s: [2, 45]`（单次最高 **45 秒**连续长镜，比 Wan 3.0 长 50%，极适合短剧长对白一镜到底）、`480p / 720p / 1080p` @ 24fps、7 种画幅（`16:9`/`9:16`/`1:1`/`21:9`/`4:3`/`3:4`/`adaptive`）、原生 30+ 语种与方言对白 + BGM + 音效、`reference_max: {"image": 50, "video": 10, "audio": 10}`（共 70 参考）、支持 `t2v`/`first_frame`/`first_last_frame`/`r2v`/`video_edit`/`video_extend` 及 25,000 字符提示词上限。
+- **分层预算路由器接入 >30s–45s 一镜到底免拆镜路由与跨平台官方 ID 对齐（`budget_router.py`）**：接入 `happywan` 与可选 `happywan-prime`（全部单价继续显式标明为用户可配置参考费率并支持 `--rates` 覆盖）；在 `quality` 与 `balanced` 策略下自动将 31–45s 长对白/叙事一镜到底路由至 `happywan` 免拆镜，>45s 精确等和拆镜；下游生产包导出精确平台 ID：ClipForge / DashScope / MuxGate 使用 `happywan`，OpenRouter / NodeReel 使用 `alibaba/happywan`，并附带 `provider_routes` 映射 `fal: alibaba/happy-wan/text-to-video`。
+- **文档、互动页与全清单同步**：扩展 `skills/dramake-wan3/SKILL.md` 全面对照 HappyWan（Wan 4.0）与 Wan 3.0 差异，同步双语 `model-router.md` / `model-storyboards.md`、6 份 `README*.md`、`docs/animatic-lab.html`（支持最高 45 秒单镜编辑与 HappyWan 选择）、中英官网、35 条结构化评测集、全客户端插件清单与 `< 300 KB` 的 `dist/dramake.skill`，并全通官方 MCP SDK `1.30.0` & `2.4.1` 双代冒烟与真 Chrome 1440/390 验收。
+
 ## 1.6.0 - 2026-12-31
 
 - **2026 年底最新 11 套视频模型分镜与退役模型拦截（`storyboard-profiles.json` + `model_shots.py`）**：将目录 `as_of` 更新为 `2026-12-31` 并为全部活跃预设补齐 `lifecycle: "active"` 与官方 Model ID；在已有 Seedance 2.6 / Flash、Wan 3.0、Kling 4.5、MiniMax H3 基础上全面接入 **MAGI-2**（482B MoE，4–30s，1080p 25fps，44.1kHz 立体声，最多 20 综合参考，支持 `[0-4s] ... [4-10s] ...` 时间区间切镜）、**MAGI-2.5**（托管旗舰，1080p 25fps 单 pass 音画，50 图/10 影/10 音共 70 参考，支持 `video_edit`/`video_extend` 与时间区间切镜）、**Meta Muse Video 2**（4–30s，原生仅 720p 24fps 并对 1080p/4K 触发 `upscale_required` 提醒，6 种画幅，引号+时间码台词导演与音色参考，最多 20 参考图，支持 `continue-video`）、**Veo 3.1**（严格 4/6/8s 离散时长与离散拆镜）、**Vidu Q3**（1–16s，多图角色锁，中英日三语原生音画）与 **LTX-2**（本地/低成本 4K 50fps 开源单 pass 音画 DiT，ComfyUI 友好）。同步新增 `deprecated_models` 拦截，对已于 2026-09-24 停服的 `sora` / `sora-2` / `sora-2-pro` 直接报错并推荐替代路线。

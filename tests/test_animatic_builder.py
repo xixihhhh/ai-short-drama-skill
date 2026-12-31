@@ -224,7 +224,7 @@ class AnimaticBuilderTests(unittest.TestCase):
         self.assertIn('data-sample="last-letter"', lab)
         self.assertIn('data-sample="rooftop"', lab)
         self.assertIn('id="f-model"', lab)
-        for model_opt in ("magi-2", "magi-2.5", "muse-video-2", "veo-3.1", "vidu-q3", "ltx-2"):
+        for model_opt in ("happywan", "magi-2", "magi-2.5", "muse-video-2", "veo-3.1", "vidu-q3", "ltx-2"):
             self.assertIn(f'value="{model_opt}"', lab)
 
         # Verify all HTML pages under docs/ carry strict self-referencing canonicals

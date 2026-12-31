@@ -35,6 +35,14 @@ MODEL_ALIASES = {
     "doubao-seedance-2-6-261215": "seedance-2.6",
     "doubao-seedance-2-6-flash-261215": "seedance-2.6-flash",
     "wan3.0-video": "wan-3.0",
+    "happywan-prime": "happywan",
+    "happy-wan": "happywan",
+    "happywan-(wan-4.0)": "happywan",
+    "wan-4.0": "happywan",
+    "wan4.0": "happywan",
+    "wan-4": "happywan",
+    "alibaba/happywan": "happywan",
+    "alibaba/happy-wan/text-to-video": "happywan",
 }
 
 
@@ -379,7 +387,11 @@ def compile_shot(shot, profiles, deprecated_models, seen, issues, warnings, inde
         duration=generate, ratio=shot["aspect_ratio"], bindings=bindings, subject=shot["subject"],
         camera=shot["camera"], entry=shot["entry_state"], exit=shot["exit_state"], beats=beats,
         sound=sound_text)
-    return {
+    max_chars = profile.get("prompt_max_chars")
+    if max_chars and len(prompt) > max_chars:
+        emit("prompt_length", f"Compiled prompt ({len(prompt)} chars) exceeds {profile['name']} limit of {max_chars} chars.")
+        return
+    result = {
         "shot_id": sid,
         "model": profile["name"],
         "official_model_id": profile["official_model_id"],
@@ -387,6 +399,9 @@ def compile_shot(shot, profiles, deprecated_models, seen, issues, warnings, inde
         "generate_s": generate,
         "prompt": prompt,
     }
+    if profile.get("provider_model_ids"):
+        result["provider_model_ids"] = profile["provider_model_ids"]
+    return result
 
 
 def check_model_shots(path: Path) -> dict:

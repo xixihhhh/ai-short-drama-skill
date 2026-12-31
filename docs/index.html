@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Dramake",
-  "softwareVersion": "1.6.0",
+  "softwareVersion": "1.6.1",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "macOS, Linux, Windows",
   "offers": {
@@ -44,7 +44,7 @@
   "image": "https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png",
   "featureList": [
     "Multi-episode continuity checks",
-    "11 late-2026 video model storyboard presets & Sora retirement guard",
+    "12 late-2026 video model storyboard presets (incl. Alibaba HappyWan 45s) & Sora retirement guard",
     "Interactive offline HTML5 animatic beatboard",
     "Multi-model tiered budget routing with official Model IDs",
     "Offline rough-cut prototyping",
@@ -259,6 +259,11 @@
         </thead>
         <tbody>
           <tr>
+            <td><strong>HappyWan (Wan 4.0)</strong></td>
+            <td>Single-pass <strong>2–45s</strong> long-take dialogue (<code>happywan</code> / <code>alibaba/happywan</code>), 30+ languages &amp; dialects, 70 refs (50/10/10) &amp; <code>video_edit</code>/<code>video_extend</code></td>
+            <td>480p/720p/1080p @ 24fps, 25k-char prompt; ideal for &gt;30s–45s one-takes without splitting; map DashScope/OpenRouter/fal IDs</td>
+          </tr>
+          <tr>
             <td><strong>Seedance 2.6 / Flash</strong></td>
             <td>Flagship 4–30s multimodal dialogue (<code>doubao-seedance-2-6-261215</code>) and fast rehearsal / B-roll transitions</td>
             <td>Up to 30 img / 10 vid / 10 aud refs; use <code>adaptive</code> in frame modes; suppress random BGM</td>
@@ -353,7 +358,7 @@
       <article class="card">
         <span class="card-num">OUTPUT 03</span>
         <h3><code>shot-manifest.json</code> &amp; Evals</h3>
-        <p>Strict v1.0 cross-repo contract + <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.md" style="text-decoration:underline;">honest offline evaluation</a> (34 structured evals, 135 objective checks, 8 deterministically blocked failure modes).</p>
+        <p>Strict v1.0 cross-repo contract + <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.md" style="text-decoration:underline;">honest offline evaluation</a> (35 structured evals, 138 objective checks, 8 deterministically blocked failure modes).</p>
       </article>
     </div>
   </div>
@@ -460,7 +465,7 @@
 <footer>
   <div class="wrap foot-grid">
     <div>
-      <strong>Dramake v1.6.0</strong> · Part of the <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> · MIT License
+      <strong>Dramake v1.6.1</strong> · Part of the <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> · MIT License
     </div>
     <div class="foot-links">
       <a href="animatic-lab.html">Animatic Lab</a>
