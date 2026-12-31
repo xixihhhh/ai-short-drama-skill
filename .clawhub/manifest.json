@@ -3,11 +3,11 @@
   "id": "xixihhhh/dramake",
   "name": "dramake",
   "display_name": "Dramake — AI Short Drama & Film Director Skill Pack",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "license": "MIT",
   "homepage": "https://xixihhhh.github.io/ai-short-drama-skill/",
   "repository": "https://github.com/xixihhhh/ai-short-drama-skill",
-  "description": "Provider-neutral AI short drama and short film production skill pack: story diagnosis, novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, Wan 3 / Seedance 2.5 / MiniMax H3 / Kling 3 Omni routing, anti-slop QA, offline phone-frame review, rough-cut/EDL/Jianying delivery, and unified shot-manifest.json v1.0 MCP bridges.",
+  "description": "Provider-neutral AI short drama and short film production skill pack: story diagnosis, novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, Seedance 2.6 / MAGI-2 & 2.5 / Meta Muse Video 2 / Veo 3.1 / Vidu Q3 / LTX-2 / Wan 3 / Kling 4.5 / MiniMax H3 routing with retired-model guards, anti-slop QA, offline animatic/phone-frame review, rough-cut/EDL/Jianying delivery, and unified shot-manifest.json v1.0 MCP bridges.",
   "interop": {
     "produces": ["shot-manifest@1.0", "jianying-draft@5.9", "cmx3600-edl"],
     "compatible_with": ["clipforge", "hotclip"],
@@ -39,9 +39,15 @@
     "continuity",
     "character-consistency",
     "wan-3",
-    "seedance-2.5",
+    "seedance-2.6",
+    "magi-2",
+    "magi-2.5",
+    "muse-video-2",
+    "veo-3.1",
+    "vidu-q3",
+    "ltx-2",
     "minimax-h3",
-    "kling-3-omni",
+    "kling-4.5",
     "ffmpeg",
     "jianying",
     "edl",
@@ -96,6 +102,18 @@
       "path": "skills/dramake-minimax-h3/SKILL.md",
       "language": "en",
       "summary": "MiniMax H3 / H3 Max high-motion hero inserts, impact shots, and first/last-frame bridges"
+    },
+    {
+      "name": "dramake-magi2",
+      "path": "skills/dramake-magi2/SKILL.md",
+      "language": "en",
+      "summary": "Sand.ai MAGI-2 (482B MoE, 20 refs) & MAGI-2.5 (70 refs, video_edit/video_extend) 1080p 25fps multi-cut audiovisual routing"
+    },
+    {
+      "name": "dramake-muse2",
+      "path": "skills/dramake-muse2/SKILL.md",
+      "language": "en",
+      "summary": "Meta Muse Video 2 4–30s dialogue acting, quoted-timecode directing, continue-video, and native 720p upscale workflow"
     },
     {
       "name": "dramake-anti-slop-review",

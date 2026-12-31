@@ -1,7 +1,7 @@
 {
   "name": "dramake",
-  "version": "1.5.0",
-  "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Claude Code. Ships the full bilingual dramake skill plus 9 standalone modular sub-skills covering novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, Wan 3 / Seedance 2.5 / MiniMax H3 routing, anti-slop QA, and rough-cut/Jianying/EDL/shot-manifest.json v1.0 delivery.",
+  "version": "1.6.0",
+  "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Claude Code. Ships the full bilingual dramake skill plus 11 standalone modular sub-skills covering novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, Seedance 2.6 / MAGI-2 & 2.5 / Muse Video 2 / Veo 3.1 / Vidu Q3 / LTX-2 / Wan 3 / MiniMax H3 routing, anti-slop QA, and rough-cut/Jianying/EDL/shot-manifest.json v1.0 delivery.",
   "author": {
     "name": "xixihhhh",
     "url": "https://github.com/xixihhhh"
@@ -15,9 +15,15 @@
     "storyboard",
     "continuity",
     "wan-3",
-    "seedance-2.5",
+    "seedance-2.6",
+    "magi-2",
+    "magi-2.5",
+    "muse-video-2",
+    "veo-3.1",
+    "vidu-q3",
+    "ltx-2",
     "minimax-h3",
-    "kling-3-omni",
+    "kling-4.5",
     "jianying",
     "shot-manifest",
     "ffmpeg",
@@ -32,6 +38,8 @@
     "./skills/dramake-seedance25",
     "./skills/dramake-wan3",
     "./skills/dramake-minimax-h3",
+    "./skills/dramake-magi2",
+    "./skills/dramake-muse2",
     "./skills/dramake-anti-slop-review",
     "./skills/dramake-delivery-qa"
   ],

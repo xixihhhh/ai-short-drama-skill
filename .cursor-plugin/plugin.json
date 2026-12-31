@@ -1,8 +1,8 @@
 {
   "name": "dramake",
   "displayName": "Dramake",
-  "version": "1.5.0",
-  "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Cursor: 10 modular skills, 24 bilingual guides, offline rough-cut/phone-frame review, Jianying/EDL export, and unified shot-manifest.json v1.0 MCP bridges.",
+  "version": "1.6.0",
+  "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Cursor: 12 modular skills, 24 bilingual guides, 11-model storyboard presets, tiered budget routing, offline rough-cut/phone-frame review, Jianying/EDL export, and unified shot-manifest.json v1.0 MCP bridges.",
   "author": {
     "name": "xixihhhh",
     "url": "https://github.com/xixihhhh"
@@ -17,7 +17,13 @@
     "storyboard",
     "continuity",
     "wan-3",
-    "seedance-2.5",
+    "seedance-2.6",
+    "magi-2",
+    "magi-2.5",
+    "muse-video-2",
+    "veo-3.1",
+    "vidu-q3",
+    "ltx-2",
     "minimax-h3",
     "jianying",
     "shot-manifest",
@@ -32,6 +38,8 @@
     "./skills/dramake-seedance25",
     "./skills/dramake-wan3",
     "./skills/dramake-minimax-h3",
+    "./skills/dramake-magi2",
+    "./skills/dramake-muse2",
     "./skills/dramake-anti-slop-review",
     "./skills/dramake-delivery-qa"
   ]

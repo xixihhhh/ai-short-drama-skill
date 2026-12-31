@@ -1,10 +1,14 @@
 {
   "schema": "dramake.storyboard-profiles.v1",
-  "as_of": "2026-12-30",
+  "as_of": "2026-12-31",
   "scope": "Offline planning presets. Recheck the selected endpoint before generation.",
   "profiles": {
     "seedance-2.6": {
       "name": "Seedance 2.6",
+      "lifecycle": "active",
+      "official_model_id": "doubao-seedance-2-6-261215",
+      "native_resolution": "1080p",
+      "native_fps": 24,
       "duration_s": [4, 30],
       "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"],
       "modes": ["t2v", "first_frame", "first_last_frame", "r2v"],
@@ -16,6 +20,10 @@
     },
     "seedance-2.6-flash": {
       "name": "Seedance 2.6 Flash",
+      "lifecycle": "active",
+      "official_model_id": "doubao-seedance-2-6-flash-261215",
+      "native_resolution": "1080p",
+      "native_fps": 24,
       "duration_s": [4, 30],
       "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"],
       "modes": ["t2v", "first_frame", "first_last_frame", "r2v"],
@@ -27,6 +35,10 @@
     },
     "wan-3.0": {
       "name": "Wan 3.0",
+      "lifecycle": "active",
+      "official_model_id": "wan3.0-video",
+      "native_resolution": "1080p",
+      "native_fps": 24,
       "duration_s": [5, 30],
       "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"],
       "modes": ["t2v", "first_frame", "first_last_frame", "r2v"],
@@ -38,6 +50,10 @@
     },
     "kling-4.5": {
       "name": "Kling 4.5",
+      "lifecycle": "active",
+      "official_model_id": "kling-v4-5",
+      "native_resolution": "1080p",
+      "native_fps": 24,
       "duration_s": [10, 45],
       "aspect_ratios": ["16:9", "9:16", "1:1"],
       "modes": ["t2v", "first_frame", "first_last_frame"],
@@ -46,12 +62,131 @@
     },
     "minimax-h3": {
       "name": "MiniMax H3",
+      "lifecycle": "active",
+      "official_model_id": "minimax/video-h3",
+      "native_resolution": "1080p",
+      "native_fps": 24,
       "duration_s": [2, 15],
       "generate_min_s": 4,
       "aspect_ratios": ["16:9", "9:16"],
       "modes": ["t2v", "first_frame", "first_last_frame"],
       "audio": [true],
       "prompt": "{duration}s {ratio} audiovisual insert. {subject}. {bindings} Start on {entry}. {camera}. {beats} Match consonants and each contact sound to the visible action. Hold {exit} through the sound tail. {sound}"
+    },
+    "magi-2": {
+      "name": "MAGI-2",
+      "lifecycle": "active",
+      "official_model_id": "sand-ai/magi-2/text-to-video",
+      "native_resolution": "1080p",
+      "native_fps": 25,
+      "audio_spec": "44.1kHz stereo native audiovisual",
+      "duration_s": [4, 30],
+      "aspect_ratios": ["16:9", "9:16", "1:1", "21:9"],
+      "modes": ["t2v", "first_frame", "first_last_frame", "r2v"],
+      "reference_max": {"image": 20, "video": 20, "audio": 20},
+      "reference_total_max": 20,
+      "reference_seconds": {"video": [1, 30], "audio": [1, 30]},
+      "audio": [true, false],
+      "supports_time_ranges": true,
+      "prompt": "{duration}s {ratio} 1080p 25fps (44.1kHz stereo). {subject}. {bindings} Open on {entry}. {camera}. Multi-shot timeline: {beats} End on {exit}. {sound}"
+    },
+    "magi-2.5": {
+      "name": "MAGI-2.5",
+      "lifecycle": "active",
+      "official_model_id": "sand-ai/magi-2.5/text-to-video",
+      "native_resolution": "1080p",
+      "native_fps": 25,
+      "audio_spec": "single-pass native dialogue, Foley, ambience and score",
+      "duration_s": [4, 30],
+      "aspect_ratios": ["16:9", "9:16", "1:1", "21:9"],
+      "modes": ["t2v", "first_frame", "first_last_frame", "r2v", "video_edit", "video_extend"],
+      "reference_max": {"image": 50, "video": 10, "audio": 10},
+      "reference_total_max": 70,
+      "reference_seconds": {"video": [1, 30], "audio": [1, 30]},
+      "audio": [true, false],
+      "supports_time_ranges": true,
+      "supports_score": true,
+      "prompt": "{duration}s {ratio} 1080p 25fps single-pass flagship audiovisual. {subject}. {bindings} Open on {entry}. {camera}. Multi-shot timeline: {beats} End on {exit}. {sound}"
+    },
+    "muse-video-2": {
+      "name": "Meta Muse Video 2",
+      "lifecycle": "active",
+      "official_model_id": "meta/muse-video-2",
+      "native_resolution": "720p",
+      "native_fps": 24,
+      "upscale_warning_resolutions": ["1080p", "2k", "4k"],
+      "duration_s": [4, 30],
+      "aspect_ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+      "modes": ["t2v", "first_frame", "first_last_frame", "r2v", "continue-video"],
+      "reference_max": {"image": 20, "audio": 5},
+      "reference_seconds": {"audio": [1, 30]},
+      "audio": [true, false],
+      "supports_quoted_timecode_dialogue": true,
+      "supports_score": true,
+      "prompt": "{duration}s {ratio} native 720p 24fps dialogue performance. {subject}. {bindings} Open on {entry}. {camera}. {beats} End on {exit}. {sound} Direct spoken lines with quoted timecodes and keep timbre bound to each speaker."
+    },
+    "veo-3.1": {
+      "name": "Veo 3.1",
+      "lifecycle": "active",
+      "official_model_id": "google/veo-3.1",
+      "native_resolution": "1080p",
+      "native_fps": 24,
+      "duration_s": [4, 8],
+      "allowed_durations_s": [4, 6, 8],
+      "aspect_ratios": ["16:9", "9:16"],
+      "modes": ["t2v", "first_frame", "first_last_frame"],
+      "audio": [true, false],
+      "prompt": "{duration}s {ratio} cinematic native audiovisual. {subject}. {bindings} Opening frame: {entry}. {camera}. {beats} Closing frame: {exit}. {sound}"
+    },
+    "vidu-q3": {
+      "name": "Vidu Q3",
+      "lifecycle": "active",
+      "official_model_id": "vidu/vidu-q3",
+      "native_resolution": "1080p",
+      "native_fps": 24,
+      "audio_languages": ["zh", "en", "ja"],
+      "duration_s": [1, 16],
+      "aspect_ratios": ["16:9", "9:16", "1:1"],
+      "modes": ["t2v", "first_frame", "first_last_frame", "r2v"],
+      "reference_max": {"image": 7},
+      "audio": [true, false],
+      "prompt": "{duration}s {ratio} multi-image character-locked zh/en/ja audiovisual. {subject}. {bindings} Open on {entry}. {camera}. {beats} Hold {exit}. {sound}"
+    },
+    "ltx-2": {
+      "name": "LTX-2",
+      "lifecycle": "active",
+      "official_model_id": "fal-ai/ltx-2/text-to-video/fast",
+      "native_resolution": "4k",
+      "native_fps": 50,
+      "local_open_weights": true,
+      "duration_s": [2, 20],
+      "aspect_ratios": ["16:9", "9:16", "1:1"],
+      "modes": ["t2v", "first_frame"],
+      "audio": [true, false],
+      "prompt": "{duration}s {ratio} single-pass 4K 50fps open-source DiT (ComfyUI-friendly). {subject}. {bindings} Open on {entry}. {camera}. {beats} End on {exit}. {sound}"
+    }
+  },
+  "deprecated_models": {
+    "sora": {
+      "name": "OpenAI Sora",
+      "lifecycle": "deprecated",
+      "retired_on": "2026-09-24",
+      "reason": "OpenAI Sora API shut down on 2026-09-24 and can no longer be targeted for production.",
+      "alternatives": ["seedance-2.6", "muse-video-2", "magi-2", "magi-2.5", "veo-3.1"]
+    },
+    "sora-2": {
+      "name": "OpenAI Sora 2",
+      "lifecycle": "deprecated",
+      "retired_on": "2026-09-24",
+      "reason": "OpenAI Sora API shut down on 2026-09-24 and can no longer be targeted for production.",
+      "alternatives": ["seedance-2.6", "muse-video-2", "magi-2", "magi-2.5", "veo-3.1"]
+    },
+    "sora-2-pro": {
+      "name": "OpenAI Sora 2 Pro",
+      "lifecycle": "deprecated",
+      "retired_on": "2026-09-24",
+      "reason": "OpenAI Sora API shut down on 2026-09-24 and can no longer be targeted for production.",
+      "alternatives": ["seedance-2.6", "muse-video-2", "magi-2", "magi-2.5", "veo-3.1"]
     }
   }
 }

@@ -4,9 +4,9 @@ description: 面向 Codex、Claude Code、WorkBuddy 和其他 Agent Skills 客�
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.5.0
+  version: 1.6.0
   category: video-production
-  tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, wan-3, seedance, minimax-h3, kling-3-omni, kling-4.5
+  tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, wan-3, seedance, magi-2, magi-2.5, muse-video-2, veo-3.1, vidu-q3, ltx-2, minimax-h3, kling-3-omni, kling-4.5
 ---
 
 # Dramake
@@ -165,7 +165,11 @@ metadata:
 
 阅读 [model-router.md](references/model-router.md)，提交前核实当前入口。
 
-用 [2026 分镜预设](references/model-storyboards.md) 编排 Seedance 2.6、2.6 Flash、Wan 3.0、Kling 4.5 或 MiniMax H3。运行 `python3 scripts/validate_plan.py --model-shots assets/examples/model-shots.json --report-json -`，先处理时长、画幅、参考素材和声音冲突，再预览生成请求。
+用 [2026 年底 11 套分镜预设](references/model-storyboards.md) 编排 Seedance 2.6 / Flash、MAGI-2 / MAGI-2.5、Meta Muse Video 2、Veo 3.1、Vidu Q3、LTX-2、Wan 3.0、Kling 4.5 或 MiniMax H3（自动拦截已于 2026-09-24 停服的 OpenAI Sora 系列）。运行 `python3 scripts/validate_plan.py --model-shots assets/examples/model-shots.json --report-json -`，先处理时长、画幅、720p 超分提示、参考素材和声音冲突，再预览生成请求。
+
+- **MAGI-2 / MAGI-2.5：**4–30 秒原生 1080p 25fps 立体声与时间区间多镜切镜（`[0-4s] ...`）；MAGI-2 支持 20 综合参考，MAGI-2.5 扩展至 70 参考（50 图/10 影/10 音）并开放 `video_edit`/`video_extend`。
+- **Meta Muse Video 2：**4–30 秒高性价比对白表演（`$0.08/s` 可配置参考档位）、引号+时间码台词导演、20 图参考与 `continue-video` 续拍；**原生仅 720p 24fps**，1080p/4K 交付须后期外部超分。
+- **Veo 3.1 / Vidu Q3 / LTX-2：**Veo 3.1 严格校验 4/6/8 秒离散电影质感镜头；Vidu Q3 擅长 1–16 秒多图角色锁与中英日三语；LTX-2 为本地/低成本 4K 50fps 开源单 pass 音画 DiT（ComfyUI 友好）。
 
 - **Wan 3 类长段：**优先测试 20–30 秒多节拍段、参考驱动多角色原生对白、减少外部接缝和 720p 经济/均衡任务；混合 R2V 与严格首尾帧二选一，重点查角色/声线绑定和后半段漂移。
 - **Seedance 2.5 类：**高价值对白、多图/视频/音频参考、参考声线、编辑、续写和修复。

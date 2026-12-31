@@ -11,8 +11,8 @@
     {
       "name": "dramake",
       "source": "./skills",
-      "description": "Director-level AI short drama and short film production pipeline for Claude Code, Codex, OpenClaw, and WorkBuddy. Includes the full bilingual dramake skill plus 9 composable modular sub-skills covering novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, Wan 3 / Seedance 2.5 / MiniMax H3 capability routing, anti-slop QA, and delivery/rough-cut/NLE handoff.",
-      "version": "1.5.0",
+      "description": "Director-level AI short drama and short film production pipeline for Claude Code, Codex, OpenClaw, and WorkBuddy. Includes the full bilingual dramake skill plus 11 composable modular sub-skills covering novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, MAGI-2 & 2.5 / Muse Video 2 / Seedance 2.6 / Veo 3.1 / Vidu Q3 / LTX-2 / Wan 3 / MiniMax H3 capability routing, anti-slop QA, and delivery/rough-cut/NLE handoff.",
+      "version": "1.6.0",
       "author": {
         "name": "Dramake contributors"
       },
@@ -27,9 +27,15 @@
         "storyboard",
         "continuity",
         "wan-3",
-        "seedance-2.5",
+        "seedance-2.6",
+        "magi-2",
+        "magi-2.5",
+        "muse-video-2",
+        "veo-3.1",
+        "vidu-q3",
+        "ltx-2",
         "minimax-h3",
-        "kling-3-omni",
+        "kling-4.5",
         "ffmpeg",
         "mcp"
       ],
@@ -43,6 +49,8 @@
         "./dramake-seedance25",
         "./dramake-wan3",
         "./dramake-minimax-h3",
+        "./dramake-magi2",
+        "./dramake-muse2",
         "./dramake-anti-slop-review",
         "./dramake-delivery-qa"
       ]

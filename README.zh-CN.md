@@ -19,12 +19,12 @@ Dramake 提供导演级 Agent Skill 套件与零依赖本地 MCP 服务。离线
 
 **[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md)**
 
-**[在线演示官网](https://xixihhhh.github.io/ai-short-drama-skill/zh.html)** · [30秒体验](#quick-try) · [快速安装](#quick-start) · [10个Skill](#modular-skills) · [MCP与工具链](#toolchain) · [6大示例包](#examples) · [评测说明](docs/evaluation.zh-CN.md) · [生态协同](#ecosystem)
+**[在线演示官网](https://xixihhhh.github.io/ai-short-drama-skill/zh.html)** · [30秒体验](#quick-try) · [快速安装](#quick-start) · [12个Skill](#modular-skills) · [MCP与工具链](#toolchain) · [6大示例包](#examples) · [评测说明](docs/evaluation.zh-CN.md) · [生态协同](#ecosystem)
 
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.5.0-2563eb?style=flat-square" alt="Skill v1.5.0"></a>
+  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.6.0-2563eb?style=flat-square" alt="Skill v1.6.0"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html"><img src="https://img.shields.io/badge/在线官网-GitHub_Pages-10b981?style=flat-square" alt="在线演示官网"></a>
@@ -47,7 +47,7 @@ Dramake 提供导演级 Agent Skill 套件与零依赖本地 MCP 服务。离线
 
 可用于 **Claude Code**、**OpenAI Codex**、**Cursor**、**OpenClaw**、**WorkBuddy** 及其他支持 `SKILL.md` / Agent Skills 或 MCP stdio 服务的智能体。面向抖音、红果短剧、视频号、快手、B站、TikTok、YouTube 等渠道，同时支持横屏（`16:9`）与竖屏（`9:16`）独立构图与交付；覆盖真人短剧、独立短片、单元剧、连续剧、萌宠、拟人奇幻、动画/漫剧、UGC 与品牌剧情。执行平台、API、MCP 和模型入口始终由用户选择。
 
-[运行五套分镜预设](skills/dramake/references/model-storyboards.md)，检查 Seedance 2.6 和 Flash、Wan 3.0、Kling 4.5、MiniMax H3 的镜头参数。发现穿帮时可[生成修复 Patch 并在副本上复验](skills/dramake/references/episode-continuity.md#审阅并应用修复-patch)。
+[运行 11 套 2026 年底分镜预设](skills/dramake/references/model-storyboards.md)，检查 Seedance 2.6 / Flash、MAGI-2 / MAGI-2.5、Meta Muse Video 2、Veo 3.1、Vidu Q3、LTX-2、Wan 3.0、Kling 4.5、MiniMax H3 的镜头参数并自动拦截已停服的 Sora API。发现穿帮时可[生成修复 Patch 并在副本上复验](skills/dramake/references/episode-continuity.md#审阅并应用修复-patch)。
 
 <a id="quick-try"></a>
 
@@ -102,7 +102,7 @@ python3 scripts/render_roughcut.py \
 
 <a id="modular-skills"></a>
 
-## 10 个独立可用模块化 Skill
+## 12 个独立可用模块化 Skill
 
 既可以一键安装完整 `dramake`，也可以单独安装任意 1 个**自包含、无断链**的轻量模块化子 Skill：
 
@@ -116,6 +116,8 @@ python3 scripts/render_roughcut.py \
 | [`dramake-seedance25`](skills/dramake-seedance25/SKILL.md) | Seedance 2.5 多模态参考、15–30 秒原生对白与局部编辑/续写路由 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-seedance25` |
 | [`dramake-wan3`](skills/dramake-wan3/SKILL.md) | Wan 3.0 / 3.0 Prime 20–30 秒长段与 R2V 多人原生对白路由 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-wan3` |
 | [`dramake-minimax-h3`](skills/dramake-minimax-h3/SKILL.md) | MiniMax H3 / H3 Max 高运动重点镜头、冲击峰与首尾帧桥接路由 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-minimax-h3` |
+| [`dramake-magi2`](skills/dramake-magi2/SKILL.md) | Sand.ai MAGI-2（482B MoE，20 参考）与 MAGI-2.5（70 参考、`video_edit`/`video_extend`）1080p 25fps 多镜切镜路由 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-magi2` |
+| [`dramake-muse2`](skills/dramake-muse2/SKILL.md) | Meta Muse Video 2 4–30 秒对白表演、`continue-video` 与原生 720p 外部超分守门 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-muse2` |
 | [`dramake-anti-slop-review`](skills/dramake-anti-slop-review/SKILL.md) | 四门防“水片”验收：物理/连续性/喜剧可读性/盲评与交付清理 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-anti-slop-review` |
 | [`dramake-delivery-qa`](skills/dramake-delivery-qa/SKILL.md) | 导出预检、场景切点比对、粗剪/HTML/EDL/剪映与 `shot-manifest.json` 交付 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-delivery-qa` |
 
@@ -138,7 +140,7 @@ python3 scripts/render_roughcut.py \
 | **`check_export.py`** · `check_export` | 发布前离线成片预检：旋转/SAR 显示画幅、必备音轨、UTF-8 SRT 时间范围，以及 PySceneDetect 场景表对比 `edit-timeline.csv` 查漏剪/多剪 | `python3 scripts/check_export.py examples/last-letter/media/last-letter.mp4 --layout portrait --require-audio --srt skills/dramake/assets/examples/last-letter/last-letter.zh.srt --scene-list skills/dramake/assets/examples/last-letter/scenes.csv --edit-timeline skills/dramake/assets/examples/last-letter/edit-timeline.csv` |
 | **`reference_frames.py`** · `reference_frames` | 生成覆盖首尾的分页 12 帧带逐格时间码审阅图，以及按最终解码帧提取尾帧 | `python3 scripts/reference_frames.py sheets skills/dramake/assets/examples/edit-handoff/reference.mp4 /tmp/review.jpg` |
 | **`animatic_builder.py`** · `build_animatic_preview` | 零外链生成单文件离线 HTML5 动态分镜故事板：含 SVG 构图框与推/拉/摇/移/跟/甩镜箭头、同步字幕、Hook-3s 评分、集尾悬念、时长折线热力图与角色占比 | `python3 scripts/animatic_builder.py output/shot-manifest.json --dialogues output/dialogues.v1.json --output /tmp/animatic.html` |
-| **`budget_router.py`** · `optimize_episode_budget` | 面向 10–80 镜整集短剧，按用户可配置参考单价（支持 `--rates` 覆盖）在多模型与本地素材间分层路由、超长镜精确等和拆镜，并导出 ClipForge / MuxGate / NodeReel 生产包 | `python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --output-bundle-dir /tmp/budget-bundle` |
+| **`budget_router.py`** · `optimize_episode_budget` | 面向 10–80 镜整集短剧，按用户可配置参考单价（支持 `--rates` 覆盖）在 11 模型（Seedance 2.6/Flash、MAGI-2/2.5、Muse Video 2、Veo 3.1、Vidu Q3、Wan 3.0、Kling 4.5、MiniMax H3、LTX-2）与本地素材间分层路由、拦截已退役 Sora、超长镜精确等和拆镜，并按官方 Model ID 导出 ClipForge / MuxGate / NodeReel 生产包 | `python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --output-bundle-dir /tmp/budget-bundle` |
 
 ## 它和同类方案有什么不同
 
@@ -174,13 +176,13 @@ python3 scripts/render_roughcut.py \
 
 | 模型系列 | 优先测试任务 | 关键约束与注意事项 |
 |---|---|---|
-| **Wan 3 / 3.0 Prime** | 20–30 秒多节拍长段、R2V 多角色原生对白、720p/1080p 经济/均衡档 | R2V 与首尾帧互斥；参考视频占 30 秒总时长预算；严查后半段漂移 |
-| **Seedance 2.5** | 高价值 15–30 秒多模态对白、参考声线延续与局部 `edit`/`extend` 定点修复 | 每条参考只担单一职责防止过载；抑制非叙事配乐 |
-| **Seedance 2.0 / Fast** | 4–15 秒均衡转场/对白（`2.0`）与低成本预演/备选（`2.0 Fast`） | 长片外缝更多；Fast 进终片仍须严格验收 |
-| **MiniMax H3 / H3 Max** | 4–15 秒高运动重点镜头、冲击峰值、选择性最高 2K 与强首尾帧桥接 | 集中预算给 Hero Insert，不必铺满普通镜头 |
-| **Kling 3 Omni** | 5–15 秒元素绑定、内部多镜头编排与首尾关键帧桥接 | 聚合入口参数子集差异大；控制子镜头负载并验收内部切镜 |
-| **LTX-2.5（自托管）** | 本地首帧音画同出试拍（LTX-2.x Community License） | 先做单镜头 A/B 试拍并记录显存、耗时与开口/闭嘴锁再决定放量 |
-| **KittenTTS 2 Mini（CPU）** | 零云端 CPU 本地旁白试配，支持法/德/日等 16 种语言 | 使用 int4 权重并放到独立旁白轨；普通话需另选中文模型 |
+| **Seedance 2.6 / Flash** | 4–30 秒旗舰多模态对白（`doubao-seedance-2-6-261215`）与快速预演/空镜（`doubao-seedance-2-6-flash-261215`） | 每条参考只担单一职责（30 图/10 影/10 音）；帧模式填 `adaptive`；抑制随机配乐 |
+| **MAGI-2 / MAGI-2.5** | 4–30 秒原生 1080p 25fps 多镜切镜（`[0-4s] ...`）；MAGI-2.5 扩展至 70 参考与 `video_edit`/`video_extend` | MAGI-2 限制综合参考 20 条（44.1kHz 立体声）；与 24fps 混剪前统一帧率 |
+| **Meta Muse Video 2** | 高性价比 4–30 秒对白表演（`meta/muse-video-2`）、引号+时间码台词导演、20 图参考与 `continue-video` | **原生仅 720p 24fps**（1080p/4K 需外部超分）；`$0.08/s` 可配置参考档位 |
+| **Veo 3.1 / Vidu Q3** | Veo 3.1（`google/veo-3.1`）电影质感主镜与首尾帧；Vidu Q3（`vidu/vidu-q3`）1–16 秒多图角色锁（中英日三语） | Veo 3.1 严格校验 **4 / 6 / 8 秒**离散时长；Vidu Q3 超 16 秒须按出口态拆镜 |
+| **Wan 3.0 / Kling 4.5 / MiniMax H3** | Wan 3.0（`wan3.0-video`）5–30 秒 R2V 长段；Kling 4.5 10–45 秒长动作；MiniMax H3 2–15 秒冲击插镜 | Wan R2V 与首尾帧互斥（30 秒视频总预算）；H3 标准 4 秒起生 |
+| **LTX-2（开源音画 DiT）** | 本地/低成本单 pass 4K 50fps 开源 DiT（`fal-ai/ltx-2/text-to-video/fast`，ComfyUI 友好） | 本地默认 `$0.00/s`（云端可通过 `--rates` 覆盖）；放量前先做单镜显存与口型实测 |
+| **已退役拦截：OpenAI Sora** | `sora` / `sora-2` / `sora-2-pro`（OpenAI Sora API 已于 2026-09-24 停服） | 分镜校验与预算路由自动报错拦截，推荐替代路线（`seedance-2.6` / `muse-video-2` / `magi-2` / `magi-2.5` / `veo-3.1`） |
 
 无密钥示例模型卡：[`model-card.wan3.example.yaml`](skills/dramake/assets/templates/model-card.wan3.example.yaml) · [`model-card.seedance25.example.yaml`](skills/dramake/assets/templates/model-card.seedance25.example.yaml)。
 
@@ -224,7 +226,7 @@ Dramake 补齐了 **Open AI Video Suite** 三仓 MCP 闭环，通过统一 **`sh
 | 入口 | 用途 |
 |---|---|
 | [中文主 Skill](skills/dramake/SKILL.md) · [English Skill](skills/dramake/SKILL.en.md) | 完整工作流、十条铁律与触发说明 |
-| [评测与确定性验证说明](docs/evaluation.zh-CN.md) · [English Evaluation](docs/evaluation.md) | 8 类 100% 离线拦截翻车场景、32 项结构化用例（127 条检查点）与零虚构分数原则 |
+| [评测与确定性验证说明](docs/evaluation.zh-CN.md) · [English Evaluation](docs/evaluation.md) | 8 类 100% 离线拦截翻车场景、34 项结构化用例（135 条检查点）与零虚构分数原则 |
 | [`dramake-mcp` 服务说明](mcp/README.md) · [`mcp/server.json`](mcp/server.json) | 零依赖 Python 3 stdio MCP 服务与多客户端接入配置 |
 | [导演、镜头与节奏](skills/dramake/references/directing-camera-and-pacing.md) | 导演意图、运镜合同、内部切镜与节奏曲线 |
 | [喜剧可读性与动画化表演](skills/dramake/references/comedy-and-animated-performance.md) | 宏观反转、静音笑点合同、反应停顿与混合拟人表演 |
@@ -234,7 +236,7 @@ Dramake 补齐了 **Open AI Video Suite** 三仓 MCP 闭环，通过统一 **`sh
 | [物理与失败模式](skills/dramake/references/physics-and-failure-modes.md) · [QA 修复](skills/dramake/references/qa-and-repair.md) | 接触物理、运动向量、候选盲评与最小修复 |
 | [任务恢复与候选谱系](skills/dramake/references/production-operations-and-recovery.md) · [剪辑与发布](skills/dramake/references/editing-delivery-and-release.md) | 幂等键、超时找回、可编辑交付与导出预检 |
 | [MCP 桥接与 `shot-manifest.json`](skills/dramake/references/mcp-bridges.md) | `dramake-mcp`、`clipforge-mcp`、`hotclip-mcp`、`ffmpeg-skill` 配置与 v1.0 契约 |
-| [匿名实测记录](benchmarks/tested-observations.md) · [验证报告](evals/benchmark-report.md) | 带日期实测观察、32 项评估用例与证据边界 |
+| [匿名实测记录](benchmarks/tested-observations.md) · [验证报告](evals/benchmark-report.md) | 带日期实测观察、34 项评估用例与证据边界 |
 
 <details>
 <summary><strong>本地校验命令（与 GitHub Actions CI 一致）</strong></summary>

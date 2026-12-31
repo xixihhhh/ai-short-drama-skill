@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Dramake",
-  "softwareVersion": "1.5.0",
+  "softwareVersion": "1.6.0",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "macOS, Linux, Windows",
   "offers": {
@@ -44,8 +44,9 @@
   "image": "https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png",
   "featureList": [
     "Multi-episode continuity checks",
+    "11 late-2026 video model storyboard presets & Sora retirement guard",
     "Interactive offline HTML5 animatic beatboard",
-    "Multi-model tiered budget routing",
+    "Multi-model tiered budget routing with official Model IDs",
     "Offline rough-cut prototyping",
     "Cross-cut dialogue export"
   ]
@@ -258,34 +259,44 @@
         </thead>
         <tbody>
           <tr>
-            <td><strong>Wan 3 / 3.0 Prime</strong></td>
-            <td>20–30s multi-beat narrative blocks, R2V multi-speaker native dialogue, 720p/1080p economy &amp; balanced runs</td>
-            <td>R2V and first/last-frame exclusivity; input video consumes 30s total budget; check late-block drift after ~18s</td>
+            <td><strong>Seedance 2.6 / Flash</strong></td>
+            <td>Flagship 4–30s multimodal dialogue (<code>doubao-seedance-2-6-261215</code>) and fast rehearsal / B-roll transitions</td>
+            <td>Up to 30 img / 10 vid / 10 aud refs; use <code>adaptive</code> in frame modes; suppress random BGM</td>
           </tr>
           <tr>
-            <td><strong>Seedance 2.5</strong></td>
-            <td>High-value 15–30s multimodal dialogue, voice-reference continuity, and surgical <code>edit</code>/<code>extend</code> repairs</td>
-            <td>Enforce single-duty references to prevent overload; explicitly suppress non-diegetic BGM</td>
+            <td><strong>MAGI-2 / MAGI-2.5</strong></td>
+            <td>4–30s native 1080p 25fps multi-cut scenes (<code>[0-4s] ...</code>); MAGI-2.5 adds 70 refs (50/10/10) + <code>video_edit</code>/<code>video_extend</code></td>
+            <td>MAGI-2 caps combined refs at 20 (44.1kHz stereo); conform 25fps when intercutting with 24fps</td>
           </tr>
           <tr>
-            <td><strong>MiniMax H3 / H3 Max</strong></td>
-            <td>4–15s high-motion hero inserts, impact peaks, selective up-to-2K reveals, tight first/last-frame bridges</td>
-            <td>Reserve Hero budget for peak beats; frame-step pixel vectors at contact points</td>
+            <td><strong>Meta Muse Video 2</strong></td>
+            <td>High-value 4–30s dialogue acting (<code>meta/muse-video-2</code>), quoted-timecode directing, 20 images &amp; <code>continue-video</code></td>
+            <td><strong>Native 720p 24fps only</strong> (1080p/4K triggers external upscale reminder); $0.08/s configurable ref tier</td>
           </tr>
           <tr>
-            <td><strong>Kling 3 Omni</strong></td>
-            <td>5–15s element binding, internally choreographed multi-shot clips, and keyframe bridges</td>
-            <td>Aggregator parameter subsets vary; keep sub-shot load disciplined and inspect internal cuts</td>
+            <td><strong>Veo 3.1 (Google)</strong></td>
+            <td>Cinematic native audiovisual hero shots &amp; first/last-frame control (<code>google/veo-3.1</code>)</td>
+            <td>Strict discrete <strong>4 / 6 / 8s</strong> durations only; invalid lengths blocked or split into discrete slots</td>
           </tr>
           <tr>
-            <td><strong>LTX-2.5 (Self-Hosted)</strong></td>
-            <td>Local first-frame audiovisual I2V trial (LTX-2.x Community License)</td>
-            <td>Benchmark VRAM, latency, and mouth/speaker lock on a single-shot A/B trial before batching</td>
+            <td><strong>Vidu Q3 (Shengshu)</strong></td>
+            <td>1–16s multi-image cast lock (up to 7 images) with trilingual <code>zh</code>/<code>en</code>/<code>ja</code> native audio</td>
+            <td>Split longer scenes at 16s with carried exit state</td>
           </tr>
           <tr>
-            <td><strong>KittenTTS 2 Mini (CPU)</strong></td>
-            <td>Zero-cloud CPU narration trials across 16 languages (French, German, Japanese, etc.)</td>
-            <td>Use int4 weights on an isolated narration stem; pick a dedicated Mandarin voice route separately</td>
+            <td><strong>Wan 3.0 / Kling 4.5 / MiniMax H3</strong></td>
+            <td>Wan 3.0 5–30s R2V long blocks; Kling 4.5 10–45s long action; MiniMax H3 2–15s contact inserts (4s min gen)</td>
+            <td>Wan R2V vs keyframe exclusivity (30s video+output cap); frame-step contact vectors</td>
+          </tr>
+          <tr>
+            <td><strong>LTX-2 (Open Weights DiT)</strong></td>
+            <td>Local/low-cost single-pass 4K 50fps audiovisual DiT (<code>fal-ai/ltx-2/text-to-video/fast</code>, ComfyUI-friendly)</td>
+            <td>$0.00/s local default (override via <code>--rates</code> for cloud); benchmark VRAM &amp; lip-sync before batching</td>
+          </tr>
+          <tr>
+            <td><strong>Retired Guard: OpenAI Sora</strong></td>
+            <td><code>sora</code> / <code>sora-2</code> / <code>sora-2-pro</code> (OpenAI Sora API shut down 2026-09-24)</td>
+            <td>Blocked offline with <code>deprecated_model</code> error + active replacements (Seedance 2.6 / Muse 2 / MAGI-2 &amp; 2.5 / Veo 3.1)</td>
           </tr>
         </tbody>
       </table>
@@ -342,7 +353,7 @@
       <article class="card">
         <span class="card-num">OUTPUT 03</span>
         <h3><code>shot-manifest.json</code> &amp; Evals</h3>
-        <p>Strict v1.0 cross-repo contract + <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.md" style="text-decoration:underline;">honest offline evaluation</a> (32 structured evals, 127 objective checks, 8 deterministically blocked failure modes).</p>
+        <p>Strict v1.0 cross-repo contract + <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.md" style="text-decoration:underline;">honest offline evaluation</a> (34 structured evals, 135 objective checks, 8 deterministically blocked failure modes).</p>
       </article>
     </div>
   </div>
@@ -449,7 +460,7 @@
 <footer>
   <div class="wrap foot-grid">
     <div>
-      <strong>Dramake v1.5.0</strong> · Part of the <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> · MIT License
+      <strong>Dramake v1.6.0</strong> · Part of the <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> · MIT License
     </div>
     <div class="foot-links">
       <a href="animatic-lab.html">Animatic Lab</a>

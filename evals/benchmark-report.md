@@ -1,14 +1,14 @@
-# Dramake v1.5.0 验证报告
+# Dramake v1.6.0 验证报告
 
 [English](benchmark-report.en.md)
 
-日期：2026-12-30
+日期：2026-12-31
 
-本版本使用结构化 `evals/evals.json` v2.0（32 个代表性场景、127 项客观可判检查点、70 项确定性检查映射、39 个已验证仓内文件引用），并通过 GitHub Actions CI（`ci.yml` + `security.yml`）与本地确定性测试验证 9 工具零依赖 `dramake-mcp`、6 大可运行生产示例包、5 语 README 与双语文档同步、10 个主/子 Skill、生态分发清单、13 份生产模板校验、离线粗剪/动态分镜/分层预算/交接/切点工具与安装包完整性。
+本版本使用结构化 `evals/evals.json` v2.0（34 个代表性场景、135 项客观可判检查点、76 项确定性检查映射、45 个已验证仓内文件引用），并通过 GitHub Actions CI（`ci.yml` + `security.yml`）与本地确定性测试验证 9 工具零依赖 `dramake-mcp`、6 大可运行生产示例包、5 语 README 与双语文档同步、12 个主/子 Skill、生态分发清单、13 份生产模板校验、11 模型分镜与 Sora 退役拦截、离线粗剪/动态分镜/分层预算/交接/切点工具与安装包完整性。
 
-v1.5.0 的新增测试覆盖离线动态分镜故事板（构图/运镜/节奏诊断/零外链确定性/双语互动页）、多模型分层路由预算（三档策略/自定义 `--rates` 覆盖/超长镜精确等和拆分/ClipForge·MuxGate·NodeReel 生产包导出）、五套模型分镜、逐字段修复及互动页六个开关的 64 种组合，并同步通过官方 Python MCP SDK `1.30.0` 与 `2.4.1` 双代冒烟（`tests/mcp_sdk_smoke.py`）。
+v1.6.0 的新增测试覆盖 2026 年底最新 11 套视频模型分镜边界（`magi-2` 20 综合参考 + 时间轴切镜、`magi-2.5` 70 参考 + `video_edit`/`video_extend`、`muse-video-2` 原生 720p 外部超分提示与 `continue-video`、`veo-3.1` 4/6/8s 离散时长与离散拆镜、`vidu-q3` 16s 上限与中英日三语、`ltx-2` 本地开源 4K 50fps 档）、已于 2026-09-24 停服的 OpenAI Sora（`sora`/`sora-2`/`sora-2-pro`）分镜与预算双端拦截、三档预算策略升级与 ClipForge / MuxGate / NodeReel 官方 Model ID 导出，以及新增独立子技能 `dramake-magi2` / `dramake-muse2`，并同步通过官方 Python MCP SDK `1.30.0` 与 `2.4.1` 双代冒烟（`tests/mcp_sdk_smoke.py`）。
 
-## 覆盖场景（32 项）
+## 覆盖场景（34 项）
 
 1. 90 秒真人家庭短剧、用户自选执行入口与费用上限；
 2. 3 分钟单元剧、常驻角色声线与原生对白；
@@ -42,6 +42,8 @@ v1.5.0 的新增测试覆盖离线动态分镜故事板（构图/运镜/节奏�
 30. 模块化子 Skill（`dramake-wan3`、`dramake-anti-slop-review`、`dramake-delivery-qa`）与 `clipforge-mcp` / `hotclip-mcp` / `ffmpeg-skill` MCP 桥接协同。
 31. 跨集剧本与分镜的服装、伤痕、道具归属、说话人和时间线冲突。
 32. RevCut 与 CutBridge 交接时的跨镜台词 ID、素材区间和字幕分段。
+33. 2026 年底 11 模型分镜边界（MAGI-2/2.5、Muse Video 2 720p 提醒、Veo 3.1 4/6/8s、Vidu Q3、LTX-2）与 Sora 停服拦截。
+34. 40 镜整集在 quality / balanced / economy 策略下接入最新 11 模型与官方 Model ID 的预算路由及三生态生产包导出。
 
 ## 确定性检查
 
@@ -49,10 +51,10 @@ GitHub Actions CI（`.github/workflows/ci.yml`）与本地仓库测试检查：
 
 - 英文主 `README.md`、完整中文 `README.zh-CN.md`、兼容镜像 `README.en.md`、多语 `README.ja.md` / `README.ko.md` / `README.es.md`（5 语切换栏）以及全部参考/模板/示例/报告的双语与版本同步；
 - 主 Skill `SKILL.md` 与 `SKILL.en.md` 均不超过 500 行，且覆盖通用内容范围与核心参考路由；
-- 9 个模块化子 Skill（`skills/dramake-*/SKILL.md`）格式、版本（`1.5.0`）、描述与独立目录自包含隔离测试（无 `../` 断链）全部通过；
-- 全客户端插件清单（`plugin.json`、`.claude-plugin/`、`.agents/plugins/`、`.codex-plugin/`、`.cursor-plugin/`、`.clawhub/manifest.json`、`skills.sh.json`）与 `mcp/server.json` JSON 合法、版本（`1.5.0`）与全部 10 个 Skill 一致；
+- 11 个模块化子 Skill（`skills/dramake-*/SKILL.md`，含新增 `dramake-magi2`、`dramake-muse2`）格式、版本（`1.6.0`）、描述与独立目录自包含隔离测试（无 `../` 断链）全部通过；
+- 全客户端插件清单（`plugin.json`、`.claude-plugin/`、`.agents/plugins/`、`.codex-plugin/`、`.cursor-plugin/`、`.clawhub/manifest.json`、`skills.sh.json`）与 `mcp/server.json` JSON 合法、版本（`1.6.0`）与全部 12 个 Skill 一致；
 - 零外部依赖 Python 3 标准库 `mcp/dramake_mcp.py` 9 工具 stdio JSON-RPC 2.0 端到端单测（`tests/test_mcp_server.py`，覆盖 NDJSON 与 Content-Length 双协议帧）；
-- 结构化 `evals/evals.json` v2.0 通过 `evals/check_evals.py` 与 `tests/test_evals_schema.py` 校验（32 用例、127 项检查点、70 项确定性检查、39 个仓内文件引用），并附双语诚实评测说明 `docs/evaluation.md` / `docs/evaluation.zh-CN.md`；
+- 结构化 `evals/evals.json` v2.0 通过 `evals/check_evals.py` 与 `tests/test_evals_schema.py` 校验（34 用例、135 项检查点、76 项确定性检查、45 个仓内文件引用），并附双语诚实评测说明 `docs/evaluation.md` / `docs/evaluation.zh-CN.md`；
 - 全部 6 大生产示例包（`last-letter`、`lowfps-demo`、`standalone-90s`、`live-action-90s`、`anthology-episode`、`serialized-episode`）+ 30 秒体验包通过 `tests/test_examples.py` 与 `validate_plan.py` 离线校验；
 - 1280×640 导演监控台社交分享卡 `docs/assets/social-preview.png` 及 GitHub Pages `og:image`/`twitter:image` 元标签检查通过；
 - 安全扫描工作流 `.github/workflows/security.yml`（Python AST 不安全调用与 `shell=True` 检查、密钥正则扫描、Workflow 权限与表达式加固、Bandit 静态分析）；

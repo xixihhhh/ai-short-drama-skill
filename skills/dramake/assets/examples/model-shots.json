@@ -98,6 +98,124 @@
         {"at_s": 4, "action": "The key stops vibrating"}
       ],
       "exit_state": "the key lying still beneath his thumb"
+    },
+    {
+      "shot_id": "platform-06",
+      "model": "MAGI-2",
+      "mode": "r2v",
+      "duration_s": 10,
+      "aspect_ratio": "16:9",
+      "native_audio": true,
+      "subject": "Mei and Jin exchanging glances across the wet concourse",
+      "entry_state": "Mei stepping back beneath the canopy light",
+      "camera": "Two-shot cut to tight over-the-shoulder close-up",
+      "references": [
+        {"type": "image", "url": "https://media.example.org/mei.jpg", "role": "Mei face and blue coat"},
+        {"type": "audio", "url": "https://media.example.org/mei.wav", "role": "Mei 44.1kHz voice timbre", "duration_s": 4}
+      ],
+      "beats": [
+        {"at_s": 0, "end_s": 4, "action": "Wide concourse shot as Mei slows beside the bench", "sfx": "distant commuter rail hum"},
+        {"at_s": 4, "end_s": 10, "action": "Cut to close-up as she glances over her shoulder", "speaker": "Mei", "dialogue": "Don't look back until the gate opens."}
+      ],
+      "exit_state": "Mei turning toward the brightly lit stairwell"
+    },
+    {
+      "shot_id": "platform-07",
+      "model": "MAGI-2.5",
+      "mode": "video_extend",
+      "duration_s": 12,
+      "aspect_ratio": "21:9",
+      "native_audio": true,
+      "subject": "Mei descending the tiled stairwell while Jin watches from the top railing",
+      "source_video": "https://media.example.org/platform-06-tail.mp4",
+      "entry_state": "Mei at the top step turning toward the stairwell",
+      "camera": "Crane down smoothly along the banister then cut to Jin's POV",
+      "references": [
+        {"type": "image", "url": "https://media.example.org/mei.jpg", "role": "Mei blue coat continuity"},
+        {"type": "image", "url": "https://media.example.org/jin.jpg", "role": "Jin gray jacket continuity"}
+      ],
+      "beats": [
+        {"at_s": 0, "end_s": 5, "action": "Mei descends two flights without breaking stride", "sfx": "echoing footsteps on wet tile"},
+        {"at_s": 5, "end_s": 12, "action": "Cut to Jin leaning over the rail as the train bell rings", "sfx": "platform departure bell", "music": "low cello drone swells gently"}
+      ],
+      "exit_state": "Mei vanishing behind the glass turnstile"
+    },
+    {
+      "shot_id": "platform-08",
+      "model": "Meta Muse Video 2",
+      "mode": "r2v",
+      "duration_s": 8,
+      "aspect_ratio": "9:16",
+      "resolution": "720p",
+      "native_audio": true,
+      "subject": "Jin speaking softly into his collar mic on the quiet platform",
+      "entry_state": "Jin standing beside the steel rail in dawn mist",
+      "camera": "Slow 50mm push-in to medium close-up",
+      "references": [
+        {"type": "image", "url": "https://media.example.org/jin.jpg", "role": "Jin identity and gray jacket"},
+        {"type": "audio", "url": "https://media.example.org/jin.wav", "role": "Jin calm baritone timbre", "duration_s": 3}
+      ],
+      "beats": [
+        {"at_s": 0, "action": "Jin lifts his collar near his chin", "sfx": "fabric brush"},
+        {"at_s": 2, "action": "He speaks steadily without blinking", "speaker": "Jin", "dialogue": "The silver key is secured. Meet me at six."}
+      ],
+      "exit_state": "Jin lowering his hand with determined eyes"
+    },
+    {
+      "shot_id": "platform-09",
+      "model": "Veo 3.1",
+      "mode": "first_last_frame",
+      "duration_s": 6,
+      "aspect_ratio": "16:9",
+      "native_audio": true,
+      "subject": "Dawn express train sweeping past the mist-covered steel platform",
+      "first_frame": "https://media.example.org/rails-empty.jpg",
+      "last_frame": "https://media.example.org/train-tail.jpg",
+      "entry_state": "empty gleaming rails reflecting amber dawn light",
+      "camera": "Locked cinematic wide frame with slight air-rush tremor",
+      "beats": [
+        {"at_s": 0, "action": "Headlights pierce the fog down the curve", "sfx": "approaching rail roar"},
+        {"at_s": 3, "action": "Silver carriages whip across frame leaving mist swirling", "sfx": "compressed air whoosh"}
+      ],
+      "exit_state": "red tail lights receding into blue mist"
+    },
+    {
+      "shot_id": "platform-10",
+      "model": "Vidu Q3",
+      "mode": "r2v",
+      "duration_s": 6,
+      "aspect_ratio": "9:16",
+      "native_audio": true,
+      "audio_language": "zh",
+      "subject": "Mei pausing beneath the departure board inside the ticket hall",
+      "entry_state": "Mei framed under yellow station lamps with her coat collar raised",
+      "camera": "Steady medium close-up tracking her left turn",
+      "references": [
+        {"type": "image", "url": "https://media.example.org/mei-front.jpg", "role": "Mei front facial anchor"},
+        {"type": "image", "url": "https://media.example.org/mei-side.jpg", "role": "Mei left-profile scar and coat"}
+      ],
+      "beats": [
+        {"at_s": 0, "action": "Mei checks the flip-board schedule", "sfx": "mechanical flap clicks"},
+        {"at_s": 2, "action": "She murmurs under her breath", "speaker": "Mei", "dialogue": "天亮前必须换车。"}
+      ],
+      "exit_state": "Mei tightening her coat belt as she steps forward"
+    },
+    {
+      "shot_id": "platform-11",
+      "model": "LTX-2",
+      "mode": "first_frame",
+      "duration_s": 6,
+      "aspect_ratio": "16:9",
+      "native_audio": true,
+      "subject": "Raindrops rippling across a puddle reflecting the station clock",
+      "first_frame": "https://media.example.org/puddle-clock.jpg",
+      "entry_state": "still puddle reflection showing 05:55 on the station clock",
+      "camera": "Low macro static frame at 50fps",
+      "beats": [
+        {"at_s": 0, "action": "A single raindrop breaks the reflection of the clock face", "sfx": "crisp water plink"},
+        {"at_s": 3, "action": "Concentric ripples expand and calm under soft dawn haze", "sfx": "light rain patter"}
+      ],
+      "exit_state": "the reflected clock hands steady again in pale morning light"
     }
   ]
 }

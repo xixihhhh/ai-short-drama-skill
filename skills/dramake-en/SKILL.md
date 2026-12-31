@@ -4,7 +4,7 @@ description: English-default entrypoint for the full Dramake AI short drama and 
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.5.0
+  version: 1.6.0
   category: video-production
   tags: ai-video, short-drama, text-to-video, director-pipeline, english, codex, claude-code, openclaw, workbuddy
 ---
@@ -13,7 +13,7 @@ metadata:
 
 Use this skill to run the complete **Dramake** director-level AI short drama and short film workflow in English by default—even when installed standalone without sibling skill folders. Dramake is provider-neutral: the user always chooses the execution surface, API, MCP server, local model, and spend cap.
 
-For the full package's offline checks, see [five model storyboard presets](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/model-storyboards.md) and [per-shot continuity repairs](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/episode-continuity.md). Review each proposed field change and validate a copy before continuing.
+For the full package's offline checks, see [eleven late-2026 model storyboard presets](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/model-storyboards.md) (including MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, LTX-2, and retired Sora interception) and [per-shot continuity repairs](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/episode-continuity.md). Review each proposed field change and validate a copy before continuing.
 
 ## Ten Non-Negotiable Production Rules
 

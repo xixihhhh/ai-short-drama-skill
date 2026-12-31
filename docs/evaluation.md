@@ -23,32 +23,32 @@ Every failure class below is caught locally with zero cloud API keys before paid
 
 ## Structured Eval Suite Coverage (`evals/evals.json` v2.0)
 
-`evals/evals.json` defines **32** scenario evals spanning **8** production categories, containing **127** concrete pass/fail `expectations` (3–5 per scenario), **70** mapped `deterministic_checks`, and **39** verified repository file references—all continuously validated by `evals/check_evals.py` in GitHub Actions CI.
+`evals/evals.json` defines **34** scenario evals spanning **8** production categories, containing **135** concrete pass/fail `expectations` (3–5 per scenario), **76** mapped `deterministic_checks`, and **45** verified repository file references—all continuously validated by `evals/check_evals.py` in GitHub Actions CI.
 
 | Category | Evals | What the Objective Expectations Check |
 |---|---:|---|
 | `story-and-pacing` | 2 | Beginner prose intake, 3s/10s high-density Douyin hook & beat contracts without 5s fragmentation |
 | `character-prop-voice-canon` | 4 | Voice Bible locking, non-photoreal 2D style locks, photoreal pet behavior locks, recurring prop/text-plate canon |
 | `directing-and-spatial` | 4 | Anti-static beat replacement, rejecting decorative camera stacking, dual 9:16/16:9 composition, `spatial-plan.csv` anchor/mirror/scale topology |
-| `model-routing-and-budget` | 4 | Provider-neutral routing, Wan 3 R2V exclusivity & 30s input-video budget, separating quality tier from spend/upload authorization |
+| `model-routing-and-budget` | 6 | Provider-neutral routing, Wan 3 R2V exclusivity & 30s budget, late-2026 11-model storyboard bounds (MAGI-2/2.5, Muse Video 2 720p, Veo 3.1 4/6/8s, Vidu Q3, LTX-2) + Sora retirement guard, and tiered budget routing with official Model IDs |
 | `physics-and-anti-slop-qa` | 5 | Parent gating on glass penetration/wardrobe drift, extra-finger/label-text separation, cross-scene re-anchor, reverse/impact vectors, clean deliverables |
 | `comedy-and-performance` | 3 | Macro causal spine, 6-field muted gag legibility (`0.6–1.0s` hold), animated-actor hybrid performance & closed-mouth non-speaker locks |
 | `series-memory-and-recovery` | 3 | `continuity-bible.json`, Cross-episode `story-memory.csv` character-knowledge gating (`valid_from/valid_to`), timeout `unknown` job recovery via `idempotency_key` |
 | `delivery-and-mcp-handoff` | 7 | `dialogues.v1.json`, `--delivery` SHA-256 & dissolve verification, export orientation/SRT preflight, PySceneDetect cut diff, `init_project.py`, offline rough-cut/Jianying/`shot-manifest.json`, modular sub-skills + MCP bridges |
 
-Breakdown of the **70** mapped deterministic checks (`python3 evals/check_evals.py --json`):
-- `validator_gate`: **18** CSV/cross-file/delivery gates
-- `unit_test`: **16** automated `unittest` suites
-- `script`: **9** local Python/FFmpeg CLI tools
-- `mcp_tool`: **4** end-to-end `dramake-mcp` stdio JSON-RPC tool bindings
-- `reference`: **23** bilingual directing/routing specification documents
+Breakdown of the **76** mapped deterministic checks (`python3 evals/check_evals.py --json`):
+- `validator_gate`: **19** CSV/cross-file/model/delivery gates
+- `unit_test`: **18** automated `unittest` suites
+- `script`: **10** local Python/FFmpeg CLI tools
+- `mcp_tool`: **5** end-to-end `dramake-mcp` stdio JSON-RPC tool bindings
+- `reference`: **24** bilingual directing/routing specification documents
 
 ## Reproducible Verification Commands
 
 Clone the repository and run every verification check locally with zero cloud API keys:
 
 ```bash
-# 1. Validate structured evals schema, 127 expectations & all 39 file references
+# 1. Validate structured evals schema, 135 expectations & all 45 file references
 python3 evals/check_evals.py --json
 
 # 2. Run the full automated unit & end-to-end test suite (MCP server, 6 example packs, plugins, CLI, handoff)

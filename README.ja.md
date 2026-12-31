@@ -17,12 +17,12 @@
 
 **[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md)**
 
-**[ライブデモ](https://xixihhhh.github.io/ai-short-drama-skill/)** · [30秒体験](#quick-try) · [導入手順](#quick-start) · [10個のSkill](#modular-skills) · [MCP・ツール群](#toolchain) · [6つの実行パック](#examples) · [評価・検証](docs/evaluation.md) · [エコシステム](#ecosystem)
+**[ライブデモ](https://xixihhhh.github.io/ai-short-drama-skill/)** · [30秒体験](#quick-try) · [導入手順](#quick-start) · [12個のSkill](#modular-skills) · [MCP・ツール群](#toolchain) · [6つの実行パック](#examples) · [評価・検証](docs/evaluation.md) · [エコシステム](#ecosystem)
 
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.5.0-2563eb?style=flat-square" alt="Skill v1.5.0"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.6.0-2563eb?style=flat-square" alt="Skill v1.6.0"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
@@ -45,7 +45,7 @@
 
 **Claude Code**、**OpenAI Codex**、**Cursor**、**OpenClaw**、**WorkBuddy** など、`SKILL.md` / Agent Skills や stdio MCP に対応したあらゆるクライアントで利用可能。TikTok、YouTube Shorts、Douyin、紅果短劇、Instagram Reels、Bilibili に向け、実写ドラマ・単発ショート・アンソロジー・連続ドラマ・ペット・アニメ／モーションコミック・ブランド動画まで幅広く対応します。利用するプラットフォーム、API、MCP、モデルは常にユーザー自身が選択します。
 
-Seedance 2.6 と Flash、Wan 3.0、Kling 4.5、MiniMax H3 の[絵コンテ設定](skills/dramake/references/en/model-storyboards.md)や[インタラクティブ・アニマティックラボ](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html)を確認できます。[修正パッチ](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch)はコピーに適用して再検証します。`budget_router.py` による階層モデル予算最適化（設定可能な参考単価、`--rates` で上書き可）にも対応しています。
+Seedance 2.6 / Flash、MAGI-2 / MAGI-2.5、Meta Muse Video 2、Veo 3.1、Vidu Q3、LTX-2、Wan 3.0、Kling 4.5、MiniMax H3 の[11 モデルの絵コンテ設定](skills/dramake/references/en/model-storyboards.md)（提供終了した OpenAI Sora API の自動ブロック付き）や[インタラクティブ・アニマティックラボ](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html)を確認できます。[修正パッチ](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch)はコピーに適用して再検証します。`budget_router.py` による階層モデル予算最適化（設定可能な参考単価、`--rates` で上書き可、公式 Model ID 出力）にも対応しています。
 
 <a id="quick-try"></a>
 
@@ -99,9 +99,9 @@ until its parent passes narrative, identity, physics, and audio review.
 
 <a id="modular-skills"></a>
 
-## 独立して使える 10 個のモジュラー Skill
+## 独立して使える 12 個のモジュラー Skill
 
-フルセットの `dramake` / `dramake-en` はもちろん、**単体完結・リンク切れゼロ**の 9 つの専門サブ Skill を必要な分だけ個別導入できます：
+フルセットの `dramake` / `dramake-en` はもちろん、**単体完結・リンク切れゼロ**の 11 の専門サブ Skill を必要な分だけ個別導入できます：
 
 | Skill | 担当領域 | 単体インストール |
 |---|---|---|
@@ -113,6 +113,8 @@ until its parent passes narrative, identity, physics, and audio review.
 | [`dramake-seedance25`](skills/dramake-seedance25/SKILL.md) | Seedance 2.5 マルチモーダル参照、15–30 秒音声同期会話＆局所 `edit`/`extend` | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-seedance25` |
 | [`dramake-wan3`](skills/dramake-wan3/SKILL.md) | Wan 3.0 / 3.0 Prime 20–30 秒長尺ブロック＆ R2V 複数話者ネイティブ会話 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-wan3` |
 | [`dramake-minimax-h3`](skills/dramake-minimax-h3/SKILL.md) | MiniMax H3 / H3 Max 高アクション重点インサート＆前後フレーム接続 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-minimax-h3` |
+| [`dramake-magi2`](skills/dramake-magi2/SKILL.md) | Sand.ai MAGI-2 (482B MoE, 20 参照) & MAGI-2.5 (70 参照, `video_edit`/`video_extend`) 1080p 25fps マルチカット | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-magi2` |
+| [`dramake-muse2`](skills/dramake-muse2/SKILL.md) | Meta Muse Video 2 4–30s 対話演出、`continue-video` ＆ 720p ネイティブ超解像ガイド | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-muse2` |
 | [`dramake-anti-slop-review`](skills/dramake-anti-slop-review/SKILL.md) | 4 ゲート品質検品：物理整合・連続性・コメディ可読性・納品スクリプト浄化 | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-anti-slop-review` |
 | [`dramake-delivery-qa`](skills/dramake-delivery-qa/SKILL.md) | 書き出し前技術検査、シーンカット差分、仮編集／EDL／剪映＆ `shot-manifest.json` | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-delivery-qa` |
 

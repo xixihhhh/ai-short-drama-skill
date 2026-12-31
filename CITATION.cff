@@ -4,8 +4,8 @@ message: "如 Dramake 对你的短剧制作或研究有帮助，请引用本仓�
 type: software
 authors:
   - name: "Dramake contributors"
-version: 1.5.0
-date-released: 2026-12-30
+version: 1.6.0
+date-released: 2026-12-31
 license: MIT
 keywords:
   - AI short film
@@ -18,4 +18,10 @@ keywords:
   - Hongguo Short Drama
   - Wan 3
   - Seedance
+  - MAGI-2
+  - MAGI-2.5
+  - Muse Video 2
+  - Veo 3.1
+  - Vidu Q3
+  - LTX-2
   - MiniMax H3

@@ -1,4 +1,4 @@
-# Timed storyboards for five video presets
+# Timed storyboards for eleven video presets (with retired-model guard)
 
 [简体中文](../model-storyboards.md) · [Editable shots](../../assets/examples/model-shots.json) · [Prompt patterns and limits](../../assets/templates/storyboard-profiles.json)
 
@@ -8,25 +8,37 @@ From the installed `dramake/` directory, or `skills/dramake/` in the repository,
 python3 scripts/validate_plan.py --model-shots assets/examples/model-shots.json --report-json -
 ```
 
-Copy a shot into your own `dramake.model-shots.v1` file. Change the subject, entry and exit states, camera move and timed actions. The command prints an ordered prompt per valid shot, with reference roles and synchronized speech and effects. A failing shot has no prompt. Exit 1 means review `issues` before proceeding. The MCP tool `validate_plan` accepts the same file via `model_shots` and returns `model_report`.
+Copy a shot into your own `dramake.model-shots.v1` file. Change the subject, entry and exit states, camera move and timed actions. Each valid shot emits an ordered prompt with its aligned official Model ID, reference roles, and synchronized speech and effects. A failing shot has no prompt. Exit 1 means review `issues` before proceeding. The MCP tool `validate_plan` accepts the same file via `model_shots` and returns `model_report`.
 
 ## Choose the shot
 
-These are Dramake planning limits as of 2026-12-30. They cover a subset of generation modes. Verify the specific endpoint, model ID, rights and cost at submission. The validator makes no requests and does not inspect pixels or audio.
+These are Dramake planning limits as of 2026-12-31 covering 11 active presets (all tagged `lifecycle: "active"`). They cover a subset of generation modes. Verify the specific endpoint, model ID, rights and cost at submission. The validator makes no requests and does not inspect pixels or audio.
 
-| Preset | Edited length | What the prompt controls |
-| --- | --- | --- |
-| [Seedance 2.6](https://docs.volcengine.com/docs/ark/create-video-generation-task-api?lang=zh) | 4–30s | Give image, motion and voice separate jobs. Bind dialogue to the visible speaker. Up to 30 images, 10 videos and 10 audio clips. |
-| [Seedance 2.6 Flash](https://docs.volcengine.com/docs/ark/video-generation-tutorial?lang=zh) | 4–30s | Rehearse a single camera move with timed Foley. Limit references to 10 images, 5 videos and 5 audio clips. |
-| [Wan 3.0](https://help.aliyun.com/zh/model-studio/wan3-video-generation-api-reference) | 5–30s | Hold wardrobe and prop state through the final beat. Use frame locks or mixed references separately. Input video plus output must fit 30s. |
-| [Kling 4.5](https://apimart.ai/zh/model/kling-v4-5-preview) | 10–45s | In `first_last_frame`, describe a single physical move between both supplied keyframes, with a stable axis and final pose. Plan for the opening frame's shape. |
-| [MiniMax H3](https://platform.minimax.io/docs/api-reference/video-generation-v2-create) | 2–15s | Use 16:9 or 9:16 and native sound. Align a voice or contact effect to the action. Standard H3 starts at 4s. For a 2–3s insert, follow `trim_required` and trim the generated hold. |
+| Preset | Official Model ID | Edited length | What the prompt controls |
+| --- | --- | --- | --- |
+| [Seedance 2.6](https://docs.volcengine.com/docs/ark/create-video-generation-task-api?lang=zh) | `doubao-seedance-2-6-261215` | 4–30s | Give image, motion and voice separate jobs. Bind dialogue to the visible speaker. Up to 30 images, 10 videos and 10 audio clips. |
+| [Seedance 2.6 Flash](https://docs.volcengine.com/docs/ark/video-generation-tutorial?lang=zh) | `doubao-seedance-2-6-flash-261215` | 4–30s | Rehearse a single camera move with timed Foley. Limit references to 10 images, 5 videos and 5 audio clips. |
+| **MAGI-2** (Sand.ai 482B MoE) | `sand-ai/magi-2/text-to-video` | 4–30s | Native 1080p 25fps with 44.1kHz stereo native audio; up to 20 combined image/video/audio refs; prompt time-interval multi-cut switching (`[0-4s] ... [4-10s] ...`). |
+| **MAGI-2.5** (Sand.ai Hosted Flagship) | `sand-ai/magi-2.5/text-to-video` | 4–30s | Native 1080p 25fps single-pass dialogue/Foley/ambience/score; up to 50 images + 10 videos + 10 audio clips (70 total refs); adds `video_edit` & `video_extend` plus time-interval cuts. |
+| **Meta Muse Video 2** | `meta/muse-video-2` | 4–30s | **Native 720p 24fps only** (requesting `1080p`/`4K` emits an `upscale_required` post-upscale reminder); 6 aspect ratios (`16:9`/`9:16`/`1:1`/`4:3`/`3:4`/`21:9`); quoted + timecode dialogue directing & voice timbre ref; up to 20 reference images; `continue-video` continuation. |
+| **Veo 3.1** (Google) | `google/veo-3.1` | **4 / 6 / 8s (discrete)** | Strict discrete duration check (5s/7s raises `duration_discrete`; >8s splits into 4/6/8s slots); cinematic audiovisual quality with first/last-frame control. |
+| **Vidu Q3** (Shengshu) | `vidu/vidu-q3` | 1–16s | Strong multi-image character lock (up to 7 reference images) with `zh`/`en`/`ja` trilingual native audiovisual output. |
+| **LTX-2** (Lightricks Open DiT) | `fal-ai/ltx-2/text-to-video/fast` | 2–20s | Local/low-cost open-weights single-pass 4K 50fps audiovisual DiT; ComfyUI-friendly. |
+| [Wan 3.0](https://help.aliyun.com/zh/model-studio/wan3-video-generation-api-reference) | `wan3.0-video` | 5–30s | Hold wardrobe and prop state through the final beat. Use frame locks or mixed references separately. Input video plus output must fit 30s. |
+| [Kling 4.5](https://apimart.ai/zh/model/kling-v4-5-preview) | `kling-v4-5` | 10–45s | In `first_last_frame`, describe a single physical move between both supplied keyframes, with a stable axis and final pose. Plan for the opening frame's shape. |
+| [MiniMax H3](https://platform.minimax.io/docs/api-reference/video-generation-v2-create) | `minimax/video-h3` | 2–15s | Use 16:9 or 9:16 and native sound. Align a voice or contact effect to the action. Standard H3 starts at 4s. For a 2–3s insert, follow `trim_required` and trim the generated hold. |
 
-Wan and Kling endpoints can accept shorter clips than these production presets. The Kling link describes one preview service. Preset names are local identifiers. `duration_s` is the intended edit length in whole seconds. `generate_s` includes any required extra tail. A 31s Seedance shot triggers `split_shot` with 16s and 15s parts. Preserve the first exit as the second entry, retime each part's beats from zero, then check both shots again.
+`duration_s` is the intended edit length in whole seconds. `generate_s` includes any required extra tail. A 31s Seedance / MAGI / Muse shot triggers `split_shot` with balanced sub-shots. Veo 3.1 only accepts discrete 4s, 6s, or 8s slots: 5s or 7s emits `duration_discrete`, and durations above 8s emit a discrete 4/6/8s split plan (with a 1s edit trim note when odd). Preserve the first exit as the second entry, retime each part's beats from zero, then check both shots again.
+
+## Retired-model guard (`deprecated_models`)
+
+- OpenAI Sora API (`sora`, `sora-2`, `sora-2-pro`) shut down on **2026-09-24**.
+- Both `model_shots.py` and `budget_router.py` reject those identifiers with an explicit `deprecated_model` error citing the shutdown date and recommending active alternatives: `seedance-2.6`, `muse-video-2`, `magi-2`, `magi-2.5`, or `veo-3.1`.
 
 ## Bind media and sound
 
 - Choose `t2v` without media, `first_frame` with the opening image only, or `first_last_frame` with both `first_frame` and `last_frame`. Use `adaptive` in both Seedance frame modes. Do not add `references` to a frame mode.
-- Use `r2v` for Seedance or Wan. Each entry in `references` needs `type` (image, video or audio), `url` and one `role`. Video and audio also need `duration_s`. For both Seedance profiles each clip runs 2–30s, with separate 30s totals for video and audio. For Wan allow 10 images, 5 videos and 5 audio clips, with each timed medium lasting 1–15s and separate 15s totals.
-- Use HTTPS placeholders without credentials, query strings or fragments in shared plans. Never include signed links or private paths. The examples use reserved domains. Supply actual approved assets separately when you prepare a request.
-- Use a unique `shot_id`. Start `beats` at `at_s: 0`, increase times strictly and stay below `duration_s`. Give each beat an `action`. Supply `speaker` with `dialogue` and optionally `sfx`. When `native_audio` is false, omit voice references, spoken lines and sound effects. These Kling and H3 presets require native audio.
+- Continuation and editing modes (`continue-video` on Muse Video 2; `video_edit` / `video_extend` on MAGI-2.5) require an HTTPS `source_video` placeholder, stay mutually exclusive with keyframes, and optionally accept canon `references` within model limits.
+- Use `r2v` for mixed references: each entry needs `type`, `url`, and one `role`. Seedance 2.6 allows 30 images / 10 videos / 10 audio clips; MAGI-2 caps **combined** image+video+audio references at 20; MAGI-2.5 allows up to 50 images + 10 videos + 10 audio clips (70 total); Muse Video 2 allows up to 20 reference images plus 5 voice-timbre clips; Vidu Q3 allows up to 7 character images; Wan 3.0 requires input video plus output <= 30s.
+- Use HTTPS placeholders without credentials, query strings or fragments in shared plans. Never include signed links or private paths.
+- Use a unique `shot_id`. Start `beats` at `at_s: 0`, increase times strictly and stay below `duration_s`. MAGI-2 and MAGI-2.5 accept optional non-overlapping `end_s` bounds to compile `[0-4s] ... [4-10s] ...` multi-cut prompts; Muse Video 2 compiles quoted + timecode dialogue and allows optional `music` cues when `native_audio` is true. When `native_audio` is false, omit voice references, spoken lines, sound effects, and score.

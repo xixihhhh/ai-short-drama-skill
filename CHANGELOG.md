@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.en.md)
 
+## 1.6.0 - 2026-12-31
+
+- **2026 年底最新 11 套视频模型分镜与退役模型拦截（`storyboard-profiles.json` + `model_shots.py`）**：将目录 `as_of` 更新为 `2026-12-31` 并为全部活跃预设补齐 `lifecycle: "active"` 与官方 Model ID；在已有 Seedance 2.6 / Flash、Wan 3.0、Kling 4.5、MiniMax H3 基础上全面接入 **MAGI-2**（482B MoE，4–30s，1080p 25fps，44.1kHz 立体声，最多 20 综合参考，支持 `[0-4s] ... [4-10s] ...` 时间区间切镜）、**MAGI-2.5**（托管旗舰，1080p 25fps 单 pass 音画，50 图/10 影/10 音共 70 参考，支持 `video_edit`/`video_extend` 与时间区间切镜）、**Meta Muse Video 2**（4–30s，原生仅 720p 24fps 并对 1080p/4K 触发 `upscale_required` 提醒，6 种画幅，引号+时间码台词导演与音色参考，最多 20 参考图，支持 `continue-video`）、**Veo 3.1**（严格 4/6/8s 离散时长与离散拆镜）、**Vidu Q3**（1–16s，多图角色锁，中英日三语原生音画）与 **LTX-2**（本地/低成本 4K 50fps 开源单 pass 音画 DiT，ComfyUI 友好）。同步新增 `deprecated_models` 拦截，对已于 2026-09-24 停服的 `sora` / `sora-2` / `sora-2-pro` 直接报错并推荐替代路线。
+- **分层预算路由器升级与官方 Model ID 对齐（`budget_router.py`）**：接入全部 6 款新模型（所有内置单价继续显式标明为用户可配置参考费率并支持 `--rates` 覆盖）；升级三档策略：`quality` 面向主角/长镜/多参考优先路由 `seedance-2.6` / `magi-2` / `magi-2.5` / `kling-4.5` / `veo-3.1`；`balanced` 将常规对白表演路由至高性价比 `muse-video-2`（`$0.08/s` 参考价）、大场面走 `seedance-2.6` / `magi-2`、过渡空镜走 `seedance-2.6-flash` / `wan-3.0`；`economy` 优先 `muse-video-2` + `ltx-2`（本地开源 `$0.00/s` 参考价）+ 本地静态素材。导出 **ClipForge / MuxGate / NodeReel** 生产包 JSON 统一使用对齐官方 Model ID（`doubao-seedance-2-6-261215`、`meta/muse-video-2`、`sand-ai/magi-2/text-to-video`、`sand-ai/magi-2.5/text-to-video`、`wan3.0-video`、`fal-ai/ltx-2/text-to-video/fast` 等），并拦截退役 Sora 模型。
+- **新增独立子技能与互动页升级**：新增自包含模块化子技能 `dramake-magi2`（覆盖 MAGI-2 与 MAGI-2.5 差异）与 `dramake-muse2`（全套件扩展至 12 个 Skill），同步更新全部客户端插件清单、双语模型路由/分镜文档、34 条结构化评测集与 `docs/animatic-lab.html`（新增单镜 2026 目标模型选择与官方 Model ID 导出），重新构建 `< 300 KB` 的 `dist/dramake.skill` 并通过官方 MCP SDK `1.30.0` & `2.4.1` 双代冒烟。
+
 ## 1.5.0 - 2026-12-30
 
 - 新增离线可播放动态分镜故事板生成器 `animatic_builder.py`、MCP 工具 `build_animatic_preview` 与双语线上页 [动态分镜实验室](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html?lang=zh)：零外链确定性生成单文件 HTML5 互动故事板，内置结构化 SVG 构图框与推/拉/摇/移/跟/甩镜箭头、景别焦段与角色徽章、实时同步对白字幕条，以及前 3 秒钩子（Hook-3s）、集尾卡点悬念（Cliffhanger）、时长折线热力图、角色出场占比与连续性校验诊断面板。

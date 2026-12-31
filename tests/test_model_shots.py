@@ -10,6 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/validate_plan.py"
+CATALOG = ROOT / "skills/dramake/assets/templates/storyboard-profiles.json"
 EXAMPLE = ROOT / "skills/dramake/assets/examples/model-shots.json"
 sys.path.insert(0, str(ROOT / "skills/dramake/scripts"))
 from model_shots import check_model_shots
@@ -21,7 +22,19 @@ class StoryboardTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.path = Path(tmp.name) / "model-shots.json"
         self.plan = json.loads(EXAMPLE.read_text(encoding="utf-8"))
-        self.seed, self.flash, self.wan, self.kling, self.h3 = self.plan["shots"]
+        (
+            self.seed,
+            self.flash,
+            self.wan,
+            self.kling,
+            self.h3,
+            self.magi2,
+            self.magi25,
+            self.muse2,
+            self.veo31,
+            self.viduq3,
+            self.ltx2,
+        ) = self.plan["shots"]
 
     def check(self, shot, code=None):
         self.path.write_text(json.dumps({"schema": "dramake.model-shots.v1", "shots": [shot]}))
@@ -35,22 +48,65 @@ class StoryboardTests(unittest.TestCase):
             self.assertEqual(len(report["prompts"]), 1)
         return report
 
+    def test_catalog_metadata_as_of_and_lifecycle(self):
+        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+        self.assertEqual(catalog["as_of"], "2026-12-31")
+        expected_profiles = {
+            "seedance-2.6", "seedance-2.6-flash", "wan-3.0", "kling-4.5", "minimax-h3",
+            "magi-2", "magi-2.5", "muse-video-2", "veo-3.1", "vidu-q3", "ltx-2",
+        }
+        self.assertEqual(set(catalog["profiles"].keys()), expected_profiles)
+        for key, prof in catalog["profiles"].items():
+            self.assertEqual(prof.get("lifecycle"), "active", key)
+            self.assertTrue(prof.get("official_model_id"), key)
+        self.assertEqual(set(catalog["deprecated_models"].keys()), {"sora", "sora-2", "sora-2-pro"})
+
     def test_real_examples_render_model_specific_timed_prompts_and_hide_urls(self):
         report = check_model_shots(EXAMPLE)
-        self.assertEqual(report["summary"], {"shots": 5, "conflicts": 0})
+        self.assertEqual(report["summary"], {"shots": 11, "conflicts": 0})
+        self.assertEqual(report["warnings"], [])
         self.assertNotIn("media.example.org", json.dumps(report))
-        for i, token in enumerate(("Video 1 controls", "rehearsal", "Re-anchor", "same axis", "consonants")):
+        expected_tokens = (
+            "Video 1 controls",
+            "rehearsal",
+            "Re-anchor",
+            "same axis",
+            "consonants",
+            "44.1kHz stereo",
+            "single-pass flagship audiovisual",
+            "native 720p 24fps",
+            "cinematic native audiovisual",
+            "zh/en/ja audiovisual",
+            "4K 50fps open-source DiT",
+        )
+        for i, token in enumerate(expected_tokens):
             prompt = report["prompts"][i]["prompt"]
             self.assertIn(token, prompt)
-            self.assertIn("[0s]", prompt)
             self.assertIn(self.plan["shots"][i]["exit_state"], prompt)
+            self.assertTrue(report["prompts"][i]["official_model_id"])
         self.assertIn("Mei says", report["prompts"][0]["prompt"])
         self.assertIn("metal click", report["prompts"][0]["prompt"])
+        self.assertIn("[0-4s]", report["prompts"][5]["prompt"])
+        self.assertIn("[4-10s]", report["prompts"][5]["prompt"])
+        self.assertIn("[0-5s]", report["prompts"][6]["prompt"])
+        self.assertIn("[5-12s]", report["prompts"][6]["prompt"])
 
     def test_all_boundaries_and_feasible_splits(self):
-        for source, low, high in zip(self.plan["shots"], [4, 4, 5, 10, 2], [30, 30, 30, 45, 15]):
+        continuous_specs = [
+            (self.seed, 4, 30),
+            (self.flash, 4, 30),
+            (self.wan, 5, 30),
+            (self.kling, 10, 45),
+            (self.h3, 2, 15),
+            (self.magi2, 4, 30),
+            (self.magi25, 4, 30),
+            (self.muse2, 4, 30),
+            (self.viduq3, 1, 16),
+            (self.ltx2, 2, 20),
+        ]
+        for source, low, high in continuous_specs:
             shot = deepcopy(source)
-            shot["beats"] = shot["beats"][:1]
+            shot["beats"] = [{"at_s": 0, "action": "hold opening pose"}]
             for length in (low, high, low - 1, high + 1, high * 3 + 1, high * 100_000):
                 with self.subTest(model=shot["model"], duration=length):
                     shot["duration_s"] = length
@@ -73,6 +129,123 @@ class StoryboardTests(unittest.TestCase):
                 self.assertEqual(bool(report["warnings"]), length < 4)
         self.check(dict(self.h3, native_audio=False), "native_audio")
         self.check(dict(self.h3, aspect_ratio="1:1"), "aspect_ratio")
+
+    def test_magi2_20_combined_refs_and_time_interval_cuts(self):
+        img = {"type": "image", "url": "https://media.example.org/ref.jpg", "role": "cast anchor"}
+        vid = {"type": "video", "url": "https://media.example.org/ref.mp4", "role": "motion ref", "duration_s": 4}
+        aud = {"type": "audio", "url": "https://media.example.org/ref.wav", "role": "voice ref", "duration_s": 4}
+        # Exactly 20 combined references (12 image + 4 video + 4 audio) passes
+        self.check(dict(self.magi2, references=[img] * 12 + [vid] * 4 + [aud] * 4))
+        # 21 combined references exceeds the 20-ref combined cap
+        self.check(dict(self.magi2, references=[img] * 13 + [vid] * 4 + [aud] * 4), "reference_total_count")
+        # Overlapping time intervals rejected
+        bad_beats = [
+            {"at_s": 0, "end_s": 6, "action": "opening cut"},
+            {"at_s": 5, "end_s": 10, "action": "overlapping second cut"},
+        ]
+        self.check(dict(self.magi2, beats=bad_beats), "beat_time")
+        # MAGI-2 does not support video_edit
+        self.check(dict(self.magi2, mode="video_edit", source_video="https://media.example.org/in.mp4"), "mode")
+
+    def test_magi25_70_refs_and_video_edit_extend_modes(self):
+        img = {"type": "image", "url": "https://media.example.org/ref.jpg", "role": "cast anchor"}
+        vid = {"type": "video", "url": "https://media.example.org/ref.mp4", "role": "motion ref", "duration_s": 3}
+        aud = {"type": "audio", "url": "https://media.example.org/ref.wav", "role": "voice ref", "duration_s": 3}
+        # 50 images + 10 videos + 10 audio = 70 total refs passes
+        r2v_shot = deepcopy(self.magi25)
+        r2v_shot["mode"] = "r2v"
+        del r2v_shot["source_video"]
+        r2v_shot["references"] = [img] * 50 + [vid] * 10 + [aud] * 10
+        report = self.check(r2v_shot)
+        self.assertEqual(report["prompts"][0]["official_model_id"], "sand-ai/magi-2.5/text-to-video")
+        # 51 images exceeds per-type cap and 70 total cap
+        self.check(dict(r2v_shot, references=[img] * 51), "reference_count")
+        # video_edit requires HTTPS source_video and rejects keyframes
+        edit_shot = dict(self.magi25, mode="video_edit")
+        self.check(edit_shot)
+        no_src = deepcopy(edit_shot)
+        del no_src["source_video"]
+        self.check(no_src, "keyframe_combination")
+        self.check(dict(edit_shot, first_frame="https://media.example.org/a.jpg"), "keyframe_combination")
+        # Directed music requires native_audio=True
+        self.check(dict(edit_shot, native_audio=False), "audio_disabled")
+
+    def test_muse_video_2_720p_upscale_reminder_6_ratios_and_continue_video(self):
+        # All 6 aspect ratios valid; 720p produces zero warnings
+        for ratio in ("16:9", "9:16", "1:1", "4:3", "3:4", "21:9"):
+            with self.subTest(ratio=ratio):
+                rep = self.check(dict(self.muse2, aspect_ratio=ratio, resolution="720p"))
+                self.assertEqual(rep["warnings"], [])
+        # Requesting 1080p or 4K emits explicit upscale_required reminder
+        for hi_res in ("1080p", "4K"):
+            with self.subTest(resolution=hi_res):
+                rep = self.check(dict(self.muse2, resolution=hi_res))
+                self.assertEqual(len(rep["warnings"]), 1)
+                self.assertEqual(rep["warnings"][0]["code"], "upscale_required")
+                self.assertIn("720p", rep["warnings"][0]["message"])
+        # Quoted + timecode dialogue renders with explicit quotes
+        rep = self.check(self.muse2)
+        self.assertIn('Jin says "The silver key is secured. Meet me at six."', rep["prompts"][0]["prompt"])
+        # Up to 20 reference images allowed; 21 rejected
+        img = {"type": "image", "url": "https://media.example.org/jin.jpg", "role": "face"}
+        self.check(dict(self.muse2, references=[img] * 20))
+        self.check(dict(self.muse2, references=[img] * 21), "reference_count")
+        # continue-video mode requires HTTPS source_video
+        cont = deepcopy(self.muse2)
+        cont["mode"] = "continue-video"
+        cont["source_video"] = "https://media.example.org/prev-shot.mp4"
+        self.assertIn("Continue smoothly", self.check(cont)["prompts"][0]["prompt"])
+        del cont["source_video"]
+        self.check(cont, "keyframe_combination")
+
+    def test_veo_31_discrete_4_6_8_durations_and_splits(self):
+        base = deepcopy(self.veo31)
+        base["beats"] = [{"at_s": 0, "action": "headlights sweep the wet platform"}]
+        for valid_s in (4, 6, 8):
+            with self.subTest(duration=valid_s):
+                rep = self.check(dict(base, duration_s=valid_s))
+                self.assertEqual(rep["prompts"][0]["official_model_id"], "google/veo-3.1")
+        for invalid_mid in (5, 7):
+            with self.subTest(duration=invalid_mid):
+                err = self.check(dict(base, duration_s=invalid_mid), "duration_discrete")["issues"][0]
+                self.assertEqual(err["allowed_durations_s"], [4, 6, 8])
+        self.check(dict(base, duration_s=3), "duration_range")
+        for over_even in (10, 12, 14, 16, 18, 20, 800_000):
+            with self.subTest(duration=over_even):
+                err = self.check(dict(base, duration_s=over_even), "split_shot")["issues"][0]
+                self.assertEqual(sum(p["count"] * p["duration_s"] for p in err["split"]), over_even)
+                self.assertTrue(all(p["duration_s"] in (4, 6, 8) for p in err["split"]))
+        # Odd duration > 8s produces discrete 4/6/8s plan with 1s trim note
+        odd_err = self.check(dict(base, duration_s=11), "split_shot")["issues"][0]
+        self.assertEqual(sum(p["count"] * p["duration_s"] for p in odd_err["split"]), 12)
+        self.assertIn("Trim 1s", odd_err["message"])
+
+    def test_vidu_q3_16s_cap_trilingual_and_7_image_lock(self):
+        for lang in ("zh", "en", "ja"):
+            self.check(dict(self.viduq3, audio_language=lang))
+        self.check(dict(self.viduq3, audio_language="fr"), "audio_language")
+        img = {"type": "image", "url": "https://media.example.org/mei.jpg", "role": "character angle"}
+        self.check(dict(self.viduq3, references=[img] * 7))
+        self.check(dict(self.viduq3, references=[img] * 8), "reference_count")
+        self.check(dict(self.viduq3, duration_s=17), "split_shot")
+
+    def test_ltx_2_open_source_dit_preset(self):
+        rep = self.check(self.ltx2)
+        self.assertEqual(rep["prompts"][0]["official_model_id"], "fal-ai/ltx-2/text-to-video/fast")
+        self.assertIn("4K 50fps", rep["prompts"][0]["prompt"])
+        self.assertIn("ComfyUI-friendly", rep["prompts"][0]["prompt"])
+        self.check(dict(self.ltx2, mode="r2v"), "mode")
+
+    def test_deprecated_sora_models_are_blocked_with_alternatives(self):
+        for retired in ("sora", "sora-2", "sora-2-pro", "Sora 2", "Sora 2 Pro"):
+            with self.subTest(model=retired):
+                shot = dict(self.h3, model=retired)
+                report = self.check(shot, "deprecated_model")
+                issue = report["issues"][0]
+                self.assertEqual(issue["retired_on"], "2026-09-24")
+                self.assertIn("2026-09-24", issue["message"])
+                for alt in ("seedance-2.6", "muse-video-2", "magi-2", "magi-2.5", "veo-3.1"):
+                    self.assertIn(alt, issue["alternatives"])
 
     def test_seedance_reference_capacity_audio_and_frame_switches(self):
         for shot, limits in ((self.seed, [30, 10, 10]), (self.flash, [10, 5, 5])):
@@ -126,6 +299,7 @@ class StoryboardTests(unittest.TestCase):
             ({"beats": [{"at_s": 0, "action": "turn", "dialogue": "hi"}]}, "speaker_binding"),
             ({"beats": [{"at_s": 1, "action": "turn"}]}, "beat_time"),
             ({"beats": self.h3["beats"] + [{"at_s": 5, "action": "end"}]}, "beat_time"),
+            ({"resolution": "8K"}, "resolution"),
         ]:
             with self.subTest(code=code):
                 self.check(dict(self.h3, **fields), code)

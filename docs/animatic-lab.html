@@ -290,6 +290,24 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px;
             </select>
           </div>
           <div class="field full">
+            <label for="f-model" data-zh="2026 目标视频模型（可配置参考路由）">2026 Target Video Model (Configurable Reference Route)</label>
+            <select id="f-model">
+              <option value="seedance-2.6">Seedance 2.6 · doubao-seedance-2-6-261215 (4–30s · 1080p)</option>
+              <option value="seedance-2.6-flash">Seedance 2.6 Flash · doubao-seedance-2-6-flash-261215 (4–30s)</option>
+              <option value="magi-2">MAGI-2 · sand-ai/magi-2/text-to-video (4–30s · 1080p 25fps · 20 refs)</option>
+              <option value="magi-2.5">MAGI-2.5 · sand-ai/magi-2.5/text-to-video (4–30s · 1080p 25fps · 70 refs)</option>
+              <option value="muse-video-2">Meta Muse Video 2 · meta/muse-video-2 (4–30s · 720p 24fps native · $0.08/s ref)</option>
+              <option value="veo-3.1">Veo 3.1 · google/veo-3.1 (4/6/8s discrete · cinema audiovisual)</option>
+              <option value="vidu-q3">Vidu Q3 · vidu/vidu-q3 (1–16s · 7-img cast lock · zh/en/ja)</option>
+              <option value="wan-3.0">Wan 3.0 · wan3.0-video (5–30s · 1080p · R2V)</option>
+              <option value="kling-4.5">Kling 4.5 · kling-v4-5 (10–45s · long action trajectory)</option>
+              <option value="minimax-h3">MiniMax H3 · minimax/video-h3 (2–15s · 4s min gen)</option>
+              <option value="ltx-2">LTX-2 · fal-ai/ltx-2/text-to-video/fast (2–20s · 4K 50fps open DiT)</option>
+              <option value="local-static-stock">Local Static / Stock · local/static-stock ($0.00/s local)</option>
+            </select>
+            <small id="f-model-hint" style="font-size:.75rem;color:var(--dim);overflow-wrap:anywhere"></small>
+          </div>
+          <div class="field full">
             <label for="f-chars" data-zh="出场角色（逗号分隔）">Characters (comma-separated)</label>
             <input id="f-chars" type="text">
           </div>
@@ -318,13 +336,14 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px;
         <span id="copy-cli-status" class="mono" style="color:var(--pass)"></span>
       </div>
     </div>
-    <pre id="cli-cmd">python3 scripts/animatic_builder.py output/shot-manifest.json --dialogues output/dialogues.v1.json --continuity-bible docs/continuity/continuity-bible.json --output output/animatic.html</pre>
+    <pre id="cli-cmd">python3 scripts/animatic_builder.py output/shot-manifest.json --dialogues output/dialogues.v1.json --continuity-bible docs/continuity/continuity-bible.json --output output/animatic.html
+python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --output-bundle-dir output/budget-bundle</pre>
   </section>
 </main>
 
 <footer>
-  <span data-zh="纯浏览器离线运行，零外链导出单文件 HTML5 故事板；新镜头生成仍需自备视频模型。">Runs 100% locally in your browser with zero external assets. Bring your own video model for final renders.</span>
-  <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.5.0/skills/dramake/scripts/animatic_builder.py" data-zh="查看 Dramake v1.5.0 源码">Dramake v1.5.0 animatic_builder.py</a>
+  <span data-zh="纯浏览器离线运行，零外链导出单文件 HTML5 故事板；参考单价可通过 --rates 覆盖，已退役的 Sora API 将被自动拦截。">Runs 100% locally with zero external assets. Reference rates are user-configurable via --rates; retired Sora API IDs are blocked automatically.</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.6.0/skills/dramake/scripts/animatic_builder.py" data-zh="查看 Dramake v1.6.0 源码">Dramake v1.6.0 animatic_builder.py</a>
 </footer>
 
 <script id="samples" type="application/json">
@@ -390,6 +409,20 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px;
     EWS: ['Extreme Wide', '大远景'], OTS: ['Over-the-Shoulder', '过肩'], POV: ['POV', '主观'], INS: ['Prop Insert', '插镜']
   };
   const RATES = [0.75, 1.0, 1.25, 1.5];
+  const MODEL_SPECS = {
+    'seedance-2.6': { id: 'doubao-seedance-2-6-261215', label: 'Seedance 2.6', en: '4–30s · 1080p 24fps · 30 img/10 vid/10 aud · ref $0.12/s (override via --rates)', zh: '4–30s · 1080p 24fps · 30 图/10 影/10 音 · 参考 $0.12/s（可 --rates 覆盖）' },
+    'seedance-2.6-flash': { id: 'doubao-seedance-2-6-flash-261215', label: 'Seedance 2.6 Flash', en: '4–30s · fast rehearsal & B-roll · ref $0.05/s (override via --rates)', zh: '4–30s · 快速预演与过渡空镜 · 参考 $0.05/s（可 --rates 覆盖）' },
+    'magi-2': { id: 'sand-ai/magi-2/text-to-video', label: 'MAGI-2', en: '4–30s · 1080p 25fps · 44.1kHz stereo · 20 combined refs · [0-4s] multi-cut', zh: '4–30s · 1080p 25fps · 44.1kHz 立体声 · 20 综合参考 · [0-4s] 时间区间切镜' },
+    'magi-2.5': { id: 'sand-ai/magi-2.5/text-to-video', label: 'MAGI-2.5', en: '4–30s · 1080p 25fps · 70 refs (50 img/10 vid/10 aud) · video_edit/extend', zh: '4–30s · 1080p 25fps · 70 参考（50 图/10 影/10 音）· 支持 video_edit/extend' },
+    'muse-video-2': { id: 'meta/muse-video-2', label: 'Muse Video 2', en: '4–30s · NATIVE 720p 24fps (external upscale for 1080p/4K) · quoted timecodes · ref $0.08/s', zh: '4–30s · 原生仅 720p 24fps（1080p/4K 需外部超分）· 引号时间码对白 · 参考 $0.08/s' },
+    'veo-3.1': { id: 'google/veo-3.1', label: 'Veo 3.1', en: 'Discrete 4 / 6 / 8s slots only · cinematic audiovisual · first/last frame', zh: '仅支持 4 / 6 / 8s 离散时长 · 高电影质感 · 支持首尾帧控制' },
+    'vidu-q3': { id: 'vidu/vidu-q3', label: 'Vidu Q3', en: '1–16s · 7-image cast lock · zh/en/ja native audiovisual · ref $0.07/s', zh: '1–16s · 7 图强角色锁 · 中英日三语原生音画 · 参考 $0.07/s' },
+    'wan-3.0': { id: 'wan3.0-video', label: 'Wan 3.0', en: '5–30s · 1080p · R2V & frame lock separate · ref $0.04/s', zh: '5–30s · 1080p · R2V 与首尾帧互斥 · 参考 $0.04/s' },
+    'kling-4.5': { id: 'kling-v4-5', label: 'Kling 4.5', en: '10–45s · extended action trajectory & dual keyframes · ref $0.11/s', zh: '10–45s · 超长连续动作与双关键帧 · 参考 $0.11/s' },
+    'minimax-h3': { id: 'minimax/video-h3', label: 'MiniMax H3', en: '2–15s (4s min gen) · 16:9 / 9:16 high-motion hero insert · ref $0.09/s', zh: '2–15s（标准 4s 起生）· 16:9 / 9:16 冲击插镜 · 参考 $0.09/s' },
+    'ltx-2': { id: 'fal-ai/ltx-2/text-to-video/fast', label: 'LTX-2', en: '2–20s · 4K 50fps open-source DiT · ComfyUI-friendly · $0.00/s local ref', zh: '2–20s · 4K 50fps 开源单 pass DiT · ComfyUI 友好 · 本地参考 $0.00/s' },
+    'local-static-stock': { id: 'local/static-stock', label: 'Local Static', en: 'Local static plate or stock B-roll · $0.00/s zero API spend', zh: '本地静物图板或库存空镜 · $0.00/s 零接口消耗' }
+  };
 
   const params = new URLSearchParams(location.search);
   let zh = /^zh/i.test(params.get('lang') || navigator.language);
@@ -611,6 +644,15 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px;
     byId('f-size').value = sh.shot_size;
     byId('f-mm').value = String(sh.focal_length_mm);
     byId('f-move').value = sh.camera_move;
+    const modelKey = sh.model && MODEL_SPECS[sh.model] ? sh.model : (sh.speaker ? 'muse-video-2' : (sh.shot_size === 'INS' ? 'local-static-stock' : 'magi-2'));
+    sh.model = modelKey;
+    byId('f-model').value = modelKey;
+    const mSpec = MODEL_SPECS[modelKey];
+    let hintText = `${mSpec.id} · ${t(mSpec.en, mSpec.zh)}`;
+    if (modelKey === 'veo-3.1' && ![4, 6, 8].includes(Math.round(sh.duration_s))) {
+      hintText += t(' ⚠ Adjust duration to 4/6/8s for Veo 3.1.', ' ⚠ Veo 3.1 仅支持 4/6/8s 离散时长。');
+    }
+    byId('f-model-hint').textContent = hintText;
     byId('f-chars').value = (sh.characters || []).join(', ');
     byId('f-spk').value = sh.speaker || '';
     byId('f-did').value = sh.dialogue_id || '';
@@ -789,6 +831,7 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px;
     sh.shot_size = byId('f-size').value;
     sh.focal_length_mm = Number(byId('f-mm').value) || 50;
     sh.camera_move = byId('f-move').value;
+    sh.model = byId('f-model').value;
     sh.characters = byId('f-chars').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
     sh.speaker = byId('f-spk').value.trim();
     sh.dialogue_id = byId('f-did').value.trim();
@@ -796,7 +839,7 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px;
     if (zh) sh.line_zh = lineVal; else sh.line = lineVal;
     renderAll();
   }
-  ['f-title','f-dur','f-size','f-mm','f-move','f-chars','f-spk','f-did','f-line'].forEach(id => {
+  ['f-title','f-dur','f-size','f-mm','f-move','f-model','f-chars','f-spk','f-did','f-line'].forEach(id => {
     byId(id).addEventListener('input', syncFromEditor);
     byId(id).addEventListener('change', syncFromEditor);
   });
@@ -860,6 +903,8 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px;
         timeline_in_s: s.timeline_in_s, timeline_out_s: s.timeline_out_s, duration_s: s.duration_s,
         speed: 1, transition_in: 'cut', transition_out: 'cut',
         shot_size: s.shot_size, focal_length_mm: s.focal_length_mm, camera_move: s.camera_move,
+        model_preset: s.model || 'muse-video-2',
+        model_route: (MODEL_SPECS[s.model] || MODEL_SPECS['muse-video-2']).id,
         characters: s.characters || [], prompt: s.display_title, subtitles: []
       })),
       dialogues: {

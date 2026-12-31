@@ -53,7 +53,7 @@ def _read_server_version() -> str:
         match = re.search(r"(?m)^\s*version:\s*(.+?)\s*$", skill_md.read_text(encoding="utf-8"))
         if match:
             return match.group(1).strip()
-    return "1.5.0"
+    return "1.6.0"
 
 
 SERVER_VERSION = _read_server_version()
@@ -377,10 +377,12 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "optimize_episode_budget",
         "description": (
-            "Tier-route a 10–80 shot episode across Seedance 2.6, Seedance 2.6 Flash, Wan 3.0, "
-            "Kling 4.5, MiniMax H3, and local static/stock plates using user-configurable reference rates "
-            "(overridable via rates_path). Auto-splits over-limit shots into exact-sum sub-shots and "
-            "exports ClipForge, MuxGate, and NodeReel production manifests."
+            "Tier-route a 10–80 shot episode across the late-2026 video model lineup "
+            "(Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, "
+            "Wan 3.0, Kling 4.5, MiniMax H3, LTX-2 open-weights, and local static/stock) "
+            "using user-configurable reference rates (overridable via rates_path). Blocks "
+            "retired OpenAI Sora API models, auto-splits over-limit shots into exact-sum sub-shots, "
+            "and exports ClipForge, MuxGate, and NodeReel manifests with official Model IDs."
         ),
         "annotations": {
             "readOnlyHint": False,

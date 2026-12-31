@@ -15,7 +15,7 @@ npx skills add xixihhhh/ai-short-drama-skill --skill dramake
 
 # Or install any standalone focused sub-skill on demand:
 # dramake-novel-adapt | dramake-character-bible | dramake-storyboard
-# dramake-wan3 | dramake-seedance25 | dramake-minimax-h3
+# dramake-wan3 | dramake-seedance25 | dramake-minimax-h3 | dramake-magi2 | dramake-muse2
 # dramake-anti-slop-review | dramake-delivery-qa
 npx skills add xixihhhh/ai-short-drama-skill --skill dramake-storyboard
 ```

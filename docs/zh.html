@@ -31,7 +31,7 @@
   "description": "从故事构思到分镜、预剪和交付检查的开源短剧制作技能包。",
   "license": "https://opensource.org/licenses/MIT",
   "programmingLanguage": "Python",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "inLanguage": "zh-CN",
   "url": "https://xixihhhh.github.io/ai-short-drama-skill/zh.html"
 }
@@ -41,7 +41,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Dramake",
-  "softwareVersion": "1.5.0",
+  "softwareVersion": "1.6.0",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "macOS, Linux, Windows",
   "offers": {
@@ -59,8 +59,9 @@
   "image": "https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png",
   "featureList": [
     "跨集连续性校验",
+    "2026 年底 11 模型分镜预设与 Sora 停服拦截",
     "离线可播放动态分镜故事板",
-    "多模型分层预算与拆镜路由",
+    "多模型分层预算与官方 Model ID 生产包",
     "离线粗剪原型",
     "跨镜对白导出"
   ]
@@ -273,34 +274,44 @@
         </thead>
         <tbody>
           <tr>
-            <td><strong>Wan 3 / 3.0 Prime</strong></td>
-            <td>20–30 秒多节拍长段、R2V 多人原生对白、720p/1080p 经济/均衡档</td>
-            <td>R2V 与首尾帧互斥；输入视频占 30 秒总预算；重点抽查 18 秒后服装/人物漂移</td>
+            <td><strong>Seedance 2.6 / Flash</strong></td>
+            <td>4–30 秒旗舰多模态对白（<code>doubao-seedance-2-6-261215</code>）与快速预演/空镜</td>
+            <td>最多 30 图 / 10 影 / 10 音；帧模式填 <code>adaptive</code>；抑制随机背景配乐</td>
           </tr>
           <tr>
-            <td><strong>Seedance 2.5</strong></td>
-            <td>高价值 15–30 秒多模态对白、声线参考延续与局部 <code>edit</code>/<code>extend</code> 定点修复</td>
-            <td>每条参考仅担单一职责防止过载；提示词显式抑制非叙事背景音乐</td>
+            <td><strong>MAGI-2 / MAGI-2.5</strong></td>
+            <td>4–30 秒原生 1080p 25fps 多镜切镜（<code>[0-4s] ...</code>）；MAGI-2.5 扩展至 70 参考与 <code>video_edit</code>/<code>video_extend</code></td>
+            <td>MAGI-2 限制综合参考 20 条（44.1kHz 立体声）；与 24fps 混剪前统一帧率</td>
           </tr>
           <tr>
-            <td><strong>MiniMax H3 / H3 Max</strong></td>
-            <td>4–15 秒高运动重点镜头、冲击峰值、选择性最高 2K 与强首尾帧桥接</td>
-            <td>集中预算给 Hero Insert；逐帧慢放核验物理接触与运动方向</td>
+            <td><strong>Meta Muse Video 2</strong></td>
+            <td>高性价比 4–30 秒对白表演（<code>meta/muse-video-2</code>）、引号+时间码台词导演、20 图参考与 <code>continue-video</code></td>
+            <td><strong>原生仅 720p 24fps</strong>（1080p/4K 触发外部超分提醒）；$0.08/s 可配置参考档位</td>
           </tr>
           <tr>
-            <td><strong>Kling 3 Omni</strong></td>
-            <td>5–15 秒元素绑定、内部多镜头编排与关键帧桥接</td>
-            <td>聚合入口参数差异大；控制子镜头负载并逐段验收内部硬切</td>
+            <td><strong>Veo 3.1（Google）</strong></td>
+            <td>电影质感原生音画与首尾帧控制（<code>google/veo-3.1</code>）</td>
+            <td>严格限制 <strong>4 / 6 / 8 秒</strong>离散时长；非离散长度直接报错或按离散槽位拆镜</td>
           </tr>
           <tr>
-            <td><strong>LTX-2.5（自托管）</strong></td>
-            <td>本地首帧音画同出试拍（LTX-2.x Community License）</td>
-            <td>先做单镜头 A/B 实测记录显存、耗时与开口/闭嘴锁再放量</td>
+            <td><strong>Vidu Q3（生数科技）</strong></td>
+            <td>1–16 秒多图角色锁（最多 7 图）与中/英/日三语原生音画</td>
+            <td>超过 16 秒的长镜头需按出口态拆镜</td>
           </tr>
           <tr>
-            <td><strong>KittenTTS 2 Mini（CPU）</strong></td>
-            <td>零云端 CPU 本地旁白试配，覆盖法/德/日等 16 种语言</td>
-            <td>使用 int4 权重输出独立旁白轨；中文普通话另选专用模型</td>
+            <td><strong>Wan 3.0 / Kling 4.5 / MiniMax H3</strong></td>
+            <td>Wan 3.0 5–30 秒 R2V 长段；Kling 4.5 10–45 秒长动作；MiniMax H3 2–15 秒冲击插镜（4 秒起生）</td>
+            <td>Wan R2V 与首尾帧互斥（30 秒视频总预算）；接触动作逐帧慢放核验</td>
+          </tr>
+          <tr>
+            <td><strong>LTX-2（开源音画 DiT）</strong></td>
+            <td>本地/低成本单 pass 4K 50fps 开源 DiT（<code>fal-ai/ltx-2/text-to-video/fast</code>，ComfyUI 友好）</td>
+            <td>本地参考价 $0.00/s（云端可通过 <code>--rates</code> 覆盖）；放量前先测显存与口型</td>
+          </tr>
+          <tr>
+            <td><strong>已退役拦截：OpenAI Sora</strong></td>
+            <td><code>sora</code> / <code>sora-2</code> / <code>sora-2-pro</code>（OpenAI Sora API 已于 2026-09-24 停服）</td>
+            <td>离线校验与预算路由直接报 <code>deprecated_model</code> 并推荐迁移至 Seedance 2.6 / Muse 2 / MAGI-2 &amp; 2.5 / Veo 3.1</td>
           </tr>
         </tbody>
       </table>
@@ -357,7 +368,7 @@
       <article class="card">
         <span class="card-num">产物 03</span>
         <h3><code>shot-manifest.json</code> 与确定性评测</h3>
-        <p>三仓统一 v1.0 交接契约 + <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.zh-CN.md" style="text-decoration:underline;">诚实可复现评测文档</a>（32 项结构化用例、127 条客观检查点、8 类 100% 离线拦截翻车场景）。</p>
+        <p>三仓统一 v1.0 交接契约 + <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/main/docs/evaluation.zh-CN.md" style="text-decoration:underline;">诚实可复现评测文档</a>（34 项结构化用例、135 条客观检查点、8 类 100% 离线拦截翻车场景）。</p>
       </article>
     </div>
   </div>
@@ -464,7 +475,7 @@
 <footer>
   <div class="wrap foot-grid">
     <div>
-      <strong>Dramake v1.5.0</strong> · <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> 成员 · MIT 开源协议
+      <strong>Dramake v1.6.0</strong> · <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> 成员 · MIT 开源协议
     </div>
     <div class="foot-links">
       <a href="animatic-lab.html?lang=zh">动态分镜实验室</a>

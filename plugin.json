@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dramake",
-  "version": "1.5.0",
-  "description": "Director-level, provider-neutral AI short drama and short film production pipeline: story diagnosis, novel adaptation, character/prop/voice canon, dual-timescale storyboarding, Wan 3 / Seedance 2.5 / MiniMax H3 / Kling 3 Omni routing, anti-slop QA, offline phone-frame review, Jianying/EDL export, and unified shot-manifest.json v1.0 MCP bridges.",
+  "version": "1.6.0",
+  "description": "Director-level, provider-neutral AI short drama and short film production pipeline: story diagnosis, novel adaptation, character/prop/voice canon, dual-timescale storyboarding, Seedance 2.6 / MAGI-2 & 2.5 / Meta Muse Video 2 / Veo 3.1 / Vidu Q3 / LTX-2 / Wan 3 / Kling 4.5 / MiniMax H3 routing with retired-model guards, anti-slop QA, offline animatic/phone-frame review, Jianying/EDL export, and unified shot-manifest.json v1.0 MCP bridges.",
   "author": {
     "name": "xixihhhh",
     "url": "https://github.com/xixihhhh"
@@ -18,9 +18,15 @@
     "storyboard",
     "continuity",
     "wan-3",
-    "seedance-2.5",
+    "seedance-2.6",
+    "magi-2",
+    "magi-2.5",
+    "muse-video-2",
+    "veo-3.1",
+    "vidu-q3",
+    "ltx-2",
     "minimax-h3",
-    "kling-3-omni",
+    "kling-4.5",
     "jianying",
     "edl",
     "shot-manifest",
@@ -36,6 +42,8 @@
     "./skills/dramake-seedance25",
     "./skills/dramake-wan3",
     "./skills/dramake-minimax-h3",
+    "./skills/dramake-magi2",
+    "./skills/dramake-muse2",
     "./skills/dramake-anti-slop-review",
     "./skills/dramake-delivery-qa"
   ],
@@ -50,7 +58,7 @@
       "interface": {
         "displayName": "Dramake",
         "shortDescription": "Turn one piece of text into a coherent, evidence-gated AI short drama.",
-        "longDescription": "Provider-neutral director skill pack with 10 modular skills, 24 bilingual guides, 18 CSV/Markdown manifests, and zero-API local Python/FFmpeg QA, rough-cut, phone-frame review, EDL, Jianying, and shot-manifest.json v1.0 tools.",
+        "longDescription": "Provider-neutral director skill pack with 12 modular skills, 24 bilingual guides, 11-model storyboard templates, tiered budget routing, 18 CSV/Markdown manifests, and zero-API local Python/FFmpeg QA, rough-cut, phone-frame review, EDL, Jianying, and shot-manifest.json v1.0 tools.",
         "developerName": "xixihhhh",
         "category": "Video Production",
         "websiteURL": "https://xixihhhh.github.io/ai-short-drama-skill/",

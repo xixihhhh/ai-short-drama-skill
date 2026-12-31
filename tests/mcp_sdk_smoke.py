@@ -59,9 +59,24 @@ async def main():
             await call("continuity_patch", {**args, "patch": patch}, error=True)
             assert json.loads(path.read_text(encoding="utf-8")) == source and list(tmp_dir.iterdir()) == [path]
             model = await call("validate_plan", {"model_shots": str(ASSETS / "model-shots.json")})
-            assert len(model["model_report"]["prompts"]) == 5
+            assert len(model["model_report"]["prompts"]) == 11
 
-            # v1.5.0: build_animatic_preview
+            # v1.6.0: retired Sora interception over MCP
+            sora_path = tmp_dir / "sora-shots.json"
+            sora_path.write_text(json.dumps({
+                "schema": "dramake.model-shots.v1",
+                "shots": [{
+                    "shot_id": "legacy-01", "model": "sora-2", "mode": "t2v", "duration_s": 5,
+                    "aspect_ratio": "16:9", "native_audio": True, "subject": "city street",
+                    "camera": "slow push", "entry_state": "empty road", "exit_state": "car passes",
+                    "beats": [{"at_s": 0, "action": "car enters frame"}],
+                }],
+            }), encoding="utf-8")
+            sora_res = await call("validate_plan", {"model_shots": str(sora_path)}, error=True)
+            assert sora_res["model_report"]["issues"][0]["code"] == "deprecated_model"
+            assert sora_res["model_report"]["issues"][0]["retired_on"] == "2026-09-24"
+
+            # v1.5.0 / v1.6.0: build_animatic_preview
             manifest_out = tmp_dir / "shot-manifest.json"
             rc = await call("render_roughcut", {
                 "timeline": str(ROOT / "docs/continuity/edit-timeline.csv"),
@@ -84,7 +99,7 @@ async def main():
             assert anim["diagnostics"]["hook_3s"]["score"] >= 70
             assert anim["diagnostics"]["continuity"]["status"] == "verified"
 
-            # v1.5.0: optimize_episode_budget (with over-limit split + production bundle)
+            # v1.6.0: optimize_episode_budget (with over-limit split + official Model ID production bundle)
             episode_json = tmp_dir / "long-episode.json"
             episode_json.write_text(json.dumps({
                 "project_id": "sdk-smoke",
@@ -112,9 +127,11 @@ async def main():
             assert (bundle_dir / "clipforge-manifest.json").is_file()
             assert (bundle_dir / "muxgate-jobs.json").is_file()
             assert (bundle_dir / "nodereel-pipeline.json").is_file()
+            mg_models = {j["provider_model"] for j in plan["production_exports"]["muxgate"]["jobs"]}
+            assert "meta/muse-video-2" in mg_models or "doubao-seedance-2-6-261215" in mg_models
 
             print(
-                "9 tools verified: continuity patch, 5 model presets, "
+                "9 tools verified: continuity patch, 11 model presets + Sora guard, "
                 f"animatic ({anim['shot_count']} shots, hook={anim['diagnostics']['hook_3s']['score']}), "
                 f"budget ({plan['summary']['original_shots']} shots, savings={plan['summary']['savings_pct']}%)"
             )

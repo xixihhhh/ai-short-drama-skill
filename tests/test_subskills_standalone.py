@@ -17,6 +17,8 @@ MODULAR_SUBSKILLS = (
     "dramake-seedance25",
     "dramake-wan3",
     "dramake-minimax-h3",
+    "dramake-magi2",
+    "dramake-muse2",
     "dramake-anti-slop-review",
     "dramake-delivery-qa",
 )

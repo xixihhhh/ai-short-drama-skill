@@ -19,12 +19,12 @@ A provider-neutral Agent Skill pack and zero-dependency local MCP server. Check 
 
 **[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md)**
 
-**[Live Demo](https://xixihhhh.github.io/ai-short-drama-skill/)** · [30s Try](#quick-try) · [Install](#quick-start) · [10 Skills](#modular-skills) · [MCP & Toolchain](#toolchain) · [6 Packs](#examples) · [Evaluation](docs/evaluation.md) · [Ecosystem](#ecosystem)
+**[Live Demo](https://xixihhhh.github.io/ai-short-drama-skill/)** · [30s Try](#quick-try) · [Install](#quick-start) · [12 Skills](#modular-skills) · [MCP & Toolchain](#toolchain) · [6 Packs](#examples) · [Evaluation](docs/evaluation.md) · [Ecosystem](#ecosystem)
 
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.5.0-2563eb?style=flat-square" alt="Skill v1.5.0"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.6.0-2563eb?style=flat-square" alt="Skill v1.6.0"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
@@ -47,7 +47,7 @@ A provider-neutral Agent Skill pack and zero-dependency local MCP server. Check 
 
 Built for **Claude Code**, **OpenAI Codex**, **Cursor**, **OpenClaw**, **WorkBuddy**, and any client supporting `SKILL.md` / Agent Skills or MCP stdio servers. Works for Douyin, Hongguo Short Drama, TikTok, YouTube Shorts, WeChat Channels, Kuaishou, and Bilibili across live action, standalone shorts, anthology episodes, serialized drama, pets, anthropomorphic fantasy, animation/motion comics, UGC, and branded narratives. The user always chooses the execution platform, API, MCP server, and model surface.
 
-[Review five storyboard presets](skills/dramake/references/en/model-storyboards.md) for Seedance 2.6 and Flash, Wan 3.0, Kling 4.5 and MiniMax H3. [Repair a continuity error](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch) on a copy and recheck it offline.
+[Review eleven late-2026 storyboard presets](skills/dramake/references/en/model-storyboards.md) for Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, LTX-2, Wan 3.0, Kling 4.5, and MiniMax H3 (with automatic retired-Sora interception). [Repair a continuity error](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch) on a copy and recheck it offline.
 
 <a id="quick-try"></a>
 
@@ -103,9 +103,9 @@ You can also enter at any single stage: novel adaptation, story diagnosis, stati
 
 <a id="modular-skills"></a>
 
-## Modular 10-Skill Pack
+## Modular 12-Skill Pack
 
-Install the full `dramake` / `dramake-en` pack or install any of the 9 **self-contained, standalone** modular sub-skills independently (zero broken relative links when installed solo):
+Install the full `dramake` / `dramake-en` pack or install any of the 11 **self-contained, standalone** modular sub-skills independently (zero broken relative links when installed solo):
 
 | Skill | Focus | Standalone Install |
 |---|---|---|
@@ -117,6 +117,8 @@ Install the full `dramake` / `dramake-en` pack or install any of the 9 **self-co
 | [`dramake-seedance25`](skills/dramake-seedance25/SKILL.md) | Seedance 2.5 multimodal ref, 15–30s sync-audio dialogue & edit/extend routing | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-seedance25` |
 | [`dramake-wan3`](skills/dramake-wan3/SKILL.md) | Wan 3.0 / 3.0 Prime 20–30s long block & R2V multi-speaker dialogue routing | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-wan3` |
 | [`dramake-minimax-h3`](skills/dramake-minimax-h3/SKILL.md) | MiniMax H3 / H3 Max high-motion hero inserts & first/last-frame bridges | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-minimax-h3` |
+| [`dramake-magi2`](skills/dramake-magi2/SKILL.md) | Sand.ai MAGI-2 (482B MoE, 20 refs) & MAGI-2.5 (70 refs, `video_edit`/`video_extend`) 1080p 25fps multi-cut routing | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-magi2` |
+| [`dramake-muse2`](skills/dramake-muse2/SKILL.md) | Meta Muse Video 2 4–30s dialogue directing, `continue-video` & native 720p upscale guard | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-muse2` |
 | [`dramake-anti-slop-review`](skills/dramake-anti-slop-review/SKILL.md) | Four-gate QA: physics, continuity, comedy legibility & clean-deliverable check | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-anti-slop-review` |
 | [`dramake-delivery-qa`](skills/dramake-delivery-qa/SKILL.md) | Export preflight, scene-cut diff, rough-cut/EDL/Jianying & `shot-manifest.json` | `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-delivery-qa` |
 
@@ -139,7 +141,7 @@ Every script runs locally with Python 3 stdlib (plus FFmpeg/ffprobe for video in
 | **`check_export.py`** · `check_export` | Pre-release export gate verifying display orientation (rotation + SAR), required audio, UTF-8 SRT timing, and PySceneDetect hard-cut diff | `python3 scripts/check_export.py examples/last-letter/media/last-letter.mp4 --layout portrait --require-audio --srt skills/dramake/assets/examples/last-letter/last-letter.en.srt --scene-list skills/dramake/assets/examples/last-letter/scenes.csv --edit-timeline skills/dramake/assets/examples/last-letter/edit-timeline.csv` |
 | **`reference_frames.py`** · `reference_frames` | Generates paged, per-cell timecoded 12-frame review sheets through the final frame and extracts exact decoded tail frames | `python3 scripts/reference_frames.py sheets skills/dramake/assets/examples/edit-handoff/reference.mp4 /tmp/review.jpg` |
 | **`animatic_builder.py`** · `build_animatic_preview` | Builds a zero-CDN single-file offline HTML5 interactive beatboard with SVG framing/camera arrows, synced dialogues, Hook-3s score, cliffhanger check, pacing curve heatmap, and cast share | `python3 scripts/animatic_builder.py output/shot-manifest.json --dialogues output/dialogues.v1.json --output /tmp/animatic.html` |
-| **`budget_router.py`** · `optimize_episode_budget` | Tier-routes 10–80 shot episodes across Seedance 2.6/Flash, Wan 3.0, Kling 4.5, MiniMax H3, and local stock using user-configurable reference rates (`--rates`), auto-splits over-limit shots to exact sums, and exports ClipForge/MuxGate/NodeReel bundles | `python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --output-bundle-dir /tmp/budget-bundle` |
+| **`budget_router.py`** · `optimize_episode_budget` | Tier-routes 10–80 shot episodes across Seedance 2.6/Flash, MAGI-2/2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, Wan 3.0, Kling 4.5, MiniMax H3, LTX-2, and local stock using user-configurable reference rates (`--rates`), blocks retired Sora IDs, auto-splits over-limit shots to exact sums, and exports ClipForge/MuxGate/NodeReel bundles with official Model IDs | `python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --output-bundle-dir /tmp/budget-bundle` |
 
 ## How It Differs from Similar Tools
 
@@ -175,13 +177,13 @@ Always verify live duration limits, reference caps, native audio switches, resol
 
 | Model family | Best starting role | Key constraints & watch-outs |
 |---|---|---|
-| **Wan 3 / 3.0 Prime** | 20–30s multi-beat narrative blocks, R2V multi-speaker native dialogue, 720p/1080p economy & balanced runs | R2V vs first/last-frame exclusivity; input video consumes 30s budget; inspect late-block drift |
-| **Seedance 2.5** | High-value 15–30s multimodal dialogue, voice-reference continuity, and surgical `edit`/`extend` repairs | Assign one duty per reference to prevent overload; suppress non-diegetic BGM |
-| **Seedance 2.0 / Fast** | 4–15s balanced transitions/dialogue (`2.0`) and low-cost previews/alternates (`2.0 Fast`) | More external seams in long films; never waive final QA on Fast takes |
-| **MiniMax H3 / H3 Max** | 4–15s high-motion hero inserts, impact peaks, selective up-to-2K shots, and tight first/last-frame bridges | Concentrate on hero moments instead of ordinary coverage |
-| **Kling 3 Omni** | 5–15s element binding, internally choreographed multi-shot clips, and keyframe bridges | Live aggregator schemas vary; limit sub-shot load and verify internal cuts |
-| **LTX-2.5 (Self-Hosted)** | Local first-frame audiovisual I2V trial (LTX-2.x Community License) | Run a single-shot A/B trial and log VRAM, latency, and speaker/mouth lock before batching |
-| **KittenTTS 2 Mini (CPU)** | Zero-cloud CPU narration trials across 16 languages (French, German, Japanese, etc.) | Use int4 weights on an isolated narration stem; pick a separate model for Mandarin |
+| **Seedance 2.6 / Flash** | Flagship 4–30s multimodal dialogue (`doubao-seedance-2-6-261215`) and fast rehearsal/B-roll (`doubao-seedance-2-6-flash-261215`) | Single-duty references (up to 30 img / 10 vid / 10 aud); use `adaptive` in frame modes; suppress random BGM |
+| **MAGI-2 / MAGI-2.5** | 4–30s native 1080p 25fps multi-cut scenes (`[0-4s] ...`); MAGI-2.5 adds 70 refs (50/10/10) + `video_edit`/`video_extend` | MAGI-2 caps combined refs at 20 (44.1kHz stereo); conform 25fps explicitly when intercutting with 24fps |
+| **Meta Muse Video 2** | High-value 4–30s dialogue acting (`meta/muse-video-2`), quoted-timecode speech, 20 images & `continue-video` | **Native 720p 24fps only** (external upscale required for 1080p/4K); `$0.08/s` configurable reference tier |
+| **Veo 3.1 / Vidu Q3** | Veo 3.1 (`google/veo-3.1`) cinematic hero shots & keyframes; Vidu Q3 (`vidu/vidu-q3`) 1–16s multi-image cast lock (`zh`/`en`/`ja`) | Veo 3.1 enforces strict discrete **4 / 6 / 8s** slots; Vidu Q3 splits >16s scenes with carried exit state |
+| **Wan 3.0 / Kling 4.5 / MiniMax H3** | Wan 3.0 (`wan3.0-video`) 5–30s R2V long blocks; Kling 4.5 10–45s extended action; MiniMax H3 2–15s contact inserts | Wan R2V vs frame-lock exclusivity (30s input+output cap); MiniMax H3 4s standard minimum |
+| **LTX-2 (Open Weights DiT)** | Local/low-cost single-pass 4K 50fps audiovisual DiT (`fal-ai/ltx-2/text-to-video/fast`, ComfyUI-friendly) | `$0.00/s` local default (override via `--rates` for cloud); benchmark VRAM & lip-sync on one shot before batching |
+| **Retired Guard: OpenAI Sora** | `sora` / `sora-2` / `sora-2-pro` (OpenAI Sora API shut down 2026-09-24) | Blocked automatically by validator & budget router with active replacements (`seedance-2.6`, `muse-video-2`, `magi-2`, `magi-2.5`, `veo-3.1`) |
 
 Starter non-secret model cards: [`model-card.wan3.example.yaml`](skills/dramake/assets/templates/model-card.wan3.example.yaml) · [`model-card.seedance25.example.yaml`](skills/dramake/assets/templates/model-card.seedance25.example.yaml).
 
@@ -225,7 +227,7 @@ All **6 Production Packs** (plus the [30-Second Quick-Try Pack](examples/quick-t
 | Entry | Purpose |
 |---|---|
 | [English Skill](skills/dramake/SKILL.en.md) · [中文主 Skill](skills/dramake/SKILL.md) | Full workflow, 10 iron rules, and trigger spec |
-| [Evaluation & Deterministic Verification](docs/evaluation.md) · [中文评测说明](docs/evaluation.zh-CN.md) | 8 offline-blocked short-drama failure modes, 32 structured evals (127 expectations) & zero fabricated scores |
+| [Evaluation & Deterministic Verification](docs/evaluation.md) · [中文评测说明](docs/evaluation.zh-CN.md) | 8 offline-blocked short-drama failure modes, 34 structured evals (135 expectations) & zero fabricated scores |
 | [`dramake-mcp` Server Guide](mcp/README.md) · [`mcp/server.json`](mcp/server.json) | Zero-dependency Python 3 stdio MCP server & client setup |
 | [Directing, camera & pacing](skills/dramake/references/en/directing-camera-and-pacing.md) | Directorial intention, camera contracts, internal cuts & pacing curves |
 | [Comedy & animated performance](skills/dramake/references/en/comedy-and-animated-performance.md) | Macro reversal, muted gag legibility, reaction holds & hybrid acting |
@@ -235,7 +237,7 @@ All **6 Production Packs** (plus the [30-Second Quick-Try Pack](examples/quick-t
 | [Physics & failure modes](skills/dramake/references/en/physics-and-failure-modes.md) · [QA & repair](skills/dramake/references/en/qa-and-repair.md) | Contact physics, motion vectors, blind candidate scoring & minimal repair |
 | [Job recovery](skills/dramake/references/en/production-operations-and-recovery.md) · [Editing & release](skills/dramake/references/en/editing-delivery-and-release.md) | Idempotency keys, timeout recovery, editable delivery & export preflight |
 | [MCP bridges & `shot-manifest.json`](skills/dramake/references/en/mcp-bridges.md) | `dramake-mcp`, `clipforge-mcp`, `hotclip-mcp`, `ffmpeg-skill` configs & v1.0 schema |
-| [Tested observations](benchmarks/tested-observations.en.md) · [Validation report](evals/benchmark-report.en.md) | Dated observations, 32 eval cases & evidence boundaries |
+| [Tested observations](benchmarks/tested-observations.en.md) · [Validation report](evals/benchmark-report.en.md) | Dated observations, 34 eval cases & evidence boundaries |
 
 <details>
 <summary><strong>Local validation commands (matches GitHub Actions CI)</strong></summary>

@@ -1,12 +1,12 @@
 # Dramake
 
-> Dramake (`xixihhhh/ai-short-drama-skill`, v1.5.0) is an open-source (MIT), provider-neutral, director-level AI short drama and short film production Agent Skill pack for Claude Code, OpenAI Codex, Cursor, OpenClaw, and WorkBuddy. It checks declared story facts offline, builds playable zero-CDN HTML5 animatic beatboards, tier-routes multi-model episode budgets with user-configurable reference rates, and assembles rough-cut prototypes from existing footage. New shots require the user’s own models or provider account. Review the final picture and sound separately. Part of the Open AI Video Suite alongside ClipForge and HotClip.
+> Dramake (`xixihhhh/ai-short-drama-skill`, v1.6.0) is an open-source (MIT), provider-neutral, director-level AI short drama and short film production Agent Skill pack for Claude Code, OpenAI Codex, Cursor, OpenClaw, and WorkBuddy. It checks declared story facts offline, compiles timed storyboards across 11 late-2026 video models (with retired Sora API interception), builds playable zero-CDN HTML5 animatic beatboards, tier-routes multi-model episode budgets with user-configurable reference rates, and assembles rough-cut prototypes from existing footage. New shots require the user’s own models or provider account. Review the final picture and sound separately. Part of the Open AI Video Suite alongside ClipForge and HotClip.
 
 ## Links
 
 - [Interactive animatic beatboard lab, no install](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html)
 - [Two-episode continuity lab, no install](https://xixihhhh.github.io/ai-short-drama-skill/continuity-lab.html)
-- [Five timed model storyboard presets](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/model-storyboards.md)
+- [Eleven late-2026 timed model storyboard presets & Sora guard](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/model-storyboards.md)
 - [Review and apply continuity_patch](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch)
 - [Website (English)](https://xixihhhh.github.io/ai-short-drama-skill/)
 - [官网 (简体中文)](https://xixihhhh.github.io/ai-short-drama-skill/zh.html)
@@ -31,28 +31,31 @@
 - OpenClaw / ClawHub: `.clawhub/manifest.json` (`id: "xixihhhh/dramake"`)
 - Offline Archive: `dist/dramake.skill` (< 300 KB deterministic zip)
 
-## Modular 10-Skill Pack (All Standalone)
+## Modular 12-Skill Pack (All Standalone)
 
-1. `dramake` — Complete Chinese-default director pipeline with 24 bilingual references, 18 templates, and offline Python/FFmpeg scripts
+1. `dramake` — Complete Chinese-default director pipeline with 24 bilingual references, 11-model storyboard templates, 18 CSV/Markdown templates, and offline Python/FFmpeg scripts
 2. `dramake-en` — Standalone English-default entrypoint for the full Dramake pipeline
 3. `dramake-novel-adapt` — Novel/IP/outline to eight-point story contract, hooks, and `story-memory.csv`
 4. `dramake-character-bible` — Character, recurring-prop (`prop_id`/`state_id`/`text_plate_id`), voice bibles, and single-authority reference graph
 5. `dramake-storyboard` — Spatial blocking (`spatial-plan.csv`), dual-timescale `block-manifest.csv`, `shot-plan.csv`, and fixed-order prompt compiler
 6. `dramake-wan3` — Wan 3.0 / 3.0 Prime 20–30s long-block & R2V multi-speaker dialogue routing
-7. `dramake-seedance25` — Seedance 2.5 multimodal ref, 15–30s sync-audio dialogue & surgical `edit`/`extend` routing
+7. `dramake-seedance25` — Seedance 2.5 / 2.6 multimodal ref, 15–30s sync-audio dialogue & surgical `edit`/`extend` routing
 8. `dramake-minimax-h3` — MiniMax H3 / H3 Max 4–15s hero inserts, impact peaks & strict first/last-frame bridges
-9. `dramake-anti-slop-review` — Four-gate QA (narrative, identity/medium, physics/continuity, muted comedy & audio) + `--clean-deliverable` gate
-10. `dramake-delivery-qa` — `--delivery` validation, rough-cut bundle, phone-frame review, EDL/Jianying, export preflight, and MCP handoff
+9. `dramake-magi2` — Sand.ai MAGI-2 (482B MoE, 20 combined refs) & MAGI-2.5 (70 refs, `video_edit`/`video_extend`) 1080p 25fps multi-cut audiovisual routing
+10. `dramake-muse2` — Meta Muse Video 2 4–30s dialogue directing, quoted timecodes, voice timbre, 20 reference images, `continue-video`, and native 720p upscale workflow
+11. `dramake-anti-slop-review` — Four-gate QA (narrative, identity/medium, physics/continuity, muted comedy & audio) + `--clean-deliverable` gate
+12. `dramake-delivery-qa` — `--delivery` validation, rough-cut bundle, phone-frame review, EDL/Jianying, export preflight, and MCP handoff
 
 ## Zero-API Offline Toolchain (Python 3 stdlib + FFmpeg)
 
 - `python3 scripts/render_roughcut.py --timeline examples/quick-try/edit-timeline.csv --out-dir /tmp/dramake-try` — renders `roughcut.mp4`, zero-CDN phone-frame `storyboard.html` (with 9:16 Douyin/TikTok/Reels/Shorts safe zones and one-click Agent revision prompt copy), `edit.edl`, `jianying/`, `shot-manifest.json` (`schema_version: "1.0"`) and `dialogues.v1.json`.
 - `python3 scripts/init_project.py my-drama --scope pack --lang en --clean-deliverable` — scaffolds templates and isolates `deliverables/` from `qa/`.
 - `python3 scripts/estimate_cost.py skills/dramake/assets/templates/cost-plan.csv` — pre-spend request & cost cap audit.
+- `python3 scripts/validate_plan.py --model-shots skills/dramake/assets/examples/model-shots.json --report-json -` — validates all 11 late-2026 presets (`Seedance 2.6/Flash`, `MAGI-2/2.5`, `Meta Muse Video 2`, `Veo 3.1`, `Vidu Q3`, `LTX-2`, `Wan 3.0`, `Kling 4.5`, `MiniMax H3`) and intercepts retired OpenAI Sora IDs (`sora`/`sora-2`/`sora-2-pro`, shut down 2026-09-24).
 - `python3 scripts/validate_plan.py --delivery ...` — cross-file validator across 13 CSV templates plus local media duration, speed/dissolve math, accepted ranges, and `output_sha256` verification.
 - `python3 scripts/check_export.py ...` — display orientation (rotation + SAR), required audio, UTF-8 SRT bounds, and PySceneDetect hard-cut parity.
 - `python3 scripts/animatic_builder.py shot-manifest.json --dialogues dialogues.v1.json --output animatic.html` — builds a zero-CDN single-file offline HTML5 interactive animatic beatboard with SVG framing/camera arrows, synced dialogues, Hook-3s score, cliffhanger check, pacing curve heatmap, cast share, and continuity status.
-- `python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --output-bundle-dir /tmp/dramake-budget` — tier-routes 10–80 shot episodes across Seedance 2.6 / Flash, Wan 3.0, Kling 4.5, MiniMax H3, and local static/stock using user-configurable reference rates (`--rates`), auto-splits over-limit shots into exact sums, and exports ClipForge / MuxGate / NodeReel production manifests.
+- `python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --output-bundle-dir /tmp/dramake-budget` — tier-routes 10–80 shot episodes across the late-2026 11-model lineup + local static/stock using user-configurable reference rates (`--rates`), blocks retired Sora IDs, auto-splits over-limit shots into exact sums, and exports ClipForge / MuxGate / NodeReel production manifests with official Model IDs.
 - `python3 scripts/reference_frames.py sheets|tail ...` — paged 12-frame timecoded contact sheets through the final frame and exact decoded tail extraction.
 
 ## Open AI Video Suite & Unified `shot-manifest.json` v1.0

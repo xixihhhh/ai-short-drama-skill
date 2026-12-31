@@ -4,7 +4,7 @@ description: Design dual-timescale AI video block manifests, motivated shot plan
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.5.0
+  version: 1.6.0
   category: video-production
   tags: ai-video, storyboard, blocking, shot-plan, continuity, prompt-compiler, short-drama
 ---
@@ -25,9 +25,10 @@ Bridge approved scripts and canon bibles into executable, continuity-checked blo
 For each shot write the opening state, subject, motivated camera move, timed actions, speaker and sound cues, then the closing state. Split overlong shots into balanced lengths. Hand the last pose and prop ownership to the next shot.
 
 - Seedance 2.6 / Flash, 4–30s. Assign image, motion and voice references separate roles. In frame modes let the opening frame set the ratio.
-- Wan 3.0, 5–30s. Keep HTTPS references separate from first/last-frame controls. Input video and output together must fit 30s.
-- Kling 4.5, 10–45s. In dual-keyframe mode give both poses and the path connecting them.
-- MiniMax H3, 2–15s in 16:9 or 9:16. Synchronize action and native sound. For a 2–3s insert plan at least 4s on standard H3 and trim the hold.
+- MAGI-2 / MAGI-2.5, 4–30s native 1080p 25fps with time-interval cuts (`[0-4s] ...`). MAGI-2 caps combined refs at 20; MAGI-2.5 supports 70 refs (50 img / 10 vid / 10 aud) plus `video_edit`/`video_extend`.
+- Meta Muse Video 2, 4–30s native **720p 24fps** (external upscale needed for 1080p/4K), 6 aspect ratios, quoted+timecode dialogue, up to 20 images, `continue-video`.
+- Veo 3.1, strict **4/6/8s discrete** cinematic slots; Vidu Q3, 1–16s multi-image character lock (zh/en/ja); LTX-2, 2–20s 4K 50fps open-source DiT.
+- Wan 3.0, 5–30s; Kling 4.5, 10–45s; MiniMax H3, 2–15s (4s standard minimum). Retired OpenAI Sora API models (`sora`/`sora-2`/`sora-2-pro`, shut down 2026-09-24) are blocked automatically.
 
 These are planning presets. Verify the active endpoint before generating. The full pack includes [executable storyboard examples](https://github.com/xixihhhh/ai-short-drama-skill/blob/main/skills/dramake/references/en/model-storyboards.md).
 
@@ -88,7 +89,7 @@ python3 scripts/validate_plan.py \
 
 ## Full Suite & Next Sub-Skills
 
-- Next in pipeline: `dramake-wan3`, `dramake-seedance25`, or `dramake-minimax-h3` (routing) -> `dramake-anti-slop-review` (QA).
+- Next in pipeline: `dramake-magi2`, `dramake-muse2`, `dramake-wan3`, `dramake-seedance25`, or `dramake-minimax-h3` (routing) -> `dramake-anti-slop-review` (QA).
 - Install the full Dramake pack (24 reference guides + 18 templates + offline validators):
   `npx skills add xixihhhh/ai-short-drama-skill --skill dramake-en`
 - Reference docs on GitHub:

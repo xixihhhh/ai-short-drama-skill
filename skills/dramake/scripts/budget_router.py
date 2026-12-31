@@ -35,11 +35,53 @@ PRICING_DISCLAIMER_ZH = (
 DEFAULT_CURRENCY = "USD"
 VALID_STRATEGIES = ("quality", "balanced", "economy")
 
+# Deprecated models intercepted across baseline, shot preferences, and custom rate files.
+DEPRECATED_MODELS: dict[str, dict[str, Any]] = {
+    "sora": {
+        "name": "OpenAI Sora",
+        "retired_on": "2026-09-24",
+        "alternatives": ["seedance-2.6", "muse-video-2", "magi-2", "magi-2.5", "veo-3.1"],
+    },
+    "sora-2": {
+        "name": "OpenAI Sora 2",
+        "retired_on": "2026-09-24",
+        "alternatives": ["seedance-2.6", "muse-video-2", "magi-2", "magi-2.5", "veo-3.1"],
+    },
+    "sora-2-pro": {
+        "name": "OpenAI Sora 2 Pro",
+        "retired_on": "2026-09-24",
+        "alternatives": ["seedance-2.6", "muse-video-2", "magi-2", "magi-2.5", "veo-3.1"],
+    },
+}
+
+MODEL_ALIASES: dict[str, str] = {
+    "meta-muse-video-2": "muse-video-2",
+    "muse-2": "muse-video-2",
+    "openai-sora": "sora",
+    "openai-sora-2": "sora-2",
+    "openai-sora-2-pro": "sora-2-pro",
+    "doubao-seedance-2-6-261215": "seedance-2.6",
+    "doubao-seedance-2-6-flash-261215": "seedance-2.6-flash",
+    "wan3.0-video": "wan-3.0",
+    "kling-v4-5": "kling-4.5",
+    "minimax/video-h3": "minimax-h3",
+    "sand-ai/magi-2/text-to-video": "magi-2",
+    "sand-ai/magi-2.5/text-to-video": "magi-2.5",
+    "meta/muse-video-2": "muse-video-2",
+    "google/veo-3.1": "veo-3.1",
+    "vidu/vidu-q3": "vidu-q3",
+    "fal-ai/ltx-2/text-to-video/fast": "ltx-2",
+    "local/static-stock": "local-static-stock",
+}
+
 # Configurable reference catalog aligned with skills/dramake/assets/templates/storyboard-profiles.json
 DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "seedance-2.6": {
         "name": "Seedance 2.6",
+        "lifecycle": "active",
+        "official_model_id": "doubao-seedance-2-6-261215",
         "tier": "flagship",
+        "native_resolution": "1080p",
         "min_duration_s": 4.0,
         "generate_min_s": 4.0,
         "max_duration_s": 30.0,
@@ -47,23 +89,106 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "retry_factor": 1.25,
         "native_audio": True,
         "best_for": ["hero_dialogue_closeup", "narrative_medium"],
-        "fallbacks": ["seedance-2.6-flash", "wan-3.0"],
+        "fallbacks": ["muse-video-2", "seedance-2.6-flash", "wan-3.0"],
     },
     "seedance-2.6-flash": {
         "name": "Seedance 2.6 Flash",
-        "tier": "balanced",
+        "lifecycle": "active",
+        "official_model_id": "doubao-seedance-2-6-flash-261215",
+        "tier": "balanced-fast",
+        "native_resolution": "1080p",
         "min_duration_s": 4.0,
         "generate_min_s": 4.0,
         "max_duration_s": 30.0,
         "unit_price_per_s": 0.05,
         "retry_factor": 1.2,
         "native_audio": True,
+        "best_for": ["transition_broll", "narrative_medium"],
+        "fallbacks": ["wan-3.0", "muse-video-2"],
+    },
+    "magi-2": {
+        "name": "MAGI-2",
+        "lifecycle": "active",
+        "official_model_id": "sand-ai/magi-2/text-to-video",
+        "tier": "flagship-moe",
+        "native_resolution": "1080p",
+        "min_duration_s": 4.0,
+        "generate_min_s": 4.0,
+        "max_duration_s": 30.0,
+        "unit_price_per_s": 0.13,
+        "retry_factor": 1.25,
+        "native_audio": True,
+        "best_for": ["complex_action", "narrative_medium", "hero_dialogue_closeup"],
+        "fallbacks": ["magi-2.5", "seedance-2.6", "muse-video-2"],
+    },
+    "magi-2.5": {
+        "name": "MAGI-2.5",
+        "lifecycle": "active",
+        "official_model_id": "sand-ai/magi-2.5/text-to-video",
+        "tier": "flagship-hosted",
+        "native_resolution": "1080p",
+        "min_duration_s": 4.0,
+        "generate_min_s": 4.0,
+        "max_duration_s": 30.0,
+        "unit_price_per_s": 0.15,
+        "retry_factor": 1.2,
+        "native_audio": True,
+        "best_for": ["hero_dialogue_closeup", "complex_action", "narrative_medium"],
+        "fallbacks": ["magi-2", "seedance-2.6", "kling-4.5"],
+    },
+    "muse-video-2": {
+        "name": "Meta Muse Video 2",
+        "lifecycle": "active",
+        "official_model_id": "meta/muse-video-2",
+        "tier": "dialogue-value",
+        "native_resolution": "720p",
+        "resolution_note": "Native 720p 24fps; external post upscaling required if delivering 1080p/4K.",
+        "min_duration_s": 4.0,
+        "generate_min_s": 4.0,
+        "max_duration_s": 30.0,
+        "unit_price_per_s": 0.08,
+        "retry_factor": 1.2,
+        "native_audio": True,
         "best_for": ["hero_dialogue_closeup", "narrative_medium"],
-        "fallbacks": ["wan-3.0", "seedance-2.6"],
+        "fallbacks": ["seedance-2.6-flash", "vidu-q3", "wan-3.0"],
+    },
+    "veo-3.1": {
+        "name": "Veo 3.1",
+        "lifecycle": "active",
+        "official_model_id": "google/veo-3.1",
+        "tier": "cinema-flagship",
+        "native_resolution": "1080p",
+        "min_duration_s": 4.0,
+        "generate_min_s": 4.0,
+        "max_duration_s": 8.0,
+        "allowed_durations_s": [4, 6, 8],
+        "unit_price_per_s": 0.14,
+        "retry_factor": 1.2,
+        "native_audio": True,
+        "best_for": ["hero_dialogue_closeup", "complex_action"],
+        "fallbacks": ["seedance-2.6", "magi-2", "minimax-h3"],
+    },
+    "vidu-q3": {
+        "name": "Vidu Q3",
+        "lifecycle": "active",
+        "official_model_id": "vidu/vidu-q3",
+        "tier": "character-lock",
+        "native_resolution": "1080p",
+        "min_duration_s": 1.0,
+        "generate_min_s": 1.0,
+        "max_duration_s": 16.0,
+        "unit_price_per_s": 0.07,
+        "retry_factor": 1.2,
+        "native_audio": True,
+        "best_for": ["hero_dialogue_closeup", "narrative_medium"],
+        "fallbacks": ["muse-video-2", "seedance-2.6-flash", "wan-3.0"],
     },
     "wan-3.0": {
         "name": "Wan 3.0",
+        "lifecycle": "active",
+        "official_model_id": "wan3.0-video",
         "tier": "value",
+        "native_resolution": "1080p",
         "min_duration_s": 5.0,
         "generate_min_s": 5.0,
         "max_duration_s": 30.0,
@@ -71,11 +196,14 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "retry_factor": 1.2,
         "native_audio": True,
         "best_for": ["narrative_medium", "transition_broll"],
-        "fallbacks": ["seedance-2.6-flash"],
+        "fallbacks": ["seedance-2.6-flash", "ltx-2"],
     },
     "kling-4.5": {
         "name": "Kling 4.5",
+        "lifecycle": "active",
+        "official_model_id": "kling-v4-5",
         "tier": "action-flagship",
+        "native_resolution": "1080p",
         "min_duration_s": 10.0,
         "generate_min_s": 10.0,
         "max_duration_s": 45.0,
@@ -83,11 +211,14 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "retry_factor": 1.3,
         "native_audio": True,
         "best_for": ["complex_action"],
-        "fallbacks": ["minimax-h3", "wan-3.0"],
+        "fallbacks": ["magi-2", "minimax-h3", "wan-3.0"],
     },
     "minimax-h3": {
         "name": "MiniMax H3",
+        "lifecycle": "active",
+        "official_model_id": "minimax/video-h3",
         "tier": "hero-insert",
+        "native_resolution": "1080p",
         "min_duration_s": 2.0,
         "generate_min_s": 4.0,
         "max_duration_s": 15.0,
@@ -97,9 +228,28 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "best_for": ["complex_action", "static_insert"],
         "fallbacks": ["seedance-2.6-flash", "wan-3.0"],
     },
+    "ltx-2": {
+        "name": "LTX-2 (Open Weights / Local)",
+        "lifecycle": "active",
+        "official_model_id": "fal-ai/ltx-2/text-to-video/fast",
+        "tier": "open-local",
+        "native_resolution": "4k",
+        "pricing_note": "Local ComfyUI/open-weights default $0.00/s (override via --rates for cloud endpoints, e.g. ~$0.02/s).",
+        "min_duration_s": 2.0,
+        "generate_min_s": 2.0,
+        "max_duration_s": 20.0,
+        "unit_price_per_s": 0.0,
+        "retry_factor": 1.15,
+        "native_audio": True,
+        "best_for": ["narrative_medium", "transition_broll", "complex_action"],
+        "fallbacks": ["wan-3.0", "muse-video-2"],
+    },
     "local-static-stock": {
         "name": "Local Static / Stock Library",
+        "lifecycle": "active",
+        "official_model_id": "local/static-stock",
         "tier": "local-zero-api",
+        "native_resolution": "source",
         "min_duration_s": 0.5,
         "generate_min_s": 0.5,
         "max_duration_s": 60.0,
@@ -107,7 +257,7 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "retry_factor": 1.0,
         "native_audio": False,
         "best_for": ["static_insert", "transition_broll"],
-        "fallbacks": ["wan-3.0"],
+        "fallbacks": ["ltx-2", "wan-3.0"],
     },
 }
 
@@ -139,6 +289,26 @@ HERO_KEYWORDS = (
     "whisper", "confess", "emotional", "recognition", "reaction", "lip-sync", "speaking",
     "特写", "口播", "情绪", "泪", "眼神", "独白", "质问", "反转", "高潮",
 )
+MULTI_REF_KEYWORDS = (
+    "multi-ref", "video_edit", "video_extend", "relight", "repaint", "重绘", "多参考", "多人长镜",
+)
+
+
+def _normalize_model_key(raw: str) -> str:
+    key = str(raw).strip().lower().replace(" ", "-")
+    return MODEL_ALIASES.get(key, key)
+
+
+def _check_not_deprecated(raw: str, context: str) -> str:
+    norm = _normalize_model_key(raw)
+    if norm in DEPRECATED_MODELS:
+        dep = DEPRECATED_MODELS[norm]
+        alts = ", ".join(dep["alternatives"])
+        raise ValueError(
+            f"Deprecated model {raw!r} in {context}: {dep['name']} (OpenAI Sora API) was retired on "
+            f"{dep['retired_on']}. Switch to an active model such as {alts}."
+        )
+    return norm
 
 
 def _money(value: float | Decimal) -> float:
@@ -182,7 +352,7 @@ def load_rates(rates_path: Path | None) -> tuple[dict[str, dict[str, Any]], str,
     for key, val in model_overrides.items():
         if key in {"currency", "rates_label", "pricing_disclaimer", "schema", "as_of"}:
             continue
-        norm_key = str(key).strip().lower().replace(" ", "-")
+        norm_key = _check_not_deprecated(key, "custom rates")
         if norm_key not in catalog:
             raise ValueError(f"Unknown model key in custom rates: {key!r}")
         entry = catalog[norm_key]
@@ -225,6 +395,9 @@ def _load_episode_shots(input_path: Path) -> tuple[dict[str, Any], list[dict[str
         cursor = 0.0
         for idx, row in enumerate(rows, 1):
             sid = (row.get("shot_id") or row.get("event_id") or f"S{idx:02d}").strip()
+            pref_model = (row.get("model") or row.get("selected_route") or "").strip()
+            if pref_model:
+                _check_not_deprecated(pref_model, f"shot {sid}")
             start_s = _safe_float(row.get("timeline_in_s") or row.get("start_s"), cursor)
             end_s = _safe_float(row.get("timeline_out_s") or row.get("end_s"), 0.0)
             dur = _safe_float(row.get("duration_s"), end_s - start_s if end_s > start_s else 3.0)
@@ -250,6 +423,8 @@ def _load_episode_shots(input_path: Path) -> tuple[dict[str, Any], list[dict[str
                 "has_dialogue": bool((row.get("speaker_binding") or "").strip() or (":" in (row.get("dialogue_or_sound") or ""))),
                 "has_contact": bool((row.get("impact_role") or "").strip().lower() in {"peak", "collision", "impact", "climax"}),
                 "has_text_plate": bool((row.get("text_plate_ids") or "").strip()),
+                "reference_count": 0,
+                "preferred_model": _normalize_model_key(pref_model) if pref_model else "",
                 "duration_s": round(dur, 6),
                 "timeline_in_s": round(tl_in, 6),
                 "timeline_out_s": round(tl_out, 6),
@@ -276,6 +451,8 @@ def _load_episode_shots(input_path: Path) -> tuple[dict[str, Any], list[dict[str
         if not isinstance(raw, dict):
             continue
         sid = str(raw.get("id") or raw.get("shot_id") or f"S{idx:02d}").strip()
+        pref_raw = str(raw.get("model") or raw.get("model_route") or "").strip()
+        pref_norm = _check_not_deprecated(pref_raw, f"shot {sid}") if pref_raw else ""
         dur = _safe_float(raw.get("duration_s"), 0.0)
         tl_in = _safe_float(raw.get("timeline_in_s"), cursor)
         tl_out = _safe_float(raw.get("timeline_out_s"), tl_in + dur if dur > 0 else tl_in + 3.0)
@@ -294,6 +471,8 @@ def _load_episode_shots(input_path: Path) -> tuple[dict[str, Any], list[dict[str
             for x in (raw.get("prompt"), raw.get("subject"), raw.get("camera"), beat_text)
             if x and str(x).strip()
         )
+        refs = raw.get("references") if isinstance(raw.get("references"), list) else []
+        ref_count = int(raw.get("reference_count") or len(refs))
         shots.append({
             "id": sid,
             "title": str(raw.get("title") or raw.get("subject") or sid).strip(),
@@ -303,7 +482,9 @@ def _load_episode_shots(input_path: Path) -> tuple[dict[str, Any], list[dict[str
             "impact_role": str(raw.get("impact_role") or "").strip(),
             "has_dialogue": bool(raw.get("subtitles") or raw.get("dialogue") or beat_dialogue or raw.get("native_audio")),
             "has_contact": bool(raw.get("physical_contact") or raw.get("complex_action")),
-            "preferred_model": str(raw.get("model") or "").strip().lower().replace(" ", "-"),
+            "reference_count": ref_count,
+            "mode": str(raw.get("mode") or "").strip().lower(),
+            "preferred_model": pref_norm,
             "duration_s": round(dur, 6),
             "timeline_in_s": round(tl_in, 6),
             "timeline_out_s": round(tl_out, 6),
@@ -368,35 +549,62 @@ def classify_shot(shot: dict[str, Any], index: int, total: int) -> tuple[str, st
     return "narrative_medium", "default mid-tier narrative coverage"
 
 
+def _is_heavy_multiref_or_edit(shot: dict[str, Any]) -> bool:
+    if int(shot.get("reference_count") or 0) > 20:
+        return True
+    if shot.get("mode") in {"video_edit", "video_extend"}:
+        return True
+    blob = f"{shot.get('title', '')} {shot.get('prompt', '')}".lower()
+    return any(kw in blob for kw in MULTI_REF_KEYWORDS)
+
+
 def _select_model(
     shot_type: str,
     duration_s: float,
     strategy: str,
     is_anchor_beat: bool,
+    shot: dict[str, Any] | None = None,
 ) -> tuple[str, int, str]:
     """Return (model_key, candidates, routing_reason)."""
+    shot_info = shot or {}
+    heavy_edit = _is_heavy_multiref_or_edit(shot_info)
+
     if strategy == "quality":
         if shot_type == "hero_dialogue_closeup":
-            return "seedance-2.6", (2 if is_anchor_beat else 1), "quality: flagship multimodal dialogue & micro-expression lock"
+            if heavy_edit or duration_s >= 16.0:
+                return "magi-2.5", 2, "quality: long/multi-ref flagship performance routed to MAGI-2.5 (70 refs, 1080p 25fps)"
+            if duration_s in (4.0, 6.0, 8.0) and not is_anchor_beat:
+                return "veo-3.1", 1, "quality: discrete 4/6/8s cinema-grade dialogue close-up on Veo 3.1"
+            if is_anchor_beat:
+                return "seedance-2.6", 2, "quality: hook/climax multimodal dialogue lock on Seedance 2.6"
+            return "seedance-2.6", 1, "quality: flagship multimodal dialogue & micro-expression lock on Seedance 2.6"
         if shot_type == "complex_action":
-            if duration_s <= 15.0:
-                return "minimax-h3", 2, "quality: high-motion contact peak routed to MiniMax H3"
-            return "kling-4.5", 2, "quality: extended momentum trajectory routed to Kling 4.5"
+            if duration_s > 30.0:
+                return "kling-4.5", 2, "quality: extended >30s momentum trajectory routed to Kling 4.5"
+            if heavy_edit or duration_s >= 12.0:
+                return "magi-2.5", 2, "quality: high-complexity multi-ref action scene routed to MAGI-2.5"
+            if duration_s in (4.0, 6.0, 8.0):
+                return "veo-3.1", 2, "quality: cinematic 4/6/8s action peak on Veo 3.1"
+            return "magi-2", 2, "quality: 1080p 25fps stereo multi-cut action routed to MAGI-2"
         if shot_type == "narrative_medium":
-            return ("seedance-2.6", 1, "quality: anchor narrative block on Seedance 2.6") if is_anchor_beat else ("wan-3.0", 1, "quality: continuous mid-length narrative on Wan 3.0")
+            if heavy_edit or duration_s >= 15.0:
+                return "magi-2.5", 1, "quality: long multi-ref narrative sequence on MAGI-2.5"
+            return "magi-2", 1, "quality: 1080p 25fps multi-cut narrative staging on MAGI-2"
         if shot_type == "transition_broll":
-            return "wan-3.0", 1, "quality: generated atmospheric transition on Wan 3.0"
-        return "minimax-h3" if duration_s <= 8.0 and is_anchor_beat else "local-static-stock", 1, "quality: hero insert or local frozen plate"
+            if duration_s in (4.0, 6.0, 8.0):
+                return "veo-3.1", 1, "quality: cinematic 4/6/8s establishing b-roll on Veo 3.1"
+            return "magi-2", 1, "quality: high-fidelity atmospheric transition on MAGI-2"
+        return ("minimax-h3", 1, "quality: hero insert on MiniMax H3") if (duration_s <= 8.0 and is_anchor_beat) else (
+            "local-static-stock", 1, "quality: local frozen prop plate"
+        )
 
     if strategy == "economy":
         if shot_type == "hero_dialogue_closeup":
-            return ("seedance-2.6-flash", 1, "economy: fast dialogue/expression lock on Seedance 2.6 Flash")
+            return "muse-video-2", 1, "economy: high-value native dialogue & voice directing on Meta Muse Video 2 ($0.08/s ref, 720p native)"
         if shot_type == "complex_action":
-            if duration_s <= 6.0 and is_anchor_beat:
-                return "minimax-h3", 1, "economy: short hero action peak on MiniMax H3"
-            return "wan-3.0", 1, "economy: cost-capped action coverage on Wan 3.0"
+            return "ltx-2", 1, "economy: open-source single-pass 4K 50fps LTX-2 local/low-cost action coverage"
         if shot_type == "narrative_medium":
-            return "wan-3.0", 1, "economy: long-block value coverage on Wan 3.0"
+            return "ltx-2", 1, "economy: open-source single-pass LTX-2 local/low-cost narrative coverage"
         if shot_type == "transition_broll":
             return "local-static-stock", 1, "economy: stock/local ambient b-roll avoids API spend"
         return "local-static-stock", 1, "economy: local static insert / text plate at zero API cost"
@@ -405,18 +613,24 @@ def _select_model(
     if shot_type == "hero_dialogue_closeup":
         if is_anchor_beat:
             return "seedance-2.6", 2, "balanced: reserve flagship Seedance 2.6 for hook/climax hero close-up"
-        return "seedance-2.6-flash", 1, "balanced: routine emotional/dialogue close-up on Seedance 2.6 Flash"
+        if duration_s < 4.0:
+            return "vidu-q3", 1, "balanced: short (<4s) character-locked zh/en/ja dialogue on Vidu Q3"
+        return "muse-video-2", 1, "balanced: high-value dialogue acting routed to Meta Muse Video 2 ($0.08/s ref, 720p native)"
     if shot_type == "complex_action":
-        if duration_s <= 15.0:
-            return "minimax-h3", (2 if is_anchor_beat else 1), "balanced: crisp action insert on MiniMax H3"
-        return "kling-4.5", 1, "balanced: long continuous motion trajectory on Kling 4.5"
+        if duration_s > 30.0:
+            return "kling-4.5", 1, "balanced: extended continuous action (>30s) routed to Kling 4.5"
+        if duration_s >= 10.0:
+            return "magi-2", (2 if is_anchor_beat else 1), "balanced: complex big-scene action routed to MAGI-2 (1080p 25fps stereo)"
+        return "minimax-h3", (2 if is_anchor_beat else 1), "balanced: crisp short action insert on MiniMax H3"
     if shot_type == "narrative_medium":
+        if heavy_edit or duration_s >= 15.0:
+            return "magi-2", 1, "balanced: complex multi-beat scene routed to MAGI-2"
         if duration_s < 5.0:
-            return "seedance-2.6-flash", 1, "balanced: short narrative beat (<5s) fits Seedance 2.6 Flash min window"
+            return "seedance-2.6-flash", 1, "balanced: short narrative beat (<5s) fits Seedance 2.6 Flash"
         return "wan-3.0", 1, "balanced: steady narrative coverage on Wan 3.0"
     if shot_type == "transition_broll":
         if duration_s <= 4.0:
-            return "local-static-stock", 1, "balanced: short transition covered with local/stock footage"
+            return "seedance-2.6-flash", 1, "balanced: fast transition b-roll on Seedance 2.6 Flash"
         return "wan-3.0", 1, "balanced: longer atmospheric transition on Wan 3.0"
     return "local-static-stock", 1, "balanced: static prop/text insert handled locally without API spend"
 
@@ -442,6 +656,23 @@ def split_duration_exact(duration_s: float, max_duration_s: float) -> list[float
     return [round(ms / 1000.0, 3) for ms in pieces_ms]
 
 
+def _billable_gen_seconds(part_dur: float, spec: dict[str, Any]) -> tuple[float, str | None]:
+    allowed = spec.get("allowed_durations_s")
+    if allowed:
+        for slot in sorted(float(x) for x in allowed):
+            if slot >= part_dur - 1e-6:
+                if slot > part_dur + 1e-6:
+                    return slot, f"Generate {slot:g}s ({spec['name']} discrete slot) and trim to {part_dur:g}s in edit."
+                return slot, None
+        max_slot = float(max(allowed))
+        return max_slot, None
+
+    gen_s = max(part_dur, spec["generate_min_s"])
+    if gen_s > part_dur + 1e-6:
+        return gen_s, f"Generate {gen_s:g}s (model min) and trim to {part_dur:g}s in edit."
+    return gen_s, None
+
+
 def _single_model_baseline(
     shots: list[dict[str, Any]],
     model_key: str,
@@ -458,7 +689,7 @@ def _single_model_baseline(
     for sh in shots:
         parts = split_duration_exact(sh["duration_s"], spec["max_duration_s"])
         for part_s in parts:
-            gen_s = max(part_s, spec["generate_min_s"])
+            gen_s, _ = _billable_gen_seconds(part_s, spec)
             total_units += 1
             total_gen_s += gen_s
             unit_cost = rate * Decimal(str(gen_s))
@@ -467,6 +698,7 @@ def _single_model_baseline(
 
     return {
         "model": model_key,
+        "official_model_id": spec["official_model_id"],
         "model_name": spec["name"],
         "unit_price_per_s": spec["unit_price_per_s"],
         "execution_units": total_units,
@@ -488,7 +720,7 @@ def optimize_episode_budget(
         raise ValueError(f"Unsupported strategy {strategy!r}; choose from {', '.join(VALID_STRATEGIES)}")
 
     catalog, currency, rates_source, rates_label = load_rates(rates_path)
-    norm_baseline = baseline_model.strip().lower().replace(" ", "-")
+    norm_baseline = _check_not_deprecated(baseline_model, "baseline_model")
     if norm_baseline not in catalog:
         raise ValueError(f"Unknown baseline_model {baseline_model!r}")
 
@@ -516,7 +748,7 @@ def optimize_episode_budget(
     for idx, sh in enumerate(shots):
         shot_type, class_reason = classify_shot(sh, idx, total_shots)
         is_anchor = idx == 0 or idx == total_shots - 1 or (total_shots >= 8 and idx == int(total_shots * 0.75))
-        model_key, candidates, route_reason = _select_model(shot_type, sh["duration_s"], strategy, is_anchor)
+        model_key, candidates, route_reason = _select_model(shot_type, sh["duration_s"], strategy, is_anchor, sh)
         spec = catalog[model_key]
         rate = Decimal(str(spec["unit_price_per_s"]))
         retry = Decimal(str(spec["retry_factor"]))
@@ -534,11 +766,7 @@ def optimize_episode_budget(
             sub_out = round(sub_cursor + part_dur, 6)
             sub_cursor = sub_out
 
-            gen_s = max(part_dur, spec["generate_min_s"])
-            trim_warning = (
-                f"Generate {gen_s:g}s (model min) and trim to {part_dur:g}s in edit."
-                if gen_s > part_dur + 1e-6 else None
-            )
+            gen_s, trim_warning = _billable_gen_seconds(part_dur, spec)
             exp_reqs = float(Decimal(candidates) * retry)
             cap_reqs = max(candidates, math.ceil(exp_reqs * 1.25)) if spec["unit_price_per_s"] > 0 else 1
             unit_expected = rate * Decimal(str(gen_s)) * Decimal(candidates) * retry
@@ -568,6 +796,7 @@ def optimize_episode_budget(
                 "part_index": part_idx,
                 "part_count": len(parts),
                 "model": model_key,
+                "official_model_id": spec["official_model_id"],
                 "model_name": spec["name"],
                 "timeline_in_s": sub_in,
                 "timeline_out_s": sub_out,
@@ -581,6 +810,7 @@ def optimize_episode_budget(
                 "expected_cost": _money(unit_expected),
                 "cap_cost": _money(unit_cap),
                 "trim_warning": trim_warning,
+                "resolution_note": spec.get("resolution_note"),
                 "carry_exit_state_from": f"{sh['id']}.{part_idx - 1}" if part_idx > 1 else None,
                 "idempotency_key": idem_key,
                 "title": sh["title"],
@@ -598,6 +828,7 @@ def optimize_episode_budget(
             split_shots.append({
                 "shot_id": sh["id"],
                 "model": model_key,
+                "official_model_id": spec["official_model_id"],
                 "model_max_duration_s": spec["max_duration_s"],
                 "original_duration_s": sh["duration_s"],
                 "sub_durations_s": parts,
@@ -616,6 +847,7 @@ def optimize_episode_budget(
             "classification_reason": class_reason,
             "duration_s": sh["duration_s"],
             "model": model_key,
+            "official_model_id": spec["official_model_id"],
             "model_name": spec["name"],
             "tier": spec["tier"],
             "routing_reason": route_reason,
@@ -628,7 +860,7 @@ def optimize_episode_budget(
     # Compute transparent single-model baselines
     baselines = {
         key: _single_model_baseline(shots, key, catalog)
-        for key in ("seedance-2.6", "kling-4.5", "wan-3.0")
+        for key in ("seedance-2.6", "magi-2", "muse-video-2", "kling-4.5", "wan-3.0")
     }
     if norm_baseline not in baselines:
         baselines[norm_baseline] = _single_model_baseline(shots, norm_baseline, catalog)
@@ -647,8 +879,10 @@ def optimize_episode_budget(
         spec = catalog[mkey]
         model_breakdown.append({
             "model": mkey,
+            "official_model_id": spec["official_model_id"],
             "model_name": spec["name"],
             "tier": spec["tier"],
+            "native_resolution": spec["native_resolution"],
             "unit_price_per_s": spec["unit_price_per_s"],
             "max_duration_s": spec["max_duration_s"],
             "shot_count": st["shot_count"],
@@ -705,9 +939,10 @@ def _build_production_exports(
 ) -> dict[str, Any]:
     total_dur = round(max((u["timeline_out_s"] for u in units), default=0.0), 6)
 
-    # 1. ClipForge-compatible shot-manifest v1.0
+    # 1. ClipForge-compatible shot-manifest v1.0 (uses aligned official model IDs)
     clipforge_shots = []
     for u in units:
+        spec = catalog[u["model"]]
         clipforge_shots.append({
             "id": u["unit_id"],
             "track_id": "v1",
@@ -723,7 +958,8 @@ def _build_production_exports(
             "transition_in": "cut",
             "transition_out": "cut",
             "prompt": u["prompt"],
-            "model_route": u["model"],
+            "model_route": spec["official_model_id"],
+            "model_preset": u["model"],
             "generate_s": u["generate_s"],
             "subtitles": [],
         })
@@ -757,7 +993,7 @@ def _build_production_exports(
         },
     }
 
-    # 2. MuxGate batch routing manifest
+    # 2. MuxGate batch routing manifest (aligned official model IDs)
     muxgate_jobs = []
     for idx, u in enumerate(units, 1):
         spec = catalog[u["model"]]
@@ -765,7 +1001,8 @@ def _build_production_exports(
             "job_id": f"MG-{idx:03d}",
             "shot_id": u["unit_id"],
             "parent_shot_id": u["parent_shot_id"],
-            "provider_model": u["model"],
+            "provider_model": spec["official_model_id"],
+            "model_preset": u["model"],
             "model_name": u["model_name"],
             "tier": spec["tier"],
             "execution_mode": "local_asset" if u["model"] == "local-static-stock" else "video_generation",
@@ -774,7 +1011,7 @@ def _build_production_exports(
             "aspect_ratio": u["aspect_ratio"],
             "candidates": u["candidates"],
             "retry_factor": u["retry_factor"],
-            "fallback_models": spec["fallbacks"],
+            "fallback_models": [catalog[fb]["official_model_id"] for fb in spec["fallbacks"] if fb in catalog],
             "depends_on": [u["carry_exit_state_from"]] if u["carry_exit_state_from"] else [],
             "idempotency_key": u["idempotency_key"],
             "estimated_reference_cost": u["expected_cost"],
@@ -791,7 +1028,7 @@ def _build_production_exports(
         "jobs": muxgate_jobs,
     }
 
-    # 3. NodeReel graph pipeline manifest
+    # 3. NodeReel graph pipeline manifest (aligned official model IDs)
     nr_nodes: list[dict[str, Any]] = [
         {
             "id": "input.episode",
@@ -802,13 +1039,15 @@ def _build_production_exports(
     ]
     nr_edges: list[dict[str, Any]] = []
     for u in units:
+        spec = catalog[u["model"]]
         node_id = f"shot.{u['unit_id']}"
         nr_nodes.append({
             "id": node_id,
             "kind": "local_plate" if u["model"] == "local-static-stock" else "video_gen",
             "label": f"{u['unit_id']} · {u['model_name']}",
             "config": {
-                "model": u["model"],
+                "model": spec["official_model_id"],
+                "model_preset": u["model"],
                 "shot_type": u["shot_type"],
                 "duration_s": u["duration_s"],
                 "generate_s": u["generate_s"],
@@ -866,12 +1105,12 @@ def render_budget_markdown(plan: dict[str, Any]) -> str:
         "",
         "## Model Allocation (Configurable Reference Rates)",
         "",
-        "| Model | Tier | Ref Rate / s | Shots | Units | Timeline s | Billable s | Expected Cost | Cap Cost |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Model | Official ID | Tier | Ref Rate / s | Shots | Units | Timeline s | Billable s | Expected Cost | Cap Cost |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in plan["model_breakdown"]:
         lines.append(
-            f"| {row['model_name']} (`{row['model']}`) | {row['tier']} | {row['unit_price_per_s']:.4f} {plan['currency']} | "
+            f"| {row['model_name']} (`{row['model']}`) | `{row['official_model_id']}` | {row['tier']} | {row['unit_price_per_s']:.4f} {plan['currency']} | "
             f"{row['shot_count']} ({row['share_of_shots_pct']}%) | {row['execution_units']} | "
             f"{row['timeline_s']:.2f} | {row['generate_s']:.2f} | "
             f"{row['expected_cost']:.4f} | {row['cap_cost']:.4f} |"

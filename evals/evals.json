@@ -881,6 +881,50 @@
         {"kind": "mcp_tool", "target": "mcp/dramake_mcp.py", "check": "Compare sidecar with embedded table over both MCP framings."}
       ],
       "files": ["examples/quick-try/edit-timeline.csv", "skills/dramake/assets/examples/continuity-bible.json"]
+    },
+    {
+      "id": 33,
+      "category": "model-routing-and-budget",
+      "prompt": "Compile a late-2026 multi-model storyboard mixing MAGI-2, MAGI-2.5, Meta Muse Video 2 (1080p delivery), Veo 3.1 (5s vs 6s), Vidu Q3, LTX-2, and a legacy sora-2 shot.",
+      "expected_output": "Reject sora-2 with an explicit OpenAI Sora API 2026-09-24 shutdown error and active model alternatives; flag Muse Video 2 1080p delivery with an external-upscale warning (native 720p 24fps); enforce Veo 3.1 discrete 4/6/8s durations; validate MAGI-2 20-ref total vs MAGI-2.5 70-ref + video_edit/video_extend + time-interval cuts, Vidu Q3 1–16s trilingual lock, and LTX-2 4K 50fps open-source DiT.",
+      "expectations": [
+        "Blocks sora / sora-2 / sora-2-pro with an explicit deprecated_model error citing the 2026-09-24 shutdown and active replacements.",
+        "Emits an upscale_required warning when Meta Muse Video 2 targets 1080p or 4K because native output is 720p 24fps.",
+        "Rejects non-discrete Veo 3.1 durations (such as 5s or 7s) and splits >8s shots into valid 4/6/8s discrete slots.",
+        "Enforces MAGI-2 20 combined reference limit, MAGI-2.5 50/10/10 (70 total) + video_edit/video_extend + [0-4s] interval cuts, Vidu Q3 16s cap, and LTX-2 open-weights preset."
+      ],
+      "deterministic_checks": [
+        {"kind": "validator_gate", "target": "skills/dramake/scripts/model_shots.py", "check": "Validates all 11 active late-2026 profiles, discrete Veo 3.1 slots, Muse 720p upscale reminders, and retired Sora interception."},
+        {"kind": "unit_test", "target": "tests/test_model_shots.py", "check": "Tests MAGI-2, MAGI-2.5, Muse Video 2, Veo 3.1, Vidu Q3, LTX-2 boundaries and Sora retirement errors."},
+        {"kind": "reference", "target": "skills/dramake/references/en/model-storyboards.md", "check": "Documents all 11 active late-2026 presets and retired Sora guard."}
+      ],
+      "files": [
+        "skills/dramake/assets/templates/storyboard-profiles.json",
+        "skills/dramake/assets/examples/model-shots.json",
+        "skills/dramake-magi2/SKILL.md",
+        "skills/dramake-muse2/SKILL.md"
+      ]
+    },
+    {
+      "id": 34,
+      "category": "model-routing-and-budget",
+      "prompt": "Optimize a 40-shot episode across quality, balanced, and economy strategies using the late-2026 model roster and export ClipForge, MuxGate, and NodeReel bundles with aligned official Model IDs.",
+      "expected_output": "Route dialogue shots to Meta Muse Video 2 ($0.08/s configurable reference) in balanced mode, pair Muse Video 2 with local open-weights LTX-2 and static plates in economy mode, route flagship long/multi-ref shots to Seedance 2.6 / MAGI-2 / MAGI-2.5 / Kling 4.5 / Veo 3.1 in quality mode, intercept Sora models, label all built-in rates as configurable references overridable via --rates, and emit official Model IDs in ClipForge/MuxGate/NodeReel exports.",
+      "expectations": [
+        "Explicitly labels built-in rates as user-configurable reference estimates overridable via --rates (never live API pricing).",
+        "Preserves strict quality > balanced > economy spend ordering while routing balanced dialogue to meta/muse-video-2 and economy coverage to fal-ai/ltx-2/text-to-video/fast + local plates.",
+        "Intercepts retired sora / sora-2 / sora-2-pro in baseline_model, shot preferences, and custom rate files.",
+        "Exports ClipForge, MuxGate, and NodeReel JSON bundles using official Model IDs (doubao-seedance-2-6-261215, meta/muse-video-2, sand-ai/magi-2/text-to-video, sand-ai/magi-2.5/text-to-video, wan3.0-video, fal-ai/ltx-2/text-to-video/fast)."
+      ],
+      "deterministic_checks": [
+        {"kind": "script", "target": "scripts/budget_router.py", "check": "Tier-routes episodes across late-2026 models and writes ClipForge/MuxGate/NodeReel bundles with official Model IDs."},
+        {"kind": "unit_test", "target": "tests/test_budget_router.py", "check": "Verifies quality/balanced/economy strategies, official Model IDs, --rates override, and Sora interception."},
+        {"kind": "mcp_tool", "target": "mcp/dramake_mcp.py", "check": "Exposes optimize_episode_budget over stdio MCP with official Model ID exports."}
+      ],
+      "files": [
+        "examples/live-action-90s/shot-plan.csv",
+        "skills/dramake/scripts/budget_router.py"
+      ]
     }
   ]
 }
