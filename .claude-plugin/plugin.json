@@ -1,6 +1,6 @@
 {
   "name": "dramake",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "icon": "./.claude-plugin/icon.png",
   "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Claude Code. Ships the full bilingual dramake skill plus 11 standalone modular sub-skills covering novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, 14-model routing (HappyWan, Seedance 2.6, MAGI-2 & 2.5, Muse Video 2, Veo 3.1, Vidu Q3, LTX-2.5 Fast/Pro & LTX-2, Wan 3, MiniMax H3) with license_tier commercial-safe routing, anti-slop QA, and rough-cut/Jianying/EDL/shot-manifest.json v1.0 delivery.",
   "author": {

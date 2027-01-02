@@ -2,6 +2,11 @@
 
 [简体中文](CHANGELOG.md)
 
+## 1.7.2 - 2027-01-02
+
+- **Real Above-the-Fold Interactive Workbench & Animatic Preview Visuals**: Captured a crisp `1440×900` hero screenshot of Dramake's live interactive Animatic Beatboard & 14-Model Router Workbench (`docs/assets/hero-studio.png`) plus a genuine looping 6-shot 16:9 animatic preview GIF (`docs/assets/animatic-preview.gif`) captured directly from running `scripts/animatic_builder.py` with live SVG camera-move vectors, synced `dialogues.v1.json` captions, and verified continuity, embedded prominently above the fold in `README.md`, `README.en.md`, and `README.zh-CN.md`.
+- **Version Parity, Manifests & Verification**: Synced version `1.7.2` across all 12 skills, `mcp/dramake_mcp.py` (all 9 tools with complete 4-boolean `annotations`), multi-client plugin manifests (preserving `.claude-plugin/icon.png`), all 5-language READMEs, and bilingual Pages; verified full Python test suite, `scripts/check_bilingual.py`, `claude plugin validate --strict --profile directory .`, 9-viewport headless Chrome check (0 errors, 0px overflow), and rebuilt `< 300 KB` `dist/dramake.skill`.
+
 ## 1.7.1 - 2027-01-02
 
 - **Official Directory Readiness: 100% MCP `annotations` & 512×512 PNG Brand Icon**: Completed standard MCP `annotations` (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) across all 9 `dramake-mcp` tools with automated assertions in `tests/test_mcp_server.py` and `tests/mcp_sdk_smoke.py`; added a crisp 512×512 minimalist geometric PNG icon at `.claude-plugin/icon.png` declared across `plugin.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and marketplace manifests so `claude plugin validate --strict .` passes with 0 warnings and 0 `ICON_MISSING`.

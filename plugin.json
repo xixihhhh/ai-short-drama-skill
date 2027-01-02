@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dramake",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "Director-level, provider-neutral AI short drama and short film production pipeline: story diagnosis, novel adaptation, character/prop/voice canon, dual-timescale storyboarding, 14-model routing (HappyWan / Wan 4.0, Seedance 2.6, MAGI-2 Apache-2.0 & 2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, Lightricks LTX-2.5 Fast/Pro & LTX-2, Wan 3, Kling 4.5, MiniMax H3) with license_tier metadata, --commercial-safe-only routing, retired-model guards, anti-slop QA, offline animatic/phone-frame review, Jianying/EDL export, and unified shot-manifest.json v1.0 MCP bridges.",
   "author": {
     "name": "xixihhhh",

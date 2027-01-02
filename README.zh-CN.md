@@ -24,7 +24,7 @@ Dramake 提供导演级 Agent Skill 套件与零依赖本地 MCP 服务。离线
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.7.1-2563eb?style=flat-square" alt="Skill v1.7.1"></a>
+  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.7.2-2563eb?style=flat-square" alt="Skill v1.7.2"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html"><img src="https://img.shields.io/badge/在线官网-GitHub_Pages-10b981?style=flat-square" alt="在线演示官网"></a>
@@ -33,9 +33,17 @@ Dramake 提供导演级 Agent Skill 套件与零依赖本地 MCP 服务。离线
 
 <br>
 
-<a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html"><img src="assets/dramake-cover.zh.webp" alt="Dramake 从文字、剧本、分镜到 AI 短剧成片" width="100%"></a>
+[![Dramake 在线交互式动态分镜实验室与 14 模型路由工作台](docs/assets/hero-studio.png)](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html?lang=zh)
 
-<br><br>
+*零上传在线 **动态分镜与 14 模型路由工作台**（`docs/animatic-lab.html`）：实时呈现前 3 秒钩子评分、集尾悬念、镜头时长折线热力图、角色出场占比、SVG 运镜箭头与单镜模型路由。*
+
+<br>
+
+[![由 scripts/animatic_builder.py 实跑生成的离线 HTML5 动态分镜故事板预览](docs/assets/animatic-preview.gif)](https://xixihhhh.github.io/ai-short-drama-skill/animatic-lab.html?lang=zh)
+
+*由 `python3 scripts/animatic_builder.py` 实跑生成的零外链离线暗色故事板：6 镜串联（`WS`/`OTS`/`MS`/`INS`/`CU`/`ECU`）、动态运镜箭头、`dialogues.v1.json` 同步对白与连续性校验状态。*
+
+<br>
 
 <a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html#sample"><img src="assets/last-letter-preview.gif" alt="《末班信》8秒 9:16 随包样片动图预览" width="520"></a>
 

@@ -1,4 +1,4 @@
-# Dramake v1.7.1 验证报告
+# Dramake v1.7.2 验证报告
 
 [English](benchmark-report.en.md)
 
@@ -6,7 +6,7 @@
 
 本版本使用结构化 `evals/evals.json` v2.0（36 个代表性场景、141 项客观可判检查点、82 项确定性检查映射、51 个已验证仓内文件引用），并通过 GitHub Actions CI（`ci.yml` + `security.yml`）与本地确定性测试验证 9 工具零依赖 `dramake-mcp`、6 大可运行生产示例包、5 语 README 与双语文档同步、12 个主/子 Skill、生态分发清单、13 份生产模板校验、14 模型分镜（含 Lightricks LTX-2.5 Fast/Pro、阿里 HappyWan 45s 旗舰与全量 `license_tier` 商用许可等级）与 Sora 退役拦截、`--commercial-safe-only` 商用安全路由、离线粗剪/动态分镜/分层预算/交接/切点工具与安装包完整性。
 
-v1.7.1 新增 Lightricks **`LTX-2.5 Fast`**（2–20s、最高 1440p、原生多镜切镜 + 音画同步 + Audio-to-Video `a2v`、`open-weights-community`）与 **`LTX-2.5 Pro`**（2–10s、720p/1080p DFR 精细人脸与短文字、`open-weights-community`），为全部 14 套活跃预设补齐 `license_tier`（`commercial-api` / `open-weights-apache2` / `open-weights-community`）与 `provenance_disclosure` 商用合规提示；在 `budget_router.py` 与 MCP 新增 `--commercial-safe-only` 开关并在 ClipForge / MuxGate / NodeReel 生产包中透传 `license_tier`，全通官方 Python MCP SDK `1.30.0` 与 `2.4.1` 双代冒烟（`tests/mcp_sdk_smoke.py`）。
+v1.7.2 新增 Lightricks **`LTX-2.5 Fast`**（2–20s、最高 1440p、原生多镜切镜 + 音画同步 + Audio-to-Video `a2v`、`open-weights-community`）与 **`LTX-2.5 Pro`**（2–10s、720p/1080p DFR 精细人脸与短文字、`open-weights-community`），为全部 14 套活跃预设补齐 `license_tier`（`commercial-api` / `open-weights-apache2` / `open-weights-community`）与 `provenance_disclosure` 商用合规提示；在 `budget_router.py` 与 MCP 新增 `--commercial-safe-only` 开关并在 ClipForge / MuxGate / NodeReel 生产包中透传 `license_tier`，全通官方 Python MCP SDK `1.30.0` 与 `2.4.1` 双代冒烟（`tests/mcp_sdk_smoke.py`）。
 
 ## 覆盖场景（36 项）
 
@@ -53,8 +53,8 @@ GitHub Actions CI（`.github/workflows/ci.yml`）与本地仓库测试检查：
 
 - 英文主 `README.md`、完整中文 `README.zh-CN.md`、兼容镜像 `README.en.md`、多语 `README.ja.md` / `README.ko.md` / `README.es.md`（5 语切换栏）以及全部参考/模板/示例/报告的双语与版本同步；
 - 主 Skill `SKILL.md` 与 `SKILL.en.md` 均不超过 500 行，且覆盖通用内容范围与核心参考路由；
-- 11 个模块化子 Skill（`skills/dramake-*/SKILL.md`，含 `dramake-wan3` HappyWan/Wan 3 对照与 `dramake-magi2`、`dramake-muse2`）格式、版本（`1.7.1`）、描述与独立目录自包含隔离测试（无 `../` 断链）全部通过；
-- 全客户端插件清单（`plugin.json`、`.claude-plugin/`、`.agents/plugins/`、`.codex-plugin/`、`.cursor-plugin/`、`.clawhub/manifest.json`、`skills.sh.json`）与 `mcp/server.json` JSON 合法、版本（`1.7.1`）与全部 12 个 Skill 一致；
+- 11 个模块化子 Skill（`skills/dramake-*/SKILL.md`，含 `dramake-wan3` HappyWan/Wan 3 对照与 `dramake-magi2`、`dramake-muse2`）格式、版本（`1.7.2`）、描述与独立目录自包含隔离测试（无 `../` 断链）全部通过；
+- 全客户端插件清单（`plugin.json`、`.claude-plugin/`、`.agents/plugins/`、`.codex-plugin/`、`.cursor-plugin/`、`.clawhub/manifest.json`、`skills.sh.json`）与 `mcp/server.json` JSON 合法、版本（`1.7.2`）与全部 12 个 Skill 一致；
 - 零外部依赖 Python 3 标准库 `mcp/dramake_mcp.py` 9 工具 stdio JSON-RPC 2.0 端到端单测（`tests/test_mcp_server.py`，覆盖 NDJSON 与 Content-Length 双协议帧）；
 - 结构化 `evals/evals.json` v2.0 通过 `evals/check_evals.py` 与 `tests/test_evals_schema.py` 校验（36 用例、141 项检查点、82 项确定性检查、51 个仓内文件引用），并附双语诚实评测说明 `docs/evaluation.md` / `docs/evaluation.zh-CN.md`；
 - 全部 6 大生产示例包（`last-letter`、`lowfps-demo`、`standalone-90s`、`live-action-90s`、`anthology-episode`、`serialized-episode`）+ 30 秒体验包通过 `tests/test_examples.py` 与 `validate_plan.py` 离线校验；

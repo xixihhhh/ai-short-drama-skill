@@ -4,7 +4,7 @@ description: Validate reviewed media handoffs, render local rough-cut previews, 
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.7.1
+  version: 1.7.2
   category: video-production
   tags: ai-video, delivery, roughcut, edl, jianying, ffmpeg, scene-cuts, mcp, shot-manifest
 ---

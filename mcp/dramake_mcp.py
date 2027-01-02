@@ -53,7 +53,7 @@ def _read_server_version() -> str:
         match = re.search(r"(?m)^\s*version:\s*(.+?)\s*$", skill_md.read_text(encoding="utf-8"))
         if match:
             return match.group(1).strip()
-    return "1.7.1"
+    return "1.7.2"
 
 
 SERVER_VERSION = _read_server_version()

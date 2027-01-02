@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "dramake",
-      "version": "1.7.1",
+      "version": "1.7.2",
       "description": "Director-level, provider-neutral AI short drama and short film production pipeline: 12 modular skills, 24 bilingual guides, 14-model storyboard presets (incl. LTX-2.5 Fast/Pro & HappyWan 45s) with license_tier metadata, commercial-safe tiered budget routing, 18 CSV/Markdown templates, and zero-API local Python/FFmpeg QA, phone-frame review, EDL, Jianying, and shot-manifest.json v1.0 delivery.",
       "source": {
         "source": "local",

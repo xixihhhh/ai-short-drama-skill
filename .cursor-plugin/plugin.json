@@ -1,7 +1,7 @@
 {
   "name": "dramake",
   "displayName": "Dramake",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Cursor: 12 modular skills, 24 bilingual guides, 14-model storyboard presets (incl. LTX-2.5 Fast/Pro & HappyWan 45s) with license_tier metadata, commercial-safe tiered budget routing, offline rough-cut/phone-frame review, Jianying/EDL export, and unified shot-manifest.json v1.0 MCP bridges.",
   "author": {
     "name": "xixihhhh",

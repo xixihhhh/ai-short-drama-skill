@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.en.md)
 
+## 1.7.2 - 2027-01-02
+
+- **首屏真实交互工作台与实跑动态分镜动图预览**：新增 `1440×900` 实拍交互式动态分镜与 14 模型路由工作台截图 `docs/assets/hero-studio.png`，以及由 `scripts/animatic_builder.py` 实跑生成的 6 镜 16:9 暗色离线故事板动图 `docs/assets/animatic-preview.gif`（含实时运镜向量、`dialogues.v1.json` 同步字幕与连续性校验），并直接嵌入 `README.md` 与 `README.zh-CN.md` 首屏。
+- **全量版本与离线安装包同步**：同步 `1.7.2` 至全部 12 个 Skill、`mcp/dramake_mcp.py`（9 工具全量 4 项布尔 `annotations`）、全客户端插件清单（保留 512×512 `.claude-plugin/icon.png`）、5 语 README 与双语官网，全通 `unittest`、`check_bilingual.py`、`claude plugin validate --strict --profile directory .` 与 9 视口无头 Chrome 核验，重打包 `< 300 KB` 的 `dist/dramake.skill`。
+
 ## 1.7.1 - 2027-01-02
 
 - **官方目录就绪：MCP 全量标准 `annotations` 与 512×512 PNG 品牌图标**：为 `dramake-mcp` 全部 9 个离线工具补齐完整标准 MCP `annotations`（唯一 `title` + `readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint`），并在 `tests/test_mcp_server.py` 与 `tests/mcp_sdk_smoke.py` 新增 100% 强制断言；新增极简几何 512×512 PNG 图标 `.claude-plugin/icon.png` 并同步声明到 `plugin.json`、`.claude-plugin/plugin.json`、`.codex-plugin/plugin.json`、`.cursor-plugin/plugin.json` 及市场清单，实跑 `claude plugin validate --strict .` 零警告通过且消除 `ICON_MISSING`。
