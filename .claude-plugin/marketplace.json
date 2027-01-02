@@ -12,7 +12,7 @@
       "name": "dramake",
       "source": "./skills",
       "description": "Director-level AI short drama and short film production pipeline for Claude Code, Codex, OpenClaw, and WorkBuddy. Includes the full bilingual dramake skill plus 11 composable modular sub-skills covering novel adaptation, character/prop/voice bibles, dual-timescale storyboarding, 14-model capability routing (HappyWan, MAGI-2 & 2.5, Muse Video 2, Seedance 2.6, Veo 3.1, Vidu Q3, LTX-2.5 Fast/Pro & LTX-2, Wan 3, MiniMax H3) with license_tier commercial-safe routing, anti-slop QA, and delivery/rough-cut/NLE handoff.",
-      "version": "1.7.0",
+      "version": "1.7.1",
       "author": {
         "name": "Dramake contributors"
       },

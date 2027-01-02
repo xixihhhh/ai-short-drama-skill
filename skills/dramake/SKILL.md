@@ -4,7 +4,7 @@ description: 面向 Codex、Claude Code、WorkBuddy 和其他 Agent Skills 客�
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.7.0
+  version: 1.7.1
   category: video-production
   tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, happywan, wan-4.0, wan-3, seedance, magi-2, magi-2.5, muse-video-2, veo-3.1, vidu-q3, ltx-2, ltx-2.5, minimax-h3, kling-3-omni, kling-4.5
 ---

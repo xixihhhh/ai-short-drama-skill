@@ -2,6 +2,11 @@
 
 [简体中文](CHANGELOG.md)
 
+## 1.7.1 - 2027-01-02
+
+- **Official Directory Readiness: 100% MCP `annotations` & 512×512 PNG Brand Icon**: Completed standard MCP `annotations` (`title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) across all 9 `dramake-mcp` tools with automated assertions in `tests/test_mcp_server.py` and `tests/mcp_sdk_smoke.py`; added a crisp 512×512 minimalist geometric PNG icon at `.claude-plugin/icon.png` declared across `plugin.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and marketplace manifests so `claude plugin validate --strict .` passes with 0 warnings and 0 `ICON_MISSING`.
+- **Zero-Upload Playgrounds & Unified Video Suite Navigation**: Added a concise cross-suite showcase right below the hero in `README.md` / `README.zh-CN.md` linking CutStudio, BeatDeck, CutBridge Inspector, MCPTape SkillGate, ClipForge Visual Gallery, and HotClip Review Challenge; rebuilt `dist/dramake.skill` (< 300 KB) and verified both official Python MCP SDK `1.30.0` & `2.4.1`.
+
 ## 1.7.0 - 2027-01-02
 
 - **Added Lightricks `LTX-2.5` (`ltx-2.5-fast` / `ltx-2.5-pro`) expanding the catalog to 14 active presets (`as_of: "2027-01-02"`)**: Added **`ltx-2.5-fast`** (2–20s, up to **1440p**, native multi-shot cuts `[0-5s] ...` + synchronized audio + Audio-to-Video `a2v`, `license_tier: "open-weights-community"`) and **`ltx-2.5-pro`** (2–10s, 720p/1080p, **DFR fine-face & short-text fidelity**, `license_tier: "open-weights-community"`) to `storyboard-profiles.json` and `model_shots.py` with `1440p` resolution validation and HTTPS `source_audio` enforcement.

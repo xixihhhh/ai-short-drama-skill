@@ -4,7 +4,7 @@ description: English-default entrypoint for the full Dramake AI short drama and 
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.7.0
+  version: 1.7.1
   category: video-production
   tags: ai-video, short-drama, text-to-video, director-pipeline, english, codex, claude-code, openclaw, workbuddy
 ---

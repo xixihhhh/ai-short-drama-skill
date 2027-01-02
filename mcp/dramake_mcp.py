@@ -53,7 +53,7 @@ def _read_server_version() -> str:
         match = re.search(r"(?m)^\s*version:\s*(.+?)\s*$", skill_md.read_text(encoding="utf-8"))
         if match:
             return match.group(1).strip()
-    return "1.7.0"
+    return "1.7.1"
 
 
 SERVER_VERSION = _read_server_version()
@@ -68,6 +68,7 @@ TOOLS: list[dict[str, Any]] = [
             "strip QA/self-check tables from a Markdown shooting script."
         ),
         "annotations": {
+            "title": "Init Drama Project",
             "readOnlyHint": False,
             "destructiveHint": False,
             "idempotentHint": True,
@@ -131,6 +132,7 @@ TOOLS: list[dict[str, Any]] = [
             "for wardrobe, injuries, props, speakers and timing."
         ),
         "annotations": {
+            "title": "Validate Production Plan",
             "readOnlyHint": True,
             "destructiveHint": False,
             "idempotentHint": True,
@@ -177,8 +179,13 @@ TOOLS: list[dict[str, Any]] = [
             "Preview exact per-shot edits. Pass the returned patch unchanged to apply in memory and "
             "recheck the episode bible. Returns patched_bible only after a clean check. Never writes files."
         ),
-        "annotations": {"readOnlyHint": True, "destructiveHint": False,
-                        "idempotentHint": True, "openWorldHint": False},
+        "annotations": {
+            "title": "Preview & Verify Continuity Patch",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -196,6 +203,7 @@ TOOLS: list[dict[str, Any]] = [
             "cost-plan.csv before authorizing any paid generation calls."
         ),
         "annotations": {
+            "title": "Estimate Episode Cost",
             "readOnlyHint": True,
             "destructiveHint": False,
             "idempotentHint": True,
@@ -221,6 +229,7 @@ TOOLS: list[dict[str, Any]] = [
             "edit.edl, Jianying/CapCut draft, shot-manifest.json and dialogues.v1.json for RevCut and CutBridge."
         ),
         "annotations": {
+            "title": "Render Offline Rough-Cut Bundle",
             "readOnlyHint": False,
             "destructiveHint": False,
             "idempotentHint": True,
@@ -269,6 +278,7 @@ TOOLS: list[dict[str, Any]] = [
             "PySceneDetect hard-cut parity against edit-timeline.csv."
         ),
         "annotations": {
+            "title": "Check Export Technical QA",
             "readOnlyHint": True,
             "destructiveHint": False,
             "idempotentHint": True,
@@ -309,6 +319,7 @@ TOOLS: list[dict[str, Any]] = [
             "frame (action='sheets') or extract the exact decoded tail frame (action='tail')."
         ),
         "annotations": {
+            "title": "Extract Contact Sheets & Tail Frame",
             "readOnlyHint": False,
             "destructiveHint": False,
             "idempotentHint": False,
@@ -344,6 +355,7 @@ TOOLS: list[dict[str, Any]] = [
             "cliffhanger check, pacing curve heatmap, cast share, and continuity status."
         ),
         "annotations": {
+            "title": "Build Interactive Animatic Beatboard",
             "readOnlyHint": False,
             "destructiveHint": False,
             "idempotentHint": True,
@@ -387,6 +399,7 @@ TOOLS: list[dict[str, Any]] = [
             "with aligned official Model IDs and license_tier metadata."
         ),
         "annotations": {
+            "title": "Optimize Episode Model Budget",
             "readOnlyHint": False,
             "destructiveHint": False,
             "idempotentHint": True,

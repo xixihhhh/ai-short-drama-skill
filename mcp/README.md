@@ -35,7 +35,7 @@ Works out of the box with **Claude Code** (`.mcp.json`), **OpenAI Codex**, **Cur
 
 > Run from the repository root (or replace `"mcp/dramake_mcp.py"` with the absolute path to `mcp/dramake_mcp.py`). Media tools (`render_roughcut`, `check_export`, `reference_frames`, and `validate_plan` with `delivery: true`) require local `ffmpeg` and `ffprobe` on `PATH`.
 
-## Playable Animatic Beatboard, 14-Model Lineup, `license_tier` & Tiered Budget Routing (v1.7.0)
+## Playable Animatic Beatboard, 14-Model Lineup, `license_tier` & Tiered Budget Routing (v1.7.1)
 
 Build an offline interactive beatboard with pacing diagnostics directly from `shot-manifest.json`, `dialogues.v1.json`, and an optional `continuity-bible.json`:
 

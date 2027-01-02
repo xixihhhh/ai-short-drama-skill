@@ -4,7 +4,7 @@ description: Route 20–45 second multi-beat narrative blocks, uninterrupted lon
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.7.0
+  version: 1.7.1
   category: video-production
   tags: ai-video, happywan, wan-4.0, wan-3, wan-3-prime, long-block, r2v, native-dialogue, model-routing
 ---

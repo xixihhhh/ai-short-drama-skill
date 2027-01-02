@@ -36,6 +36,13 @@ async def main():
             tools = await session.list_tools()
             names = {tool.name for tool in tools.tools}
             assert names == EXPECTED_TOOLS, f"unexpected tools: {sorted(names)}"
+            for tool in tools.tools:
+                ann = tool.annotations
+                assert ann is not None, f"{tool.name} missing annotations"
+                ann_dict = ann.model_dump(by_alias=True) if hasattr(ann, "model_dump") else dict(ann)
+                assert isinstance(ann_dict.get("title"), str) and ann_dict["title"].strip(), f"{tool.name} missing title"
+                for hint in ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"):
+                    assert isinstance(ann_dict.get(hint), bool), f"{tool.name} missing boolean {hint}: {ann_dict}"
             # SDK 2 uses snake_case for the wire fields exposed as camelCase by SDK 1.
             server_info = info.server_info if hasattr(info, "server_info") else info.serverInfo
             protocol = info.protocol_version if hasattr(info, "protocol_version") else info.protocolVersion

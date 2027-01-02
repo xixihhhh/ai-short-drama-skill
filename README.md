@@ -24,7 +24,7 @@ A provider-neutral Agent Skill pack and zero-dependency local MCP server. Check 
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.7.0-2563eb?style=flat-square" alt="Skill v1.7.0"></a>
+  <a href="skills/dramake/SKILL.en.md"><img src="https://img.shields.io/badge/Skill-v1.7.1-2563eb?style=flat-square" alt="Skill v1.7.1"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=flat-square" alt="Live Demo"></a>
@@ -48,6 +48,19 @@ A provider-neutral Agent Skill pack and zero-dependency local MCP server. Check 
 Built for **Claude Code**, **OpenAI Codex**, **Cursor**, **OpenClaw**, **WorkBuddy**, and any client supporting `SKILL.md` / Agent Skills or MCP stdio servers. Works for Douyin, Hongguo Short Drama, TikTok, YouTube Shorts, WeChat Channels, Kuaishou, and Bilibili across live action, standalone shorts, anthology episodes, serialized drama, pets, anthropomorphic fantasy, animation/motion comics, UGC, and branded narratives. The user always chooses the execution platform, API, MCP server, and model surface.
 
 [Review fourteen active storyboard presets](skills/dramake/references/en/model-storyboards.md) for HappyWan (Wan 4.0, 45s/70 refs), Seedance 2.6 / Flash, MAGI-2 (Apache-2.0) / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, Lightricks LTX-2.5 Fast / Pro, LTX-2, Wan 3.0, Kling 4.5, and MiniMax H3 (all tagged with `license_tier` + `provenance_disclosure`, plus automatic retired-Sora interception). [Repair a continuity error](skills/dramake/references/en/episode-continuity.md#review-and-apply-a-patch) on a copy and recheck it offline.
+
+### Zero-Upload Playgrounds & Unified Video Suite
+
+Try the entire Open AI Video Suite right in your browser — zero uploads, zero API keys:
+
+| Tool / Lab | What You Can Try Instantly |
+|---|---|
+| **[CutStudio](https://xixihhhh.github.io/cutstudio/)** | Unified AI video production hub connecting Drama, Clipping, Commerce & NLE tools |
+| **[BeatDeck](https://xixihhhh.github.io/beatdeck/)** | Zero-code beat-synced kinetic video engine right in the browser |
+| **[CutBridge Inspector](https://xixihhhh.github.io/cutbridge/inspector.html)** | Zero-upload OTIO / FCPXML / Premiere / Jianying timeline diagnostics |
+| **[MCPTape SkillGate](https://xixihhhh.github.io/mcptape/skill-audit.html)** | Browser-side Skill & MCP security + annotations audit gate |
+| **[ClipForge Visual Gallery](https://xixihhhh.github.io/clipforge/gallery.html)** | Interactive 10 kinetic e-commerce overlay cards & platform safe-zone lab |
+| **[HotClip Review Challenge](https://xixihhhh.github.io/hotclip/review-challenge.html?lang=en)** | 15-second cut-locked caption review lab with real MP4 comparison |
 
 <a id="quick-try"></a>
 

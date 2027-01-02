@@ -24,7 +24,7 @@ Dramake 提供导演级 Agent Skill 套件与零依赖本地 MCP 服务。离线
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.7.0-2563eb?style=flat-square" alt="Skill v1.7.0"></a>
+  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.7.1-2563eb?style=flat-square" alt="Skill v1.7.1"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html"><img src="https://img.shields.io/badge/在线官网-GitHub_Pages-10b981?style=flat-square" alt="在线演示官网"></a>
@@ -48,6 +48,19 @@ Dramake 提供导演级 Agent Skill 套件与零依赖本地 MCP 服务。离线
 可用于 **Claude Code**、**OpenAI Codex**、**Cursor**、**OpenClaw**、**WorkBuddy** 及其他支持 `SKILL.md` / Agent Skills 或 MCP stdio 服务的智能体。面向抖音、红果短剧、视频号、快手、B站、TikTok、YouTube 等渠道，同时支持横屏（`16:9`）与竖屏（`9:16`）独立构图与交付；覆盖真人短剧、独立短片、单元剧、连续剧、萌宠、拟人奇幻、动画/漫剧、UGC 与品牌剧情。执行平台、API、MCP 和模型入口始终由用户选择。
 
 [运行 14 套活跃分镜预设](skills/dramake/references/model-storyboards.md)，检查 HappyWan（Wan 4.0，45s/70 参考旗舰）、Seedance 2.6 / Flash、MAGI-2（Apache-2.0）/ MAGI-2.5、Meta Muse Video 2、Veo 3.1、Vidu Q3、Lightricks LTX-2.5 Fast / Pro、LTX-2、Wan 3.0、Kling 4.5、MiniMax H3 的镜头参数与 `license_tier` 商用许可等级，并自动拦截已停服的 Sora API。发现穿帮时可[生成修复 Patch 并在副本上复验](skills/dramake/references/episode-continuity.md#审阅并应用修复-patch)。
+
+### 零上传在线试玩 & 统一制片生态
+
+无需上传素材、无需 API Key，浏览器直接体验整套 Open AI Video Suite：
+
+| 在线实验室 / 生态总台 | 零上传即刻体验 |
+|---|---|
+| **[CutStudio](https://xixihhhh.github.io/cutstudio/)** | 统一 AI 制片总台，一键串联短剧导演、切片、带货工厂与非编工具 |
+| **[BeatDeck](https://xixihhhh.github.io/beatdeck/)** | 无代码卡点动态视频引擎，浏览器直出踩点视觉成片 |
+| **[CutBridge Inspector](https://xixihhhh.github.io/cutbridge/inspector.html)** | 零上传时间线诊断台（OTIO / FCPXML / Premiere / 剪映工程体检） |
+| **[MCPTape SkillGate](https://xixihhhh.github.io/mcptape/skill-audit.html)** | Skill / MCP 安全与工具 `annotations` 浏览器审计台 |
+| **[ClipForge 交互画廊](https://xixihhhh.github.io/clipforge/gallery.html)** | 10 款带货动效贴片卡与多平台安全区在线交互实验室 |
+| **[HotClip 15 秒审片挑战](https://xixihhhh.github.io/hotclip/review-challenge.html)** | 实测锁剪点改字幕与旧批准拦截的浏览器互动实验 |
 
 <a id="quick-try"></a>
 

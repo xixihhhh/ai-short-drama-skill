@@ -141,8 +141,22 @@ class DramakeMcpServerTests(unittest.TestCase):
             tools = listed["result"]["tools"]
             by_name = {t["name"]: t for t in tools}
             self.assertEqual(set(by_name.keys()), EXPECTED_TOOLS)
+            titles = {t["annotations"]["title"] for t in tools}
+            self.assertEqual(len(titles), len(EXPECTED_TOOLS), "every tool must have a unique annotations.title")
             for name, schema_entry in by_name.items():
                 self.assertTrue(schema_entry.get("description"), f"{name} missing description")
+                ann = schema_entry.get("annotations")
+                self.assertIsInstance(ann, dict, f"{name} missing annotations")
+                self.assertIsInstance(ann.get("title"), str, f"{name} missing annotations.title")
+                self.assertTrue(ann["title"].strip(), f"{name} empty annotations.title")
+                for hint in ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"):
+                    self.assertIsInstance(ann.get(hint), bool, f"{name} missing boolean annotations.{hint}")
+                self.assertFalse(ann["destructiveHint"], f"{name} should be non-destructive")
+                self.assertFalse(ann["openWorldHint"], f"{name} is an offline local tool")
+                if name in {"validate_plan", "continuity_patch", "estimate_cost", "check_export"}:
+                    self.assertTrue(ann["readOnlyHint"], f"{name} must be readOnlyHint=True")
+                else:
+                    self.assertFalse(ann["readOnlyHint"], f"{name} writes files and must be readOnlyHint=False")
                 inp = schema_entry.get("inputSchema")
                 self.assertIsInstance(inp, dict, f"{name} missing inputSchema")
                 self.assertEqual(inp.get("type"), "object")

@@ -4,7 +4,7 @@ description: Route high-value 4–30s dialogue performances, quoted-timecode spe
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.7.0
+  version: 1.7.1
   category: video-production
   tags: ai-video, muse-video-2, meta, dialogue-acting, continue-video, 720p-native, budget-routing, model-routing
 ---

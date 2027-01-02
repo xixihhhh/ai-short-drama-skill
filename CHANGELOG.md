@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.en.md)
 
+## 1.7.1 - 2027-01-02
+
+- **官方目录就绪：MCP 全量标准 `annotations` 与 512×512 PNG 品牌图标**：为 `dramake-mcp` 全部 9 个离线工具补齐完整标准 MCP `annotations`（唯一 `title` + `readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint`），并在 `tests/test_mcp_server.py` 与 `tests/mcp_sdk_smoke.py` 新增 100% 强制断言；新增极简几何 512×512 PNG 图标 `.claude-plugin/icon.png` 并同步声明到 `plugin.json`、`.claude-plugin/plugin.json`、`.codex-plugin/plugin.json`、`.cursor-plugin/plugin.json` 及市场清单，实跑 `claude plugin validate --strict .` 零警告通过且消除 `ICON_MISSING`。
+- **首屏零上传在线试玩与统一制片生态互导**：在 `README.md` / `README.zh-CN.md` 首屏下方新增精炼互导卡片，直连 CutStudio、BeatDeck、CutBridge Inspector、MCPTape SkillGate、ClipForge 交互画廊与 HotClip 审片挑战；重打包 `< 300 KB` 的 `dist/dramake.skill` 并全通官方 Python MCP SDK `1.30.0` & `2.4.1`。
+
 ## 1.7.0 - 2027-01-02
 
 - **新增 Lightricks `LTX-2.5`（`ltx-2.5-fast` / `ltx-2.5-pro`）与 14 套活跃分镜预设（`as_of: "2027-01-02"`）**：在 `storyboard-profiles.json` 与 `model_shots.py` 接入 **`ltx-2.5-fast`**（2–20s、最高 **1440p**、原生多镜头切镜 `[0-5s] ...` + 音画同步 + Audio-to-Video `a2v` 驱动、`license_tier: "open-weights-community"`）与 **`ltx-2.5-pro`**（2–10s、720p/1080p、**DFR 精细人脸与短文字保真**、`license_tier: "open-weights-community"`），同时新增 `1440p` 分辨率校验与 `source_audio` 音频驱动校验，活跃模型总数扩展至 **14 套**。

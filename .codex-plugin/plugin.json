@@ -1,6 +1,7 @@
 {
   "name": "dramake",
-  "version": "1.7.0",
+  "version": "1.7.1",
+  "icon": "./.claude-plugin/icon.png",
   "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Codex. Includes the full bilingual dramake skill plus 11 standalone modular sub-skills, 14-model storyboard templates (incl. LTX-2.5 Fast/Pro & HappyWan 45s) with license_tier metadata, commercial-safe tiered budget routing, 18 production templates, and local Python/FFmpeg QA, rough-cut, Jianying/EDL, and shot-manifest.json v1.0 delivery tools.",
   "author": {
     "name": "xixihhhh",

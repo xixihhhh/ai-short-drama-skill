@@ -42,7 +42,7 @@ class PluginManifestTests(unittest.TestCase):
         self.version = skill_version()
 
     def _assert_exists(self, rel_path: str) -> None:
-        cleaned = rel_path.lstrip("./")
+        cleaned = rel_path[2:] if rel_path.startswith("./") else rel_path
         self.assertTrue((ROOT / cleaned).exists(), f"referenced path does not exist: {rel_path}")
 
     def test_root_plugin_json(self):
@@ -68,6 +68,8 @@ class PluginManifestTests(unittest.TestCase):
         plugin = load_json(".claude-plugin/plugin.json")
         self.assertEqual(plugin["name"], "dramake")
         self.assertEqual(plugin["version"], self.version)
+        self.assertEqual(plugin.get("icon"), "./.claude-plugin/icon.png")
+        self._assert_exists(plugin["icon"])
         self.assertEqual({Path(p).name for p in plugin["skills"]}, EXPECTED_SKILLS)
         for rel in plugin["skills"]:
             self._assert_exists(f"{rel}/SKILL.md")
@@ -95,6 +97,8 @@ class PluginManifestTests(unittest.TestCase):
         codex = load_json(".codex-plugin/plugin.json")
         self.assertEqual(codex["name"], "dramake")
         self.assertEqual(codex["version"], self.version)
+        self.assertEqual(codex.get("icon"), "./.claude-plugin/icon.png")
+        self._assert_exists(codex["icon"])
         self._assert_exists(codex["skills"])
         iface = codex["interface"]
         self.assertEqual(iface["displayName"], "Dramake")
