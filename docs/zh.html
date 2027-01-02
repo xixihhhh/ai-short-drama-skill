@@ -31,7 +31,7 @@
   "description": "从故事构思到分镜、预剪和交付检查的开源短剧制作技能包。",
   "license": "https://opensource.org/licenses/MIT",
   "programmingLanguage": "Python",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "inLanguage": "zh-CN",
   "url": "https://xixihhhh.github.io/ai-short-drama-skill/zh.html"
 }
@@ -41,7 +41,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Dramake",
-  "softwareVersion": "1.6.1",
+  "softwareVersion": "1.7.0",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "macOS, Linux, Windows",
   "offers": {
@@ -309,9 +309,14 @@
             <td>Wan R2V 与首尾帧互斥（30 秒视频总预算）；接触动作逐帧慢放核验</td>
           </tr>
           <tr>
+            <td><strong>LTX-2.5 Fast / Pro</strong></td>
+            <td>Fast：<strong>2–20s</strong>、最高 <strong>1440p</strong> 原生多镜切镜 + 音画同步 + Audio-to-Video（<code>a2v</code>）；Pro：<strong>2–10s</strong> 720p/1080p <strong>DFR 精细人脸与短文字</strong>（<code>fal-ai/ltx-2.5/text-to-video/fast|pro</code>）</td>
+            <td><code>open-weights-community</code>（Lightricks 社区许可）；商用广告/出海短剧请在 <code>budget_router.py</code> 启用 <code>--commercial-safe-only</code> 零版权盲区路由</td>
+          </tr>
+          <tr>
             <td><strong>LTX-2（开源音画 DiT）</strong></td>
             <td>本地/低成本单 pass 4K 50fps 开源 DiT（<code>fal-ai/ltx-2/text-to-video/fast</code>，ComfyUI 友好）</td>
-            <td>本地参考价 $0.00/s（云端可通过 <code>--rates</code> 覆盖）；放量前先测显存与口型</td>
+            <td><code>open-weights-community</code>；本地参考价 $0.00/s（云端可通过 <code>--rates</code> 覆盖）；放量前先测显存与口型</td>
           </tr>
           <tr>
             <td><strong>已退役拦截：OpenAI Sora</strong></td>
@@ -480,7 +485,7 @@
 <footer>
   <div class="wrap foot-grid">
     <div>
-      <strong>Dramake v1.6.1</strong> · <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> 成员 · MIT 开源协议
+      <strong>Dramake v1.7.0</strong> · <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> 成员 · MIT 开源协议
     </div>
     <div class="foot-links">
       <a href="animatic-lab.html?lang=zh">动态分镜实验室</a>

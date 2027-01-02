@@ -2,6 +2,12 @@
 
 [简体中文](CHANGELOG.md)
 
+## 1.7.0 - 2027-01-02
+
+- **Added Lightricks `LTX-2.5` (`ltx-2.5-fast` / `ltx-2.5-pro`) expanding the catalog to 14 active presets (`as_of: "2027-01-02"`)**: Added **`ltx-2.5-fast`** (2–20s, up to **1440p**, native multi-shot cuts `[0-5s] ...` + synchronized audio + Audio-to-Video `a2v`, `license_tier: "open-weights-community"`) and **`ltx-2.5-pro`** (2–10s, 720p/1080p, **DFR fine-face & short-text fidelity**, `license_tier: "open-weights-community"`) to `storyboard-profiles.json` and `model_shots.py` with `1440p` resolution validation and HTTPS `source_audio` enforcement.
+- **Full `license_tier` metadata & `--commercial-safe-only` commercial routing (`budget_router.py` + `dramake-mcp`)**: Populated `license_tier` (`commercial-api` / `open-weights-apache2` / `open-weights-community`) and `provenance_disclosure` across all 14 active presets; added `--commercial-safe-only` (CLI) / `commercial_safe_only` (MCP) to route strictly to `commercial-api` or `open-weights-apache2` models (including fallback filtering) for zero-ambiguity commercial ad and overseas drama delivery, while keeping all built-in rates labeled as user-configurable reference estimates (`--rates`). Propagated `license_tier` and `provenance_disclosure` across exported **ClipForge / MuxGate / NodeReel** bundles.
+- **Evals, interactive lab, manifests & archive sync**: Expanded structured evals to **36**, updated `docs/animatic-lab.html`, bilingual Pages site, bilingual `model-storyboards.md` / `model-router.md`, all 6 `README*.md`, all multi-client plugin manifests, and rebuilt `dist/dramake.skill` (< 300 KB), verified on MCP SDK `1.30.0` & `2.4.1` and real Chrome.
+
 ## 1.6.1 - 2026-12-31
 
 - **Added Alibaba flagship HappyWan (Tongyi Wanxiang × HappyHorse, Wan 4.0) to expand the catalog to 12 active presets**: Added **`happywan`** (plus `happywan-prime` accelerated alias) to `storyboard-profiles.json` and `model_shots.py` with `duration_s: [2, 45]` (single-pass **45s** continuous one-takes, 50% longer than Wan 3.0), `480p / 720p / 1080p` @ 24fps, 7 aspect ratios (`16:9`/`9:16`/`1:1`/`21:9`/`4:3`/`3:4`/`adaptive`), native 30+ languages & dialects dialogue + BGM + SFX, `reference_max: {"image": 50, "video": 10, "audio": 10}` (70 total refs), `t2v`/`first_frame`/`first_last_frame`/`r2v`/`video_edit`/`video_extend`, and a 25,000-character prompt limit.

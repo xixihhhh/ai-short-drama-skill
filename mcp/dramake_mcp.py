@@ -53,7 +53,7 @@ def _read_server_version() -> str:
         match = re.search(r"(?m)^\s*version:\s*(.+?)\s*$", skill_md.read_text(encoding="utf-8"))
         if match:
             return match.group(1).strip()
-    return "1.6.1"
+    return "1.7.0"
 
 
 SERVER_VERSION = _read_server_version()
@@ -377,13 +377,14 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "optimize_episode_budget",
         "description": (
-            "Tier-route a 10–80 shot episode across the late-2026 12-model video lineup "
-            "(HappyWan / Wan 4.0 up to 45s, Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, "
+            "Tier-route a 10–80 shot episode across 14 active video model presets "
+            "(HappyWan / Wan 4.0 up to 45s, Seedance 2.6 / Flash, MAGI-2 Apache-2.0 / MAGI-2.5, "
             "Meta Muse Video 2, Veo 3.1, Vidu Q3, Wan 3.0, Kling 4.5, MiniMax H3, "
-            "LTX-2 open-weights, and local static/stock) using user-configurable reference rates "
-            "(overridable via rates_path). Blocks retired OpenAI Sora API models, auto-splits "
-            "over-limit shots into exact-sum sub-shots, and exports ClipForge, MuxGate, and "
-            "NodeReel manifests with aligned official Model IDs."
+            "Lightricks LTX-2.5 Fast 1440p / LTX-2.5 Pro DFR / LTX-2 open-weights, and local static/stock) "
+            "using user-configurable reference rates (overridable via rates_path). Supports commercial_safe_only "
+            "(commercial-api / open-weights-apache2 only), blocks retired OpenAI Sora API models, auto-splits "
+            "over-limit shots into exact-sum sub-shots, and exports ClipForge, MuxGate, and NodeReel manifests "
+            "with aligned official Model IDs and license_tier metadata."
         ),
         "annotations": {
             "readOnlyHint": False,
@@ -412,6 +413,11 @@ TOOLS: list[dict[str, Any]] = [
                     "type": "string",
                     "default": "seedance-2.6",
                     "description": "Single-model baseline for transparent savings comparison.",
+                },
+                "commercial_safe_only": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": "Route strictly to commercial-api or open-weights-apache2 models (filters out open-weights-community and local-owned routes).",
                 },
                 "output_json": {
                     "type": "string",
@@ -811,7 +817,10 @@ def _handle_build_animatic_preview(args: dict[str, Any]) -> tuple[bool, dict[str
 
 
 def _handle_optimize_episode_budget(args: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
-    allowed = {"input_path", "strategy", "rates_path", "baseline_model", "output_json", "output_bundle_dir"}
+    allowed = {
+        "input_path", "strategy", "rates_path", "baseline_model",
+        "commercial_safe_only", "output_json", "output_bundle_dir",
+    }
     if args.keys() - allowed:
         raise ValueError("Unsupported parameters for optimize_episode_budget: " + ", ".join(sorted(args.keys() - allowed)))
 
@@ -822,6 +831,9 @@ def _handle_optimize_episode_budget(args: dict[str, Any]) -> tuple[bool, dict[st
         if args.get("rates_path") is not None else None
     )
     baseline_model = _check_clean_str(args.get("baseline_model", "seedance-2.6"), "baseline_model")
+    commercial_safe_only = args.get("commercial_safe_only", False)
+    if not isinstance(commercial_safe_only, bool):
+        raise ValueError("commercial_safe_only must be a boolean")
     output_json = (
         _resolve_output_path(_check_clean_str(args["output_json"], "output_json"))
         if args.get("output_json") is not None else None
@@ -836,6 +848,7 @@ def _handle_optimize_episode_budget(args: dict[str, Any]) -> tuple[bool, dict[st
         strategy=strategy,
         rates_path=rates_path,
         baseline_model=baseline_model,
+        commercial_safe_only=commercial_safe_only,
     )
     written_files: dict[str, str] = {}
     if output_json is not None:

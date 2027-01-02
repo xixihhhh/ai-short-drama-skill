@@ -1,6 +1,6 @@
 # 模型路由
 
-2026 年 12 月 31 日的 12 套活跃分镜预设（HappyWan / Wan 4.0、Seedance 2.6 / Flash、MAGI-2 / MAGI-2.5、Meta Muse Video 2、Veo 3.1、Vidu Q3、LTX-2、Wan 3.0、Kling 4.5、MiniMax H3）及已退役 Sora 拦截见[模型分镜](model-storyboards.md)。
+2027 年 1 月 2 日的 14 套活跃分镜预设（HappyWan / Wan 4.0、Seedance 2.6 / Flash、MAGI-2 Apache-2.0 / MAGI-2.5、Meta Muse Video 2、Veo 3.1、Vidu Q3、Lightricks LTX-2.5 Fast / Pro、LTX-2、Wan 3.0、Kling 4.5、MiniMax H3）含全量 `license_tier` 商用许可等级与已退役 Sora 拦截，见[模型分镜](model-storyboards.md)。
 
 先按所需能力选模型，再比较执行入口、价格、队列和用户偏好。模型系列只是实测起点；当前参数页/API/UI 才是参数真相。产品发布页说明“模型家族能做什么”，具体入口 schema 决定“这次调用能传什么”，两者不得混用。
 
@@ -31,7 +31,8 @@
 | 高性价比 4–30 秒对白表演与续拍 | Meta Muse Video 2（`meta/muse-video-2`） | 引号+时间码台词导演、音色参考、最多 20 图、`continue-video`、6 种画幅与 `$0.08/s` 可配置参考档位 | **原生仅 720p 24fps**，1080p/4K 交付需后期外部超分 |
 | 4/6/8 秒高电影质感主镜头 | Veo 3.1（`google/veo-3.1`） | 高电影光影质感、原生音画、首尾帧控制 | 仅接受 4/6/8 秒离散时长，其他时长需拆镜或裁切 |
 | 1–16 秒多图角色锁与中英日三语对白 | Vidu Q3（`vidu/vidu-q3`） | 最多 7 张角色图强锁定、中/英/日三语原生音画 | 超过 16 秒的长镜头需按出口态拆段 |
-| 本地/开源低成本单 pass 音画 | LTX-2（Lightricks 开源 DiT） | 单 pass 4K 50fps、ComfyUI 友好、本地开源 `$0.00/s` 或云端低价（可 `--rates` 覆盖） | 上批量前先做单镜显存、口型与耗时基准 |
+| 本地/开源多镜切镜与 Audio-to-Video | LTX-2.5 Fast / Pro（Lightricks 开源社区权重） | Fast 支持 2–20s、最高 1440p、多镜头切镜与 `a2v`；Pro 支持 2–10s、720p/1080p DFR 精细人脸与短文字（均标 `open-weights-community`） | 商用广告/出海项目请核对社区许可营收阈值，或在 `budget_router.py` 启用 `--commercial-safe-only` |
+| 本地/开源低成本单 pass 音画 | LTX-2（Lightricks 开源 DiT） | 单 pass 4K 50fps、ComfyUI 友好、本地开源 `$0.00/s` 或云端低价（可 `--rates` 覆盖，`open-weights-community`） | 上批量前先做单镜显存、口型与耗时基准 |
 | 静态母版/关键帧 | 高保真图像生成或编辑模型 | 先锁身份、几何、地点和文字底板 | 拼版复制、错误母版传播到视频 |
 
 > **已退役模型拦截**：OpenAI Sora API（`sora` / `sora-2` / `sora-2-pro`）已于 2026-09-24 停服。Dramake 分镜校验与预算路由器会自动报错拦截，并推荐迁移至 `seedance-2.6`、`muse-video-2`、`magi-2`、`magi-2.5` 或 `veo-3.1`。

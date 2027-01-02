@@ -242,6 +242,42 @@
         {"at_s": 28, "action": "Mei rises slowly, locking eyes with Jin as distant station bells chime", "sfx": "distant platform bell", "music": "subtle low string sustain"}
       ],
       "exit_state": "Mei and Jin standing eye-to-eye beneath the glowing clock at 06:09"
+    },
+    {
+      "shot_id": "platform-13",
+      "model": "LTX-2.5 Fast",
+      "mode": "a2v",
+      "duration_s": 12,
+      "aspect_ratio": "16:9",
+      "resolution": "1440p",
+      "native_audio": true,
+      "source_audio": "https://media.example.org/mei-dawn-a2v.wav",
+      "subject": "Mei crossing the misty concourse while a station announcement echoes over the PA",
+      "entry_state": "Mei stepping away from the ticket booth with her blue coat collar raised",
+      "camera": "Multi-shot sequence cutting from tracking wide into medium close-up",
+      "beats": [
+        {"at_s": 0, "end_s": 5, "action": "Wide concourse track as Mei walks briskly past empty turnstiles", "sfx": "echoing heels on wet terrazzo"},
+        {"at_s": 5, "end_s": 12, "action": "Cut to tight profile as she reacts to the final boarding call", "speaker": "Mei", "dialogue": "Platform four, last call."}
+      ],
+      "exit_state": "Mei pausing at the stairs to Platform 4 as steam rises behind her"
+    },
+    {
+      "shot_id": "platform-14",
+      "model": "LTX-2.5 Pro",
+      "mode": "first_frame",
+      "duration_s": 8,
+      "aspect_ratio": "9:16",
+      "resolution": "1080p",
+      "native_audio": true,
+      "first_frame": "https://media.example.org/mei-badge-closeup.jpg",
+      "subject": "Close-up of Mei's face beside the illuminated 'PLATFORM 4 · 06:10' brass sign",
+      "entry_state": "Mei looking slightly off-camera with sharp light catching the scar on her left cheek",
+      "camera": "Slow 85mm push-in holding razor-sharp focus on her eyes and the short brass sign text",
+      "beats": [
+        {"at_s": 0, "action": "Her eyes flick upward toward the glowing PLATFORM 4 sign", "sfx": "soft fluorescent hum"},
+        {"at_s": 4, "action": "She exhales quietly in the cold air with a faint resolute nod", "speaker": "Mei", "dialogue": "Six ten. Right on time."}
+      ],
+      "exit_state": "Mei framed tight beside the clearly legible PLATFORM 4 sign"
     }
   ]
 }

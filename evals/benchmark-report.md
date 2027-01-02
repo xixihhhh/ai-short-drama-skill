@@ -1,14 +1,14 @@
-# Dramake v1.6.1 验证报告
+# Dramake v1.7.0 验证报告
 
 [English](benchmark-report.en.md)
 
-日期：2026-12-31
+日期：2027-01-02
 
-本版本使用结构化 `evals/evals.json` v2.0（35 个代表性场景、138 项客观可判检查点、79 项确定性检查映射、48 个已验证仓内文件引用），并通过 GitHub Actions CI（`ci.yml` + `security.yml`）与本地确定性测试验证 9 工具零依赖 `dramake-mcp`、6 大可运行生产示例包、5 语 README 与双语文档同步、12 个主/子 Skill、生态分发清单、13 份生产模板校验、12 模型分镜（含阿里 HappyWan 45s 旗舰）与 Sora 退役拦截、离线粗剪/动态分镜/分层预算/交接/切点工具与安装包完整性。
+本版本使用结构化 `evals/evals.json` v2.0（36 个代表性场景、141 项客观可判检查点、82 项确定性检查映射、51 个已验证仓内文件引用），并通过 GitHub Actions CI（`ci.yml` + `security.yml`）与本地确定性测试验证 9 工具零依赖 `dramake-mcp`、6 大可运行生产示例包、5 语 README 与双语文档同步、12 个主/子 Skill、生态分发清单、13 份生产模板校验、14 模型分镜（含 Lightricks LTX-2.5 Fast/Pro、阿里 HappyWan 45s 旗舰与全量 `license_tier` 商用许可等级）与 Sora 退役拦截、`--commercial-safe-only` 商用安全路由、离线粗剪/动态分镜/分层预算/交接/切点工具与安装包完整性。
 
-v1.6.1 新增覆盖阿里最新旗舰 **HappyWan（Wan 4.0）** 的 `2–45s` 合法边界与 `>45s` 精确拆镜、70 条多模态参考上限（50 图 / 10 影 / 10 音）、`video_edit` / `video_extend`、25,000 字符提示词上限、`>30s–45s` 一镜到底免拆镜预算路由，以及 ClipForge / DashScope / MuxGate（`happywan`）、OpenRouter / NodeReel（`alibaba/happywan`）、fal（`alibaba/happy-wan/text-to-video`）多平台官方 Model ID 导出，并全通官方 Python MCP SDK `1.30.0` 与 `2.4.1` 双代冒烟（`tests/mcp_sdk_smoke.py`）。
+v1.7.0 新增 Lightricks **`LTX-2.5 Fast`**（2–20s、最高 1440p、原生多镜切镜 + 音画同步 + Audio-to-Video `a2v`、`open-weights-community`）与 **`LTX-2.5 Pro`**（2–10s、720p/1080p DFR 精细人脸与短文字、`open-weights-community`），为全部 14 套活跃预设补齐 `license_tier`（`commercial-api` / `open-weights-apache2` / `open-weights-community`）与 `provenance_disclosure` 商用合规提示；在 `budget_router.py` 与 MCP 新增 `--commercial-safe-only` 开关并在 ClipForge / MuxGate / NodeReel 生产包中透传 `license_tier`，全通官方 Python MCP SDK `1.30.0` 与 `2.4.1` 双代冒烟（`tests/mcp_sdk_smoke.py`）。
 
-## 覆盖场景（35 项）
+## 覆盖场景（36 项）
 
 1. 90 秒真人家庭短剧、用户自选执行入口与费用上限；
 2. 3 分钟单元剧、常驻角色声线与原生对白；
@@ -45,6 +45,7 @@ v1.6.1 新增覆盖阿里最新旗舰 **HappyWan（Wan 4.0）** 的 `2–45s` �
 33. 2026 年底 11 模型分镜边界（MAGI-2/2.5、Muse Video 2 720p 提醒、Veo 3.1 4/6/8s、Vidu Q3、LTX-2）与 Sora 停服拦截。
 34. 40 镜整集在 quality / balanced / economy 策略下接入最新 12 模型与官方 Model ID 的预算路由及三生态生产包导出。
 35. 阿里 HappyWan（Wan 4.0）38 秒 70 参考一镜到底方言长对白免拆镜路由、>45 秒拆镜与多平台官方 ID 导出。
+36. Lightricks LTX-2.5 Fast（1440p 多镜切镜 + `a2v`）/ Pro（1080p DFR 精细人脸与短文字）、全量 `license_tier` 与 `--commercial-safe-only` 商用安全预算路由及生产包透传。
 
 ## 确定性检查
 
@@ -52,10 +53,10 @@ GitHub Actions CI（`.github/workflows/ci.yml`）与本地仓库测试检查：
 
 - 英文主 `README.md`、完整中文 `README.zh-CN.md`、兼容镜像 `README.en.md`、多语 `README.ja.md` / `README.ko.md` / `README.es.md`（5 语切换栏）以及全部参考/模板/示例/报告的双语与版本同步；
 - 主 Skill `SKILL.md` 与 `SKILL.en.md` 均不超过 500 行，且覆盖通用内容范围与核心参考路由；
-- 11 个模块化子 Skill（`skills/dramake-*/SKILL.md`，含 `dramake-wan3` HappyWan/Wan 3 对照与 `dramake-magi2`、`dramake-muse2`）格式、版本（`1.6.1`）、描述与独立目录自包含隔离测试（无 `../` 断链）全部通过；
-- 全客户端插件清单（`plugin.json`、`.claude-plugin/`、`.agents/plugins/`、`.codex-plugin/`、`.cursor-plugin/`、`.clawhub/manifest.json`、`skills.sh.json`）与 `mcp/server.json` JSON 合法、版本（`1.6.1`）与全部 12 个 Skill 一致；
+- 11 个模块化子 Skill（`skills/dramake-*/SKILL.md`，含 `dramake-wan3` HappyWan/Wan 3 对照与 `dramake-magi2`、`dramake-muse2`）格式、版本（`1.7.0`）、描述与独立目录自包含隔离测试（无 `../` 断链）全部通过；
+- 全客户端插件清单（`plugin.json`、`.claude-plugin/`、`.agents/plugins/`、`.codex-plugin/`、`.cursor-plugin/`、`.clawhub/manifest.json`、`skills.sh.json`）与 `mcp/server.json` JSON 合法、版本（`1.7.0`）与全部 12 个 Skill 一致；
 - 零外部依赖 Python 3 标准库 `mcp/dramake_mcp.py` 9 工具 stdio JSON-RPC 2.0 端到端单测（`tests/test_mcp_server.py`，覆盖 NDJSON 与 Content-Length 双协议帧）；
-- 结构化 `evals/evals.json` v2.0 通过 `evals/check_evals.py` 与 `tests/test_evals_schema.py` 校验（35 用例、138 项检查点、79 项确定性检查、48 个仓内文件引用），并附双语诚实评测说明 `docs/evaluation.md` / `docs/evaluation.zh-CN.md`；
+- 结构化 `evals/evals.json` v2.0 通过 `evals/check_evals.py` 与 `tests/test_evals_schema.py` 校验（36 用例、141 项检查点、82 项确定性检查、51 个仓内文件引用），并附双语诚实评测说明 `docs/evaluation.md` / `docs/evaluation.zh-CN.md`；
 - 全部 6 大生产示例包（`last-letter`、`lowfps-demo`、`standalone-90s`、`live-action-90s`、`anthology-episode`、`serialized-episode`）+ 30 秒体验包通过 `tests/test_examples.py` 与 `validate_plan.py` 离线校验；
 - 1280×640 导演监控台社交分享卡 `docs/assets/social-preview.png` 及 GitHub Pages `og:image`/`twitter:image` 元标签检查通过；
 - 安全扫描工作流 `.github/workflows/security.yml`（Python AST 不安全调用与 `shell=True` 检查、密钥正则扫描、Workflow 权限与表达式加固、Bandit 静态分析）；

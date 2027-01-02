@@ -307,7 +307,9 @@ class DramakeMcpServerTests(unittest.TestCase):
                 self.assertFalse(call("continuity_patch", continuity_bible=str(Path(tmp) / example.name), patch=patch)["ok"])
                 self.assertEqual(json.loads((Path(tmp) / example.name).read_text()), broken)
                 model = call("validate_plan", model_shots=str(example.with_name("model-shots.json")))
-                self.assertEqual(len(model["model_report"]["prompts"]), 12)
+                self.assertEqual(len(model["model_report"]["prompts"]), 14)
+                self.assertEqual(model["model_report"]["prompts"][12]["license_tier"], "open-weights-community")
+                self.assertEqual(model["model_report"]["prompts"][13]["license_tier"], "open-weights-community")
                 self.assertEqual(len(list(Path(tmp).iterdir())), 1)  # readOnlyHint is accurate
                 output = Path(tmp) / "shot-manifest.json"
                 response = call("render_roughcut", timeline="examples/quick-try/edit-timeline.csv",
@@ -358,6 +360,23 @@ class DramakeMcpServerTests(unittest.TestCase):
                 self.assertTrue((bundle_dir / "nodereel-pipeline.json").is_file())
                 mg_jobs = json.loads((bundle_dir / "muxgate-jobs.json").read_text(encoding="utf-8"))["jobs"]
                 self.assertIn("meta/muse-video-2", {j["provider_model"] for j in mg_jobs})
+                self.assertTrue(all(j.get("license_tier") for j in mg_jobs))
+
+                safe_bundle = Path(tmp) / "budget-safe-bundle"
+                safe_budget = call(
+                    "optimize_episode_budget",
+                    input_path="examples/live-action-90s/shot-plan.csv",
+                    strategy="economy",
+                    commercial_safe_only=True,
+                    output_bundle_dir=str(safe_bundle),
+                )
+                self.assertTrue(safe_budget["ok"])
+                self.assertTrue(safe_budget["budget_plan"]["commercial_safe_only"])
+                self.assertTrue(
+                    set(safe_budget["budget_plan"]["summary"]["license_tiers_used"]).issubset(
+                        {"commercial-api", "open-weights-apache2"}
+                    )
+                )
 
     def test_content_length_framing_and_error_handling(self):
         with McpClient(framing="content-length") as client:

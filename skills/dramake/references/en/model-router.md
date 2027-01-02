@@ -1,6 +1,6 @@
 # Model Router
 
-For the December 31, 2026 planning ranges covering all 12 active presets (HappyWan / Wan 4.0, Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, LTX-2, Wan 3.0, Kling 4.5, MiniMax H3) plus retired Sora interception, start with [Model storyboards](model-storyboards.md).
+For the January 2, 2027 planning ranges covering all 14 active presets (HappyWan / Wan 4.0, Seedance 2.6 / Flash, MAGI-2 Apache-2.0 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, Lightricks LTX-2.5 Fast / Pro, LTX-2, Wan 3.0, Kling 4.5, MiniMax H3) with full `license_tier` metadata plus retired Sora interception, start with [Model storyboards](model-storyboards.md).
 
 Route from required capability first, then compare providers, price, queue time, and user preference. Names below describe tested model families; always inspect the current endpoint schema. A launch page describes the family; the live schema controls this exact request.
 
@@ -31,7 +31,8 @@ Never copy exact parameters from another aggregator, an old screenshot, or an ol
 | High-value 4–30s dialogue & continuation | Meta Muse Video 2 (`meta/muse-video-2`) | Quoted + timecode dialogue directing, voice timbre refs, up to 20 images, `continue-video`, 6 aspect ratios & `$0.08/s` configurable reference tier | **Native 720p 24fps only** — plan external post upscaling for 1080p/4K delivery |
 | 4/6/8s cinematic hero shots | Veo 3.1 (`google/veo-3.1`) | High-cinema lighting, native audiovisual, first/last-frame locking | Accepts discrete 4s / 6s / 8s durations only; split or trim other lengths |
 | 1–16s multi-image cast lock & zh/en/ja audio | Vidu Q3 (`vidu/vidu-q3`) | Up to 7 character images with strong identity lock and trilingual zh/en/ja native audio | Split scenes longer than 16s with carried exit state |
-| Local / open-source single-pass audiovisual | LTX-2 (Lightricks open DiT) | Single-pass 4K 50fps, ComfyUI-friendly, `$0.00/s` local or low-cost cloud (override via `--rates`) | Benchmark VRAM, latency, and mouth lock on one shot before batching |
+| Multi-shot open-weights / Audio-to-Video & DFR | LTX-2.5 Fast / Pro (Lightricks community open weights) | Fast: 2–20s up to 1440p with native multi-shot cuts & `a2v`; Pro: 2–10s 720p/1080p DFR fine-face & short-text fidelity (`open-weights-community`) | Verify LTX Community License revenue terms or run `budget_router.py --commercial-safe-only` for commercial ad / overseas delivery |
+| Local / open-source single-pass audiovisual | LTX-2 (Lightricks open DiT) | Single-pass 4K 50fps, ComfyUI-friendly, `$0.00/s` local or low-cost cloud (override via `--rates`, `open-weights-community`) | Benchmark VRAM, latency, and mouth lock on one shot before batching |
 | Static masters or keyframes | High-fidelity image generation/editing | Lock identity, geometry, place, and clean text plates before motion | Contact-sheet duplication and bad masters propagating into video |
 
 > **Retired-Model Guard**: OpenAI Sora API (`sora`, `sora-2`, `sora-2-pro`) shut down on 2026-09-24. Dramake's storyboard validator and budget router block those IDs automatically and recommend `seedance-2.6`, `muse-video-2`, `magi-2`, `magi-2.5`, or `veo-3.1`.

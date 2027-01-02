@@ -3,8 +3,8 @@
   "name": "io.github.xixihhhh/dramake-mcp",
   "title": "Dramake MCP Server",
   "description": "Offline short-drama continuity checks, playable animatic beatboards, budget routing & rough cuts.",
-  "version": "1.6.1",
-  "websiteUrl": "https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.6.1/mcp/README.md#quick-mcp-client-setup",
+  "version": "1.7.0",
+  "websiteUrl": "https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.7.0/mcp/README.md#quick-mcp-client-setup",
   "repository": {
     "url": "https://github.com/xixihhhh/ai-short-drama-skill",
     "source": "github",

@@ -94,9 +94,9 @@ class BudgetRouterTests(unittest.TestCase):
                 self.assertIn(expected, balanced_models, balanced_models)
             self.assertGreater(plans["balanced"]["summary"]["savings_pct"], 15.0)
 
-            # Economy plan prioritizes muse-video-2 + ltx-2 (local open-source) + local-static-stock
+            # Economy plan prioritizes muse-video-2 + ltx-2.5-fast + ltx-2 (open weights) + local-static-stock
             economy_models = {row["model"] for row in plans["economy"]["model_breakdown"]}
-            self.assertEqual(economy_models, {"muse-video-2", "ltx-2", "local-static-stock"})
+            self.assertEqual(economy_models, {"muse-video-2", "ltx-2.5-fast", "ltx-2", "local-static-stock"})
             self.assertGreater(plans["economy"]["summary"]["savings_pct"], 55.0)
 
     def test_exact_sum_over_limit_splitting_and_min_gen_warning(self):
@@ -203,6 +203,8 @@ class BudgetRouterTests(unittest.TestCase):
                         "kling-4.5": {"unit_price_per_s": 0.9, "max_duration_s": 25},
                         "minimax-h3": {"unit_price_per_s": 0.6},
                         "ltx-2": {"unit_price_per_s": 0.15},
+                        "ltx-2.5-fast": {"unit_price_per_s": 0.2},
+                        "ltx-2.5-pro": {"unit_price_per_s": 0.35},
                         "local-static-stock": {"unit_price_per_s": 0.0},
                     },
                 }),
@@ -243,8 +245,8 @@ class BudgetRouterTests(unittest.TestCase):
                 ),
                 (
                     "economy",
-                    {"meta/muse-video-2", "fal-ai/ltx-2/text-to-video/fast", "local/static-stock"},
-                    {"meta/muse-video-2", "fal-ai/ltx-2/text-to-video/fast", "local/static-stock"},
+                    {"meta/muse-video-2", "ltx-2.5-fast", "fal-ai/ltx-2/text-to-video/fast", "local/static-stock"},
+                    {"meta/muse-video-2", "fal-ai/ltx-2.5/text-to-video/fast", "fal-ai/ltx-2/text-to-video/fast", "local/static-stock"},
                 ),
             ):
                 bundle_dir = work / f"bundle-{strategy}"
@@ -265,30 +267,40 @@ class BudgetRouterTests(unittest.TestCase):
                 self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
                 plan = json.loads(proc.stdout)
 
-                # Verify ClipForge export matches shot-manifest v1.0 with official Model IDs
+                # Verify ClipForge export matches shot-manifest v1.0 with official Model IDs & license_tier
                 cf = json.loads((bundle_dir / "clipforge-manifest.json").read_text(encoding="utf-8"))
                 self.assertEqual(cf["schema_version"], "1.0")
                 self.assertEqual(cf["source_tool"], "dramake")
                 self.assertEqual(len(cf["shots"]), plan["summary"]["execution_units"])
                 self.assertEqual(cf["tracks"][0]["kind"], "video")
                 cf_routes = {s["model_route"] for s in cf["shots"]}
-                for official_id in cf_mg_ids:
+                expected_cf_ids = nr_ids if strategy == "economy" else cf_mg_ids
+                for official_id in expected_cf_ids:
                     self.assertIn(official_id, cf_routes, (strategy, cf_routes))
+                for s in cf["shots"]:
+                    self.assertIn(s["license_tier"], budget_router.VALID_LICENSE_TIERS)
+                    self.assertTrue(s.get("provenance_disclosure"))
 
-                # Verify MuxGate export uses official Model IDs + provider_routes for HappyWan
+                # Verify MuxGate export uses official Model IDs + license_tier + provider_routes
                 mg = json.loads((bundle_dir / "muxgate-jobs.json").read_text(encoding="utf-8"))
                 self.assertEqual(mg["schema"], "muxgate.batch.v1")
                 self.assertEqual(len(mg["jobs"]), plan["summary"]["execution_units"])
                 mg_models = {j["provider_model"] for j in mg["jobs"]}
                 for official_id in cf_mg_ids:
                     self.assertIn(official_id, mg_models, (strategy, mg_models))
+                for j in mg["jobs"]:
+                    self.assertIn(j["license_tier"], budget_router.VALID_LICENSE_TIERS)
+                    self.assertTrue(j.get("provenance_disclosure"))
 
-                # Verify NodeReel export uses official Model IDs (alibaba/happywan for HappyWan)
+                # Verify NodeReel export uses official Model IDs + license_tier
                 nr = json.loads((bundle_dir / "nodereel-pipeline.json").read_text(encoding="utf-8"))
                 self.assertEqual(nr["schema"], "nodereel.pipeline.v1")
                 nr_models = {n["config"]["model"] for n in nr["nodes"] if "model" in n.get("config", {})}
                 for official_id in nr_ids:
                     self.assertIn(official_id, nr_models, (strategy, nr_models))
+                for n in nr["nodes"]:
+                    if n["id"].startswith("shot."):
+                        self.assertIn(n["config"]["license_tier"], budget_router.VALID_LICENSE_TIERS)
                 self.assertTrue(any(n["id"] == "output.assemble" for n in nr["nodes"]))
 
                 if strategy == "balanced":
@@ -308,6 +320,60 @@ class BudgetRouterTests(unittest.TestCase):
                 md = (bundle_dir / "budget-summary.md").read_text(encoding="utf-8")
                 self.assertIn("NOT live provider API pricing", md)
                 self.assertIn("用户可配置参考费率", md)
+
+    def test_commercial_safe_only_filters_community_and_propagates_license_tier(self):
+        allowed = set(budget_router.COMMERCIAL_SAFE_LICENSE_TIERS)
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ep = self._write_40_shot_episode(work / "ep40.json")
+            for strat in ("quality", "balanced", "economy"):
+                bundle_dir = work / f"safe-{strat}"
+                proc = subprocess.run(
+                    [
+                        sys.executable,
+                        str(ROOT / "scripts/budget_router.py"),
+                        str(ep),
+                        "--strategy", strat,
+                        "--commercial-safe-only",
+                        "--output-bundle-dir", str(bundle_dir),
+                        "--output-json", "-",
+                    ],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                plan = json.loads(proc.stdout)
+                self.assertTrue(plan["commercial_safe_only"])
+                self.assertEqual(set(plan["allowed_license_tiers"]), allowed)
+                self.assertTrue(set(plan["summary"]["license_tiers_used"]).issubset(allowed))
+                for row in plan["model_breakdown"]:
+                    self.assertIn(row["license_tier"], allowed, (strat, row["model"]))
+                    self.assertNotIn(row["model"], {"ltx-2", "ltx-2.5-fast", "ltx-2.5-pro", "local-static-stock"})
+                for sh in plan["routed_shots"]:
+                    self.assertIn(sh["license_tier"], allowed)
+
+                cf = json.loads((bundle_dir / "clipforge-manifest.json").read_text(encoding="utf-8"))
+                self.assertTrue(cf["extensions"]["dramake"]["commercial_safe_only"])
+                self.assertTrue(all(s["license_tier"] in allowed for s in cf["shots"]))
+
+                mg = json.loads((bundle_dir / "muxgate-jobs.json").read_text(encoding="utf-8"))
+                self.assertTrue(mg["commercial_safe_only"])
+                for job in mg["jobs"]:
+                    self.assertIn(job["license_tier"], allowed)
+                    for fb in job["fallback_models"]:
+                        self.assertNotIn("ltx", fb)
+
+                nr = json.loads((bundle_dir / "nodereel-pipeline.json").read_text(encoding="utf-8"))
+                self.assertTrue(nr["commercial_safe_only"])
+                for node in nr["nodes"]:
+                    if node["id"].startswith("shot."):
+                        self.assertIn(node["config"]["license_tier"], allowed)
+
+                md = (bundle_dir / "budget-summary.md").read_text(encoding="utf-8")
+                self.assertIn("License Tier", md)
+                self.assertIn("commercial-api & open-weights-apache2 only", md)
 
     def test_csv_input_support_on_bundled_live_action_pack(self):
         plan = budget_router.optimize_episode_budget(ROOT / "examples/live-action-90s/shot-plan.csv", strategy="balanced")

@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.en.md)
 
+## 1.7.0 - 2027-01-02
+
+- **新增 Lightricks `LTX-2.5`（`ltx-2.5-fast` / `ltx-2.5-pro`）与 14 套活跃分镜预设（`as_of: "2027-01-02"`）**：在 `storyboard-profiles.json` 与 `model_shots.py` 接入 **`ltx-2.5-fast`**（2–20s、最高 **1440p**、原生多镜头切镜 `[0-5s] ...` + 音画同步 + Audio-to-Video `a2v` 驱动、`license_tier: "open-weights-community"`）与 **`ltx-2.5-pro`**（2–10s、720p/1080p、**DFR 精细人脸与短文字保真**、`license_tier: "open-weights-community"`），同时新增 `1440p` 分辨率校验与 `source_audio` 音频驱动校验，活跃模型总数扩展至 **14 套**。
+- **全量商用许可等级（`license_tier`）与 `--commercial-safe-only` 商用安全路由（`budget_router.py` + `dramake-mcp`）**：为全部 14 套预设补齐 `license_tier`（`commercial-api` / `open-weights-apache2` / `open-weights-community`）与 `provenance_disclosure` 商用合规提示；在 `budget_router.py` 与 MCP 工具 `optimize_episode_budget` 新增 **`--commercial-safe-only` / `commercial_safe_only`** 开关（仅路由 `commercial-api` 或 `open-weights-apache2` 模型并过滤非商用安全备选，面向商用广告/出海短剧零版权盲区），所有内置费率继续标注为用户可配置参考单价（支持 `--rates` 覆盖），并在导出的 **ClipForge / MuxGate / NodeReel** 生产包中全量透传 `license_tier` 与 `provenance_disclosure` 元数据。
+- **评测、互动页、清单与打包全量同步**：新增 `eval #36`（总计 36 条结构化评测），升级 `docs/animatic-lab.html`、中英官网、双语 `model-storyboards.md` / `model-router.md`、6 份 `README*.md`、全客户端插件清单与 `< 300 KB` 的 `dist/dramake.skill`，并全通官方 Python MCP SDK `1.30.0` & `2.4.1` 双代冒烟与真 Chrome 核验。
+
 ## 1.6.1 - 2026-12-31
 
 - **新增阿里旗舰 HappyWan（通义万相 × HappyHorse，又称 Wan 4.0）与 12 套活跃预设**：在 `storyboard-profiles.json`（扩展至 12 套活跃预设）与 `model_shots.py` 接入 **`happywan`**（并支持 `happywan-prime` 加速档别名）：`duration_s: [2, 45]`（单次最高 **45 秒**连续长镜，比 Wan 3.0 长 50%，极适合短剧长对白一镜到底）、`480p / 720p / 1080p` @ 24fps、7 种画幅（`16:9`/`9:16`/`1:1`/`21:9`/`4:3`/`3:4`/`adaptive`）、原生 30+ 语种与方言对白 + BGM + 音效、`reference_max: {"image": 50, "video": 10, "audio": 10}`（共 70 参考）、支持 `t2v`/`first_frame`/`first_last_frame`/`r2v`/`video_edit`/`video_extend` 及 25,000 字符提示词上限。

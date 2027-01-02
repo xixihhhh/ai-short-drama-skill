@@ -4,9 +4,9 @@ description: For Codex, Claude Code, WorkBuddy, and other Agent Skills clients, 
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.6.1
+  version: 1.7.0
   category: video-production
-  tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, happywan, wan-4.0, wan-3, seedance, magi-2, magi-2.5, muse-video-2, veo-3.1, vidu-q3, ltx-2, minimax-h3, kling-3-omni, kling-4.5
+  tags: ai-video, text-to-video, short-drama, codex, claude-code, openclaw, workbuddy, douyin, hongguo-drama, happywan, wan-4.0, wan-3, seedance, magi-2, magi-2.5, muse-video-2, veo-3.1, vidu-q3, ltx-2, ltx-2.5, minimax-h3, kling-3-omni, kling-4.5
 ---
 
 # Dramake
@@ -193,13 +193,13 @@ Treat a new location, time, or core spatial relationship as a scene boundary. Re
 
 Use [model-router.md](references/en/model-router.md). Re-check the provider's current documentation before submitting.
 
-Use the [late-2026 12-model storyboard presets](references/en/model-storyboards.md) for HappyWan (Wan 4.0), Seedance 2.6 / Flash, MAGI-2 / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, LTX-2, Wan 3.0, Kling 4.5, or MiniMax H3 (automatically blocking OpenAI Sora API IDs retired on 2026-09-24). Run `python3 scripts/validate_plan.py --model-shots assets/examples/model-shots.json --report-json -` and resolve shot length, framing, 720p upscale reminders, reference, and audio errors before previewing a request.
+Use the [14 active storyboard presets](references/en/model-storyboards.md) for HappyWan (Wan 4.0), Seedance 2.6 / Flash, MAGI-2 (Apache-2.0) / MAGI-2.5, Meta Muse Video 2, Veo 3.1, Vidu Q3, Lightricks LTX-2.5 Fast / Pro, LTX-2, Wan 3.0, Kling 4.5, or MiniMax H3 (all tagged with `license_tier` + `provenance_disclosure`, automatically blocking retired OpenAI Sora IDs). Run `python3 scripts/validate_plan.py --model-shots assets/examples/model-shots.json --report-json -`, and pass `--commercial-safe-only` to `budget_router.py` when commercial ads or overseas dramas require `commercial-api` / `open-weights-apache2` routes only.
 
 - **HappyWan (Wan 4.0):** 2–45s single-pass flagship (50% longer than Wan 3.0, avoiding splits on >30s–45s long-take dialogues), `480p/720p/1080p` 24fps, 30+ languages & dialects native audiovisual, 70 refs (50 img / 10 vid / 10 aud), `video_edit`/`video_extend`, and 25,000-char prompt budget.
 
-- **MAGI-2 / MAGI-2.5:** 4–30s native 1080p 25fps stereo with prompt time-interval cuts (`[0-4s] ...`); MAGI-2 allows 20 combined refs while MAGI-2.5 scales to 70 refs (50 img/10 vid/10 aud) plus `video_edit`/`video_extend`.
+- **MAGI-2 / MAGI-2.5:** 4–30s native 1080p 25fps stereo with prompt time-interval cuts (`[0-4s] ...`); MAGI-2 (`open-weights-apache2`) allows 20 combined refs while MAGI-2.5 scales to 70 refs (50 img/10 vid/10 aud) plus `video_edit`/`video_extend`.
 - **Meta Muse Video 2:** high-value 4–30s dialogue acting (`$0.08/s` configurable reference tier), quoted-timecode speech directing, up to 20 images, and `continue-video`; **native 720p 24fps only** (plan external upscaling for 1080p/4K).
-- **Veo 3.1 / Vidu Q3 / LTX-2:** Veo 3.1 enforces discrete 4/6/8s cinematic slots; Vidu Q3 provides 1–16s multi-image character locks and zh/en/ja audio; LTX-2 offers local/low-cost open-weights 4K 50fps single-pass audiovisual DiT (ComfyUI-friendly).
+- **Veo 3.1 / Vidu Q3 / LTX-2.5 & LTX-2:** Veo 3.1 enforces discrete 4/6/8s cinematic slots; Vidu Q3 provides 1–16s multi-image character locks and zh/en/ja audio; Lightricks **LTX-2.5 Fast** (2–20s, up to 1440p, native multi-shot cuts + sync audio + Audio-to-Video `a2v`), **LTX-2.5 Pro** (2–10s, 720p/1080p DFR fine-face & short-text fidelity), and LTX-2 carry `open-weights-community` terms—verify commercial revenue thresholds or enable `--commercial-safe-only`.
 
 General routing:
 

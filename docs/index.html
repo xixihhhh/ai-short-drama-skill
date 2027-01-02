@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Dramake",
-  "softwareVersion": "1.6.1",
+  "softwareVersion": "1.7.0",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "macOS, Linux, Windows",
   "offers": {
@@ -44,9 +44,9 @@
   "image": "https://xixihhhh.github.io/ai-short-drama-skill/assets/social-preview.png",
   "featureList": [
     "Multi-episode continuity checks",
-    "12 late-2026 video model storyboard presets (incl. Alibaba HappyWan 45s) & Sora retirement guard",
+    "14 video model storyboard presets (incl. Lightricks LTX-2.5 Fast/Pro & Alibaba HappyWan 45s) with license_tier & Sora retirement guard",
     "Interactive offline HTML5 animatic beatboard",
-    "Multi-model tiered budget routing with official Model IDs",
+    "Multi-model tiered budget routing with --commercial-safe-only & official Model IDs",
     "Offline rough-cut prototyping",
     "Cross-cut dialogue export"
   ]
@@ -294,9 +294,14 @@
             <td>Wan R2V vs keyframe exclusivity (30s video+output cap); frame-step contact vectors</td>
           </tr>
           <tr>
+            <td><strong>LTX-2.5 Fast / Pro</strong></td>
+            <td>Fast: <strong>2–20s</strong> up to <strong>1440p</strong> native multi-shot + Audio-to-Video (<code>a2v</code>); Pro: <strong>2–10s</strong> 720p/1080p <strong>DFR fine-face &amp; short-text</strong> (<code>fal-ai/ltx-2.5/text-to-video/fast|pro</code>)</td>
+            <td><code>open-weights-community</code> (Lightricks LTX Community License); pass <code>--commercial-safe-only</code> in <code>budget_router.py</code> for ad/overseas zero-ambiguity routing</td>
+          </tr>
+          <tr>
             <td><strong>LTX-2 (Open Weights DiT)</strong></td>
             <td>Local/low-cost single-pass 4K 50fps audiovisual DiT (<code>fal-ai/ltx-2/text-to-video/fast</code>, ComfyUI-friendly)</td>
-            <td>$0.00/s local default (override via <code>--rates</code> for cloud); benchmark VRAM &amp; lip-sync before batching</td>
+            <td><code>open-weights-community</code>; $0.00/s local default (override via <code>--rates</code> for cloud); benchmark VRAM &amp; lip-sync before batching</td>
           </tr>
           <tr>
             <td><strong>Retired Guard: OpenAI Sora</strong></td>
@@ -465,7 +470,7 @@
 <footer>
   <div class="wrap foot-grid">
     <div>
-      <strong>Dramake v1.6.1</strong> · Part of the <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> · MIT License
+      <strong>Dramake v1.7.0</strong> · Part of the <a href="https://xixihhhh.github.io/">Open AI Video Suite</a> · MIT License
     </div>
     <div class="foot-links">
       <a href="animatic-lab.html">Animatic Lab</a>

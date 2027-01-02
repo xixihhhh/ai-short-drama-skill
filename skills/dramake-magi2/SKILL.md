@@ -4,7 +4,7 @@ description: Route 4–30s 1080p 25fps multi-cut audiovisual scenes, heavy multi
 license: MIT
 metadata:
   author: Dramake contributors
-  version: 1.6.1
+  version: 1.7.0
   category: video-production
   tags: ai-video, magi-2, magi-2.5, sand-ai, multi-cut, native-audio, video-edit, video-extend, model-routing
 ---

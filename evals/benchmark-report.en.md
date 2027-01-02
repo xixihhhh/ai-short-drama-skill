@@ -1,12 +1,12 @@
-# Dramake v1.6.1 Validation Report
+# Dramake v1.7.0 Validation Report
 
 [简体中文](benchmark-report.md)
 
-Date: 2026-12-31
+Date: 2027-01-02
 
-This release validates structured `evals/evals.json` v2.0 (35 representative scenarios, 138 objective pass/fail expectations, 79 mapped deterministic checks, 48 verified repository file references) and uses GitHub Actions CI (`ci.yml` + `security.yml`) plus local deterministic tests to verify the zero-dependency 9-tool `dramake-mcp` server, all 6 runnable production packs, 5-language READMEs and bilingual parity, all 12 main/modular skills, ecosystem distribution manifests, all 13 production templates, all 12 late-2026 model storyboard presets (including Alibaba HappyWan 45s flagship) + Sora retirement interception, offline animatic beatboard / tiered budget routing / rough-cut / handoff / cut-diff tooling, and packaged archive integrity.
+This release validates structured `evals/evals.json` v2.0 (36 representative scenarios, 141 objective pass/fail expectations, 82 mapped deterministic checks, 51 verified repository file references) and uses GitHub Actions CI (`ci.yml` + `security.yml`) plus local deterministic tests to verify the zero-dependency 9-tool `dramake-mcp` server, all 6 runnable production packs, 5-language READMEs and bilingual parity, all 12 main/modular skills, ecosystem distribution manifests, all 13 production templates, all 14 active video model storyboard presets (including Lightricks LTX-2.5 Fast/Pro, Alibaba HappyWan 45s flagship, full `license_tier` + `provenance_disclosure`) + Sora retirement interception, `--commercial-safe-only` budget routing, offline animatic beatboard / tiered budget routing / rough-cut / handoff / cut-diff tooling, and packaged archive integrity.
 
-## Covered Scenarios (35 Cases)
+## Covered Scenarios (36 Cases)
 
 1. 90-second live-action family short with user-selected execution surfaces and a spend cap;
 2. 3-minute anthology episode with recurring character voices and native dialogue;
@@ -43,19 +43,20 @@ This release validates structured `evals/evals.json` v2.0 (35 representative sce
 33. Late-2026 11-model storyboard bounds (MAGI-2/2.5, Muse Video 2 720p reminder, Veo 3.1 4/6/8s, Vidu Q3, LTX-2) and retired OpenAI Sora interception.
 34. 40-shot tiered budget routing across quality/balanced/economy with official Model IDs in ClipForge, MuxGate, and NodeReel bundles.
 35. Alibaba HappyWan (Wan 4.0) 38s 70-reference uninterrupted dialect one-take routing, >45s splitting, and multi-provider official ID exports.
+36. Lightricks LTX-2.5 Fast (1440p multi-shot + `a2v`) / Pro (1080p DFR fine-face & short-text), full `license_tier` metadata, and `--commercial-safe-only` budget routing with ClipForge / MuxGate / NodeReel pass-through.
 
 ## Deterministic Checks
 
-The v1.6.1 tests exercise all 12 active late-2026 storyboard presets (`happywan` 2–45s & >45s splits + 70 refs + `video_edit`/`video_extend` + 25k chars + `happywan-prime`, `magi-2` 20 combined refs + time-interval cuts, `magi-2.5` 70 refs + `video_edit`/`video_extend`, `muse-video-2` native 720p upscale warning + `continue-video`, `veo-3.1` discrete 4/6/8s validation & discrete splits, `vidu-q3` 16s cap + zh/en/ja, `ltx-2` open-weights 4K 50fps), retired OpenAI Sora interception (`sora`/`sora-2`/`sora-2-pro`, shut down 2026-09-24) across both storyboarding and budget routing, uninterrupted >30s–45s HappyWan one-take routing with official provider ID exports (`ClipForge`/`MuxGate` `happywan`, `NodeReel`/`OpenRouter` `alibaba/happywan`, `fal` `alibaba/happy-wan/text-to-video`), playable offline animatic beatboards (`animatic_builder.py` + `docs/animatic-lab.html`), standalone modular sub-skills, protected field edits, and all 64 combinations of the continuity lab’s six switches. `tests/mcp_sdk_smoke.py` verifies all 9 tools against both official Python MCP SDK `1.30.0` and `2.4.1`.
+The v1.7.0 tests exercise all 14 active storyboard presets (`ltx-2.5-fast` 2–20s 1440p multi-shot + `a2v`, `ltx-2.5-pro` 2–10s 720p/1080p DFR fine-face & short-text, `happywan` 2–45s & >45s splits + 70 refs + `video_edit`/`video_extend` + 25k chars + `happywan-prime`, `magi-2` Apache-2.0 20 combined refs + time-interval cuts, `magi-2.5` 70 refs + `video_edit`/`video_extend`, `muse-video-2` native 720p upscale warning + `continue-video`, `veo-3.1` discrete 4/6/8s validation & discrete splits, `vidu-q3` 16s cap + zh/en/ja, `ltx-2` open-weights 4K 50fps), `license_tier` & `provenance_disclosure` on every preset, `--commercial-safe-only` routing (CLI & MCP) with `license_tier` pass-through across ClipForge / MuxGate / NodeReel bundles, retired OpenAI Sora interception (`sora`/`sora-2`/`sora-2-pro`, shut down 2026-09-24), playable offline animatic beatboards (`animatic_builder.py` + `docs/animatic-lab.html`), standalone modular sub-skills, protected field edits, and all 64 combinations of the continuity lab’s six switches. `tests/mcp_sdk_smoke.py` verifies all 9 tools against both official Python MCP SDK `1.30.0` and `2.4.1`.
 
 GitHub Actions CI (`.github/workflows/ci.yml`) and the local unit test suite verify:
 
 - Synchronization and version parity across English-first `README.md`, Simplified Chinese `README.zh-CN.md`, compatible `README.en.md`, Japanese/Korean/Spanish READMEs (`README.ja.md`, `README.ko.md`, `README.es.md` with 5-language switcher), and all reference/template/example/report pairs;
 - Both `skills/dramake/SKILL.md` and `skills/dramake/SKILL.en.md` stay at or under 500 lines and route every core capability;
-- All 11 modular sub-skills (`skills/dramake-*/SKILL.md`, including HappyWan-enabled `dramake-wan3` plus `dramake-magi2` and `dramake-muse2`) carry valid YAML frontmatter, version `1.6.1`, concise instructions, and pass standalone isolation checks (zero `../` parent-traversal links);
-- Multi-client plugin manifests (`plugin.json`, `.claude-plugin/`, `.agents/plugins/`, `.codex-plugin/`, `.cursor-plugin/`, `.clawhub/manifest.json`, `skills.sh.json`) and `mcp/server.json` are valid JSON matching version `1.6.1` and listing all 12 skills;
+- All 11 modular sub-skills (`skills/dramake-*/SKILL.md`, including HappyWan-enabled `dramake-wan3` plus `dramake-magi2` and `dramake-muse2`) carry valid YAML frontmatter, version `1.7.0`, concise instructions, and pass standalone isolation checks (zero `../` parent-traversal links);
+- Multi-client plugin manifests (`plugin.json`, `.claude-plugin/`, `.agents/plugins/`, `.codex-plugin/`, `.cursor-plugin/`, `.clawhub/manifest.json`, `skills.sh.json`) and `mcp/server.json` are valid JSON matching version `1.7.0` and listing all 12 skills;
 - End-to-end stdio JSON-RPC 2.0 tests (`tests/test_mcp_server.py`) for the zero-external-dependency Python 3 stdlib `mcp/dramake_mcp.py` 9-tool server (both NDJSON and `Content-Length` framing);
-- Structured `evals/evals.json` v2.0 passes `evals/check_evals.py` and `tests/test_evals_schema.py` (35 evals, 138 objective expectations, 79 deterministic checks, 48 verified file references), documented in bilingual `docs/evaluation.md` / `docs/evaluation.zh-CN.md`;
+- Structured `evals/evals.json` v2.0 passes `evals/check_evals.py` and `tests/test_evals_schema.py` (36 evals, 141 objective expectations, 82 deterministic checks, 51 verified file references), documented in bilingual `docs/evaluation.md` / `docs/evaluation.zh-CN.md`;
 - All 6 runnable production packs (`last-letter`, `lowfps-demo`, `standalone-90s`, `live-action-90s`, `anthology-episode`, `serialized-episode`) plus the 30-second quick-try pack pass `tests/test_examples.py` and `validate_plan.py` offline;
 - The 1280×640 director monitor social card (`docs/assets/social-preview.png`) and GitHub Pages `og:image`/`twitter:image` meta tags pass automated asset and budget checks;
 - Security CI workflow `.github/workflows/security.yml` runs Python AST unsafe-call / `shell=True` inspection, repository secret pattern scanning, workflow permission/expression hardening checks, and Bandit static analysis;

@@ -59,7 +59,10 @@ async def main():
             await call("continuity_patch", {**args, "patch": patch}, error=True)
             assert json.loads(path.read_text(encoding="utf-8")) == source and list(tmp_dir.iterdir()) == [path]
             model = await call("validate_plan", {"model_shots": str(ASSETS / "model-shots.json")})
-            assert len(model["model_report"]["prompts"]) == 12
+            assert len(model["model_report"]["prompts"]) == 14
+            assert model["model_report"]["prompts"][12]["official_model_id"] == "fal-ai/ltx-2.5/text-to-video/fast"
+            assert model["model_report"]["prompts"][12]["license_tier"] == "open-weights-community"
+            assert model["model_report"]["prompts"][13]["official_model_id"] == "fal-ai/ltx-2.5/text-to-video/pro"
 
             # v1.6.0: retired Sora interception over MCP
             sora_path = tmp_dir / "sora-shots.json"
@@ -129,11 +132,22 @@ async def main():
             assert (bundle_dir / "nodereel-pipeline.json").is_file()
             mg_models = {j["provider_model"] for j in plan["production_exports"]["muxgate"]["jobs"]}
             assert "meta/muse-video-2" in mg_models or "doubao-seedance-2-6-261215" in mg_models
+            assert all(j.get("license_tier") for j in plan["production_exports"]["muxgate"]["jobs"])
+
+            # v1.7.0: commercial_safe_only mode filters out open-weights-community & local-owned routes
+            safe_budget = await call("optimize_episode_budget", {
+                "input_path": str(episode_json),
+                "strategy": "economy",
+                "commercial_safe_only": True,
+            })
+            safe_plan = safe_budget["budget_plan"]
+            assert safe_plan["commercial_safe_only"] is True
+            assert set(safe_plan["summary"]["license_tiers_used"]).issubset({"commercial-api", "open-weights-apache2"})
 
             print(
-                "9 tools verified: continuity patch, 12 model presets (incl. HappyWan 45s) + Sora guard, "
+                "9 tools verified: continuity patch, 14 model presets (incl. LTX-2.5 Fast/Pro & HappyWan 45s) + Sora guard, "
                 f"animatic ({anim['shot_count']} shots, hook={anim['diagnostics']['hook_3s']['score']}), "
-                f"budget ({plan['summary']['original_shots']} shots, savings={plan['summary']['savings_pct']}%)"
+                f"budget ({plan['summary']['original_shots']} shots, savings={plan['summary']['savings_pct']}%, commercial-safe OK)"
             )
 
 

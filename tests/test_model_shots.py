@@ -35,6 +35,8 @@ class StoryboardTests(unittest.TestCase):
             self.viduq3,
             self.ltx2,
             self.happywan,
+            self.ltx25_fast,
+            self.ltx25_pro,
         ) = self.plan["shots"]
 
     def check(self, shot, code=None):
@@ -51,20 +53,29 @@ class StoryboardTests(unittest.TestCase):
 
     def test_catalog_metadata_as_of_and_lifecycle(self):
         catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
-        self.assertEqual(catalog["as_of"], "2026-12-31")
+        self.assertEqual(catalog["as_of"], "2027-01-02")
         expected_profiles = {
             "seedance-2.6", "seedance-2.6-flash", "wan-3.0", "kling-4.5", "minimax-h3",
-            "magi-2", "magi-2.5", "muse-video-2", "veo-3.1", "vidu-q3", "ltx-2", "happywan",
+            "magi-2", "magi-2.5", "muse-video-2", "veo-3.1", "vidu-q3", "ltx-2",
+            "ltx-2.5-fast", "ltx-2.5-pro", "happywan",
         }
         self.assertEqual(set(catalog["profiles"].keys()), expected_profiles)
+        valid_tiers = {"commercial-api", "open-weights-apache2", "open-weights-community"}
         for key, prof in catalog["profiles"].items():
             self.assertEqual(prof.get("lifecycle"), "active", key)
             self.assertTrue(prof.get("official_model_id"), key)
+            self.assertIn(prof.get("license_tier"), valid_tiers, key)
+            self.assertTrue(prof.get("provenance_disclosure"), key)
+        self.assertEqual(catalog["profiles"]["magi-2"]["license_tier"], "open-weights-apache2")
+        self.assertEqual(catalog["profiles"]["ltx-2"]["license_tier"], "open-weights-community")
+        self.assertEqual(catalog["profiles"]["ltx-2.5-fast"]["license_tier"], "open-weights-community")
+        self.assertEqual(catalog["profiles"]["ltx-2.5-pro"]["license_tier"], "open-weights-community")
+        self.assertEqual(catalog["profiles"]["happywan"]["license_tier"], "commercial-api")
         self.assertEqual(set(catalog["deprecated_models"].keys()), {"sora", "sora-2", "sora-2-pro"})
 
     def test_real_examples_render_model_specific_timed_prompts_and_hide_urls(self):
         report = check_model_shots(EXAMPLE)
-        self.assertEqual(report["summary"], {"shots": 12, "conflicts": 0})
+        self.assertEqual(report["summary"], {"shots": 14, "conflicts": 0})
         self.assertEqual(report["warnings"], [])
         self.assertNotIn("media.example.org", json.dumps(report))
         expected_tokens = (
@@ -80,18 +91,25 @@ class StoryboardTests(unittest.TestCase):
             "zh/en/ja audiovisual",
             "4K 50fps open-source DiT",
             "HappyWan / Wan 4.0",
+            "1440p LTX-2.5 Fast",
+            "LTX-2.5 Pro DFR",
         )
         for i, token in enumerate(expected_tokens):
             prompt = report["prompts"][i]["prompt"]
             self.assertIn(token, prompt)
             self.assertIn(self.plan["shots"][i]["exit_state"], prompt)
             self.assertTrue(report["prompts"][i]["official_model_id"])
+            self.assertIn(report["prompts"][i]["license_tier"], {"commercial-api", "open-weights-apache2", "open-weights-community"})
+            self.assertTrue(report["prompts"][i]["provenance_disclosure"])
         self.assertIn("Mei says", report["prompts"][0]["prompt"])
         self.assertIn("metal click", report["prompts"][0]["prompt"])
         self.assertIn("[0-4s]", report["prompts"][5]["prompt"])
         self.assertIn("[4-10s]", report["prompts"][5]["prompt"])
         self.assertIn("[0-5s]", report["prompts"][6]["prompt"])
         self.assertIn("[5-12s]", report["prompts"][6]["prompt"])
+        self.assertIn("[0-5s]", report["prompts"][12]["prompt"])
+        self.assertIn("[5-12s]", report["prompts"][12]["prompt"])
+        self.assertIn("source audio", report["prompts"][12]["prompt"])
 
     def test_all_boundaries_and_feasible_splits(self):
         continuous_specs = [
@@ -106,6 +124,8 @@ class StoryboardTests(unittest.TestCase):
             (self.viduq3, 1, 16),
             (self.ltx2, 2, 20),
             (self.happywan, 2, 45),
+            (self.ltx25_fast, 2, 20),
+            (self.ltx25_pro, 2, 10),
         ]
         for source, low, high in continuous_specs:
             shot = deepcopy(source)
@@ -235,9 +255,56 @@ class StoryboardTests(unittest.TestCase):
     def test_ltx_2_open_source_dit_preset(self):
         rep = self.check(self.ltx2)
         self.assertEqual(rep["prompts"][0]["official_model_id"], "fal-ai/ltx-2/text-to-video/fast")
+        self.assertEqual(rep["prompts"][0]["license_tier"], "open-weights-community")
         self.assertIn("4K 50fps", rep["prompts"][0]["prompt"])
         self.assertIn("ComfyUI-friendly", rep["prompts"][0]["prompt"])
         self.check(dict(self.ltx2, mode="r2v"), "mode")
+
+    def test_ltx_25_fast_and_pro_presets_a2v_1440p_dfr_and_license_tier(self):
+        # LTX-2.5 Fast: 2-20s, up to 1440p, multi-shot cuts + Audio-to-Video (a2v) + open-weights-community
+        rep_fast = self.check(self.ltx25_fast)
+        p_fast = rep_fast["prompts"][0]
+        self.assertEqual(p_fast["official_model_id"], "fal-ai/ltx-2.5/text-to-video/fast")
+        self.assertEqual(p_fast["license_tier"], "open-weights-community")
+        self.assertIn("Community License", p_fast["provenance_disclosure"])
+        self.assertEqual(p_fast["provider_model_ids"]["muxgate"], "ltx-2.5-fast")
+        self.assertEqual(p_fast["provider_model_ids"]["comfyui"], "comfyui/ltx-2.5")
+        self.assertEqual(rep_fast["warnings"], [])
+        for res in ("720p", "1080p", "1440p"):
+            self.assertEqual(self.check(dict(self.ltx25_fast, resolution=res))["warnings"], [])
+        self.assertEqual(self.check(dict(self.ltx25_fast, resolution="4K"))["warnings"][0]["code"], "upscale_required")
+        # >20s splits cleanly
+        over_fast = self.check(dict(self.ltx25_fast, duration_s=21), "split_shot")["issues"][0]
+        self.assertEqual(sum(p["count"] * p["duration_s"] for p in over_fast["split"]), 21)
+        # a2v validation: requires HTTPS source_audio and native_audio=True
+        no_audio_src = deepcopy(self.ltx25_fast)
+        del no_audio_src["source_audio"]
+        self.check(no_audio_src, "keyframe_combination")
+        self.check(dict(self.ltx25_fast, source_audio="http://media.example.org/a.wav"), "reference_https")
+        self.check(dict(self.ltx25_fast, native_audio=False, beats=[{"at_s": 0, "action": "walk"}]), "audio_disabled")
+        # Aliases resolve cleanly
+        for alias in ("ltx-2.5", "fal-ai/ltx-2.5/text-to-video/fast", "comfyui/ltx-2.5"):
+            self.check(dict(self.ltx25_fast, model=alias))
+
+        # LTX-2.5 Pro: 2-10s, 720p/1080p DFR fine-face & short-text + open-weights-community
+        rep_pro = self.check(self.ltx25_pro)
+        p_pro = rep_pro["prompts"][0]
+        self.assertEqual(p_pro["official_model_id"], "fal-ai/ltx-2.5/text-to-video/pro")
+        self.assertEqual(p_pro["license_tier"], "open-weights-community")
+        self.assertEqual(p_pro["provider_model_ids"]["muxgate"], "ltx-2.5-pro")
+        self.assertIn("DFR", p_pro["prompt"])
+        self.assertEqual(rep_pro["warnings"], [])
+        for res in ("720p", "1080p"):
+            self.assertEqual(self.check(dict(self.ltx25_pro, resolution=res))["warnings"], [])
+        for hi_res in ("1440p", "4K"):
+            self.assertEqual(self.check(dict(self.ltx25_pro, resolution=hi_res))["warnings"][0]["code"], "upscale_required")
+        # >10s triggers split_shot
+        over_pro = self.check(dict(self.ltx25_pro, duration_s=12), "split_shot")["issues"][0]
+        self.assertEqual(over_pro["split"], [{"count": 2, "duration_s": 6}])
+        # source_audio outside a2v mode rejected
+        self.check(dict(self.ltx25_pro, source_audio="https://media.example.org/a.wav"), "keyframe_combination")
+        for alias in ("ltx2.5-pro", "fal-ai/ltx-2.5/text-to-video/pro", "lightricks/ltx-2.5-pro"):
+            self.check(dict(self.ltx25_pro, model=alias))
 
     def test_happywan_45s_70_refs_modes_and_provider_ids(self):
         img = {"type": "image", "url": "https://media.example.org/cast.jpg", "role": "character canon"}

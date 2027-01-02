@@ -9,8 +9,8 @@
       "name": "dramake",
       "displayName": "Dramake",
       "source": "./skills",
-      "version": "1.6.1",
-      "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Cursor. Ships the full bilingual dramake skill plus 11 standalone modular sub-skills covering novel adaptation, character/prop/voice canon, storyboarding, HappyWan (Wan 4.0) / MAGI-2 & 2.5 / Muse Video 2 / Seedance 2.6 / Veo 3.1 / Vidu Q3 / LTX-2 / Wan 3 / MiniMax H3 routing, anti-slop QA, and rough-cut/Jianying/EDL/shot-manifest.json v1.0 delivery.",
+      "version": "1.7.0",
+      "description": "Director-level, provider-neutral AI short drama and short film production pipeline for Cursor. Ships the full bilingual dramake skill plus 11 standalone modular sub-skills covering novel adaptation, character/prop/voice canon, storyboarding, 14-model routing (HappyWan, MAGI-2 & 2.5, Muse Video 2, Seedance 2.6, Veo 3.1, Vidu Q3, LTX-2.5 Fast/Pro & LTX-2, Wan 3, MiniMax H3) with license_tier commercial-safe routing, anti-slop QA, and rough-cut/Jianying/EDL/shot-manifest.json v1.0 delivery.",
       "author": {
         "name": "xixihhhh",
         "url": "https://github.com/xixihhhh"
@@ -34,6 +34,7 @@
         "veo-3.1",
         "vidu-q3",
         "ltx-2",
+        "ltx-2.5",
         "minimax-h3",
         "jianying",
         "shot-manifest",

@@ -24,7 +24,7 @@ Dramake 提供导演级 Agent Skill 套件与零依赖本地 MCP 服务。离线
 <p>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml"><img src="https://github.com/xixihhhh/ai-short-drama-skill/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/xixihhhh/ai-short-drama-skill/releases/latest"><img src="https://img.shields.io/github/v/release/xixihhhh/ai-short-drama-skill?style=flat-square&amp;color=7c3aed" alt="Release"></a>
-  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.6.1-2563eb?style=flat-square" alt="Skill v1.6.1"></a>
+  <a href="skills/dramake/SKILL.md"><img src="https://img.shields.io/badge/Skill-v1.7.0-2563eb?style=flat-square" alt="Skill v1.7.0"></a>
   <a href="mcp/README.md"><img src="https://img.shields.io/badge/MCP-9_Tools_Zero--Dep-14b8a6?style=flat-square" alt="MCP 9 Tools Zero-Dep"></a>
   <a href="skills.sh.json"><img src="https://img.shields.io/badge/skills.sh-dramake-6366f1?style=flat-square" alt="skills.sh"></a>
   <a href="https://xixihhhh.github.io/ai-short-drama-skill/zh.html"><img src="https://img.shields.io/badge/在线官网-GitHub_Pages-10b981?style=flat-square" alt="在线演示官网"></a>
@@ -47,7 +47,7 @@ Dramake 提供导演级 Agent Skill 套件与零依赖本地 MCP 服务。离线
 
 可用于 **Claude Code**、**OpenAI Codex**、**Cursor**、**OpenClaw**、**WorkBuddy** 及其他支持 `SKILL.md` / Agent Skills 或 MCP stdio 服务的智能体。面向抖音、红果短剧、视频号、快手、B站、TikTok、YouTube 等渠道，同时支持横屏（`16:9`）与竖屏（`9:16`）独立构图与交付；覆盖真人短剧、独立短片、单元剧、连续剧、萌宠、拟人奇幻、动画/漫剧、UGC 与品牌剧情。执行平台、API、MCP 和模型入口始终由用户选择。
 
-[运行 12 套 2026 年底分镜预设](skills/dramake/references/model-storyboards.md)，检查 HappyWan（Wan 4.0，45s/70 参考旗舰）、Seedance 2.6 / Flash、MAGI-2 / MAGI-2.5、Meta Muse Video 2、Veo 3.1、Vidu Q3、LTX-2、Wan 3.0、Kling 4.5、MiniMax H3 的镜头参数并自动拦截已停服的 Sora API。发现穿帮时可[生成修复 Patch 并在副本上复验](skills/dramake/references/episode-continuity.md#审阅并应用修复-patch)。
+[运行 14 套活跃分镜预设](skills/dramake/references/model-storyboards.md)，检查 HappyWan（Wan 4.0，45s/70 参考旗舰）、Seedance 2.6 / Flash、MAGI-2（Apache-2.0）/ MAGI-2.5、Meta Muse Video 2、Veo 3.1、Vidu Q3、Lightricks LTX-2.5 Fast / Pro、LTX-2、Wan 3.0、Kling 4.5、MiniMax H3 的镜头参数与 `license_tier` 商用许可等级，并自动拦截已停服的 Sora API。发现穿帮时可[生成修复 Patch 并在副本上复验](skills/dramake/references/episode-continuity.md#审阅并应用修复-patch)。
 
 <a id="quick-try"></a>
 
@@ -140,7 +140,7 @@ python3 scripts/render_roughcut.py \
 | **`check_export.py`** · `check_export` | 发布前离线成片预检：旋转/SAR 显示画幅、必备音轨、UTF-8 SRT 时间范围，以及 PySceneDetect 场景表对比 `edit-timeline.csv` 查漏剪/多剪 | `python3 scripts/check_export.py examples/last-letter/media/last-letter.mp4 --layout portrait --require-audio --srt skills/dramake/assets/examples/last-letter/last-letter.zh.srt --scene-list skills/dramake/assets/examples/last-letter/scenes.csv --edit-timeline skills/dramake/assets/examples/last-letter/edit-timeline.csv` |
 | **`reference_frames.py`** · `reference_frames` | 生成覆盖首尾的分页 12 帧带逐格时间码审阅图，以及按最终解码帧提取尾帧 | `python3 scripts/reference_frames.py sheets skills/dramake/assets/examples/edit-handoff/reference.mp4 /tmp/review.jpg` |
 | **`animatic_builder.py`** · `build_animatic_preview` | 零外链生成单文件离线 HTML5 动态分镜故事板：含 SVG 构图框与推/拉/摇/移/跟/甩镜箭头、同步字幕、Hook-3s 评分、集尾悬念、时长折线热力图与角色占比 | `python3 scripts/animatic_builder.py output/shot-manifest.json --dialogues output/dialogues.v1.json --output /tmp/animatic.html` |
-| **`budget_router.py`** · `optimize_episode_budget` | 面向 10–80 镜整集短剧，按用户可配置参考单价（支持 `--rates` 覆盖）在 12 模型（HappyWan 45s 旗舰、Seedance 2.6/Flash、MAGI-2/2.5、Muse Video 2、Veo 3.1、Vidu Q3、Wan 3.0、Kling 4.5、MiniMax H3、LTX-2）与本地素材间分层路由，>30s–45s 长对白免拆镜、拦截已退役 Sora、超限镜精确等和拆镜，并按平台官方 Model ID 导出 ClipForge / MuxGate / NodeReel 生产包 | `python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --output-bundle-dir /tmp/budget-bundle` |
+| **`budget_router.py`** · `optimize_episode_budget` | 面向 10–80 镜整集短剧，按用户可配置参考单价（支持 `--rates` 覆盖）在 14 模型（HappyWan 45s 旗舰、Seedance 2.6/Flash、MAGI-2 Apache-2.0/2.5、Muse Video 2、Veo 3.1、Vidu Q3、Lightricks LTX-2.5 Fast/Pro & LTX-2、Wan 3.0、Kling 4.5、MiniMax H3）与本地素材间分层路由，支持 `--commercial-safe-only` 商用安全过滤、>30s–45s 长对白免拆镜、拦截已退役 Sora、超限镜精确等和拆镜，并按平台官方 Model ID 与 `license_tier` 导出 ClipForge / MuxGate / NodeReel 生产包 | `python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --commercial-safe-only --output-bundle-dir /tmp/budget-bundle` |
 
 ## 它和同类方案有什么不同
 
@@ -182,7 +182,8 @@ python3 scripts/render_roughcut.py \
 | **Meta Muse Video 2** | 高性价比 4–30 秒对白表演（`meta/muse-video-2`）、引号+时间码台词导演、20 图参考与 `continue-video` | **原生仅 720p 24fps**（1080p/4K 需外部超分）；`$0.08/s` 可配置参考档位 |
 | **Veo 3.1 / Vidu Q3** | Veo 3.1（`google/veo-3.1`）电影质感主镜与首尾帧；Vidu Q3（`vidu/vidu-q3`）1–16 秒多图角色锁（中英日三语） | Veo 3.1 严格校验 **4 / 6 / 8 秒**离散时长；Vidu Q3 超 16 秒须按出口态拆镜 |
 | **Wan 3.0 / Kling 4.5 / MiniMax H3** | Wan 3.0（`wan3.0-video`）5–30 秒 R2V 长段；Kling 4.5 10–45 秒长动作；MiniMax H3 2–15 秒冲击插镜 | Wan R2V 与首尾帧互斥（30 秒视频总预算）；H3 标准 4 秒起生 |
-| **LTX-2（开源音画 DiT）** | 本地/低成本单 pass 4K 50fps 开源 DiT（`fal-ai/ltx-2/text-to-video/fast`，ComfyUI 友好） | 本地默认 `$0.00/s`（云端可通过 `--rates` 覆盖）；放量前先做单镜显存与口型实测 |
+| **LTX-2.5 Fast / Pro** | Fast：**2–20s**、最高 **1440p** 原生多镜切镜 + 音画同步 + Audio-to-Video（`a2v`）；Pro：**2–10s**、720p/1080p **DFR 精细人脸与短文字**（`fal-ai/ltx-2.5/text-to-video/fast|pro`） | `open-weights-community`（Lightricks 社区许可）；商用广告/出海短剧请在 `budget_router.py` 启用 `--commercial-safe-only` 零版权盲区路由 |
+| **LTX-2（开源音画 DiT）** | 本地/低成本单 pass 4K 50fps 开源 DiT（`fal-ai/ltx-2/text-to-video/fast`，ComfyUI 友好） | `open-weights-community`；本地默认 `$0.00/s`（云端可通过 `--rates` 覆盖）；放量前先做单镜显存与口型实测 |
 | **已退役拦截：OpenAI Sora** | `sora` / `sora-2` / `sora-2-pro`（OpenAI Sora API 已于 2026-09-24 停服） | 分镜校验与预算路由自动报错拦截，推荐替代路线（`seedance-2.6` / `muse-video-2` / `magi-2` / `magi-2.5` / `veo-3.1`） |
 
 无密钥示例模型卡：[`model-card.wan3.example.yaml`](skills/dramake/assets/templates/model-card.wan3.example.yaml) · [`model-card.seedance25.example.yaml`](skills/dramake/assets/templates/model-card.seedance25.example.yaml)。

@@ -946,6 +946,27 @@
         "skills/dramake/assets/examples/model-shots.json",
         "skills/dramake-wan3/SKILL.md"
       ]
+    },
+    {
+      "id": 36,
+      "category": "model-routing-and-budget",
+      "prompt": "Plan LTX-2.5 Fast (1440p multi-shot Audio-to-Video, 2-20s) and LTX-2.5 Pro (720p/1080p DFR fine-face & short-text, 2-10s) shots, then run --commercial-safe-only budget routing for an overseas commercial drama so zero open-weights-community routes leak into ClipForge, MuxGate, or NodeReel manifests.",
+      "expected_output": "Validate ltx-2.5-fast (2-20s, 1440p, a2v + source_audio, multi-shot intervals) and ltx-2.5-pro (2-10s, 720p/1080p DFR) in model_shots.py with license_tier='open-weights-community' and provenance_disclosure; run budget_router.py --commercial-safe-only to restrict all routed shots, fallbacks, and ClipForge/MuxGate/NodeReel exports strictly to commercial-api or open-weights-apache2 while propagating license_tier metadata.",
+      "expectations": [
+        "Validates all 14 active storyboard presets with as_of='2027-01-02', license_tier, and provenance_disclosure, including LTX-2.5 Fast (2-20s, 1440p, a2v) and LTX-2.5 Pro (2-10s, 720p/1080p DFR).",
+        "Enforces --commercial-safe-only (CLI and MCP) so every routed unit and MuxGate fallback stays strictly within commercial-api or open-weights-apache2.",
+        "Propagates license_tier and provenance_disclosure across ClipForge shot-manifest.json, MuxGate batch JSON, and NodeReel pipeline JSON."
+      ],
+      "deterministic_checks": [
+        {"kind": "validator_gate", "target": "skills/dramake/scripts/model_shots.py", "check": "Validates LTX-2.5 Fast (1440p/a2v/20s) and Pro (1080p/DFR/10s) presets and emits license_tier + provenance_disclosure."},
+        {"kind": "unit_test", "target": "tests/test_model_shots.py", "check": "Tests all 14 presets, LTX-2.5 Fast/Pro bounds, a2v validation, and license_tier metadata."},
+        {"kind": "unit_test", "target": "tests/test_budget_router.py", "check": "Tests --commercial-safe-only filtering and license_tier propagation in ClipForge/MuxGate/NodeReel bundles."}
+      ],
+      "files": [
+        "skills/dramake/assets/templates/storyboard-profiles.json",
+        "skills/dramake/assets/examples/model-shots.json",
+        "skills/dramake/scripts/budget_router.py"
+      ]
     }
   ]
 }

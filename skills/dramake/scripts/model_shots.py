@@ -15,11 +15,12 @@ SHOT_FIELDS = {
     "shot_id", "model", "mode", "duration_s", "aspect_ratio", "native_audio",
     "subject", "camera", "entry_state", "exit_state", "beats",
     "first_frame", "last_frame", "references", "resolution", "source_video",
-    "audio_language",
+    "source_audio", "audio_language",
 }
 FRAME_MODES = {"first_frame", "first_last_frame"}
 VIDEO_SOURCE_MODES = {"continue-video", "video_edit", "video_extend"}
-VALID_RESOLUTIONS = {"480p", "720p", "1080p", "2k", "4k"}
+AUDIO_SOURCE_MODES = {"a2v"}
+VALID_RESOLUTIONS = {"480p", "720p", "1080p", "1440p", "2k", "4k"}
 MODEL_ALIASES = {
     "meta-muse-video-2": "muse-video-2",
     "muse-2": "muse-video-2",
@@ -32,6 +33,15 @@ MODEL_ALIASES = {
     "google/veo-3.1": "veo-3.1",
     "vidu/vidu-q3": "vidu-q3",
     "fal-ai/ltx-2/text-to-video/fast": "ltx-2",
+    "ltx-2.5": "ltx-2.5-fast",
+    "ltx2.5": "ltx-2.5-fast",
+    "ltx2.5-fast": "ltx-2.5-fast",
+    "lightricks/ltx-2.5-fast": "ltx-2.5-fast",
+    "fal-ai/ltx-2.5/text-to-video/fast": "ltx-2.5-fast",
+    "comfyui/ltx-2.5": "ltx-2.5-fast",
+    "ltx2.5-pro": "ltx-2.5-pro",
+    "lightricks/ltx-2.5-pro": "ltx-2.5-pro",
+    "fal-ai/ltx-2.5/text-to-video/pro": "ltx-2.5-pro",
     "doubao-seedance-2-6-261215": "seedance-2.6",
     "doubao-seedance-2-6-flash-261215": "seedance-2.6-flash",
     "wan3.0-video": "wan-3.0",
@@ -122,6 +132,22 @@ def media_bindings(shot, profile, emit):
             emit("reference_https", f"Use an HTTPS {field} URL without credentials, queries or fragments.")
     if mode in FRAME_MODES and profile.get("frame_ratio") and shot.get("aspect_ratio") != profile["frame_ratio"]:
         emit("frame_ratio", "Use adaptive for this model's frame modes. The opening frame sets the ratio.")
+
+    if mode in AUDIO_SOURCE_MODES:
+        if "source_audio" not in shot:
+            emit("keyframe_combination", f"Provide an HTTPS source_audio URL for {mode} mode.")
+        elif not https_reference(shot["source_audio"]):
+            emit("reference_https", "Use an HTTPS source_audio URL without credentials, queries or fragments.")
+        if shot.get("native_audio") is False:
+            emit("audio_disabled", "Enable native audio for Audio-to-Video (a2v) mode.")
+        if "source_video" in shot:
+            emit("keyframe_combination", "Use source_video only in continue-video, video_edit, or video_extend modes.")
+        if "references" in shot:
+            emit("reference_combination", "Use references only in r2v, separately from Audio-to-Video (a2v).")
+        return "Drive lip-sync, multi-shot cut timing and pacing directly from the supplied source audio."
+
+    if "source_audio" in shot:
+        emit("keyframe_combination", "Use source_audio only in a2v (Audio-to-Video) mode.")
 
     if mode in VIDEO_SOURCE_MODES:
         if "source_video" not in shot:
@@ -340,11 +366,11 @@ def compile_shot(shot, profiles, deprecated_models, seen, issues, warnings, inde
         warnings.append({"shot_id": sid, "code": "trim_required",
                          "message": f"Plan a {duration}s edit. Generate at least {profile['generate_min_s']}s and trim."})
 
-    # Optional resolution check (e.g. Muse Video 2 native 720p upscale warning for 1080p/4K)
+    # Optional resolution check (e.g. Muse Video 2 native 720p or LTX-2.5 Pro 720p/1080p upscale warning)
     if "resolution" in shot:
         res = shot.get("resolution")
         if not label(res) or res.strip().lower() not in VALID_RESOLUTIONS:
-            emit("resolution", "Choose resolution from 480p, 720p, 1080p, 2K, or 4K.")
+            emit("resolution", "Choose resolution from 480p, 720p, 1080p, 1440p, 2K, or 4K.")
         else:
             res_norm = res.strip().lower()
             if res_norm in profile.get("upscale_warning_resolutions", []):
@@ -395,6 +421,8 @@ def compile_shot(shot, profiles, deprecated_models, seen, issues, warnings, inde
         "shot_id": sid,
         "model": profile["name"],
         "official_model_id": profile["official_model_id"],
+        "license_tier": profile["license_tier"],
+        "provenance_disclosure": profile["provenance_disclosure"],
         "duration_s": duration,
         "generate_s": generate,
         "prompt": prompt,

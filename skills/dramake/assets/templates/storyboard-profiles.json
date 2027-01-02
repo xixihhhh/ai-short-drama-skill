@@ -1,11 +1,13 @@
 {
   "schema": "dramake.storyboard-profiles.v1",
-  "as_of": "2026-12-31",
-  "scope": "Offline planning presets. Recheck the selected endpoint before generation.",
+  "as_of": "2027-01-02",
+  "scope": "Offline planning presets. Recheck the selected endpoint, license terms, and live rates before generation.",
   "profiles": {
     "seedance-2.6": {
       "name": "Seedance 2.6",
       "lifecycle": "active",
+      "license_tier": "commercial-api",
+      "provenance_disclosure": "Commercial hosted API (Volcengine Ark); verify commercial ToS, likeness/voice rights, and platform AI-disclosure/C2PA labels before distribution.",
       "official_model_id": "doubao-seedance-2-6-261215",
       "native_resolution": "1080p",
       "native_fps": 24,
@@ -21,6 +23,8 @@
     "seedance-2.6-flash": {
       "name": "Seedance 2.6 Flash",
       "lifecycle": "active",
+      "license_tier": "commercial-api",
+      "provenance_disclosure": "Commercial hosted API (Volcengine Ark); verify commercial ToS, likeness/voice rights, and platform AI-disclosure/C2PA labels before distribution.",
       "official_model_id": "doubao-seedance-2-6-flash-261215",
       "native_resolution": "1080p",
       "native_fps": 24,
@@ -36,6 +40,8 @@
     "wan-3.0": {
       "name": "Wan 3.0",
       "lifecycle": "active",
+      "license_tier": "commercial-api",
+      "provenance_disclosure": "Commercial hosted API (Alibaba DashScope); verify commercial ToS, reference asset rights, and AI provenance disclosures before commercial release.",
       "official_model_id": "wan3.0-video",
       "native_resolution": "1080p",
       "native_fps": 24,
@@ -51,6 +57,8 @@
     "kling-4.5": {
       "name": "Kling 4.5",
       "lifecycle": "active",
+      "license_tier": "commercial-api",
+      "provenance_disclosure": "Commercial hosted API (Kling); verify commercial plan rights, likeness clearances, and AI content disclosure requirements prior to broadcast or ad use.",
       "official_model_id": "kling-v4-5",
       "native_resolution": "1080p",
       "native_fps": 24,
@@ -63,6 +71,8 @@
     "minimax-h3": {
       "name": "MiniMax H3",
       "lifecycle": "active",
+      "license_tier": "commercial-api",
+      "provenance_disclosure": "Commercial hosted API (MiniMax); verify commercial API ToS, audio/voice consent, and AI provenance disclosure before release.",
       "official_model_id": "minimax/video-h3",
       "native_resolution": "1080p",
       "native_fps": 24,
@@ -76,6 +86,8 @@
     "magi-2": {
       "name": "MAGI-2",
       "lifecycle": "active",
+      "license_tier": "open-weights-apache2",
+      "provenance_disclosure": "Apache-2.0 open-weights model (Sand.ai MAGI-2, hosted or self-hosted); commercial use permitted under Apache-2.0—verify auxiliary component terms and required AI disclosure labels.",
       "official_model_id": "sand-ai/magi-2/text-to-video",
       "native_resolution": "1080p",
       "native_fps": 25,
@@ -93,6 +105,8 @@
     "magi-2.5": {
       "name": "MAGI-2.5",
       "lifecycle": "active",
+      "license_tier": "commercial-api",
+      "provenance_disclosure": "Commercial hosted API (Sand.ai MAGI-2.5 flagship); confirm commercial ToS, reference asset rights, and AI provenance/C2PA disclosure before distribution.",
       "official_model_id": "sand-ai/magi-2.5/text-to-video",
       "native_resolution": "1080p",
       "native_fps": 25,
@@ -111,6 +125,8 @@
     "muse-video-2": {
       "name": "Meta Muse Video 2",
       "lifecycle": "active",
+      "license_tier": "commercial-api",
+      "provenance_disclosure": "Commercial hosted API (Meta Muse Video 2); verify provider commercial terms, voice/likeness permissions, and platform AI-content provenance disclosures.",
       "official_model_id": "meta/muse-video-2",
       "native_resolution": "720p",
       "native_fps": 24,
@@ -128,6 +144,8 @@
     "veo-3.1": {
       "name": "Veo 3.1",
       "lifecycle": "active",
+      "license_tier": "commercial-api",
+      "provenance_disclosure": "Commercial hosted API (Google Veo 3.1); SynthID watermarking and Google AI commercial terms apply—preserve required provenance metadata for commercial delivery.",
       "official_model_id": "google/veo-3.1",
       "native_resolution": "1080p",
       "native_fps": 24,
@@ -141,6 +159,8 @@
     "vidu-q3": {
       "name": "Vidu Q3",
       "lifecycle": "active",
+      "license_tier": "commercial-api",
+      "provenance_disclosure": "Commercial hosted API (Shengshu Vidu Q3); verify commercial subscription rights, character reference ownership, and AI disclosure compliance.",
       "official_model_id": "vidu/vidu-q3",
       "native_resolution": "1080p",
       "native_fps": 24,
@@ -155,6 +175,8 @@
     "ltx-2": {
       "name": "LTX-2",
       "lifecycle": "active",
+      "license_tier": "open-weights-community",
+      "provenance_disclosure": "Lightricks LTX Community License (open weights); free for commercial use under revenue threshold—verify enterprise commercial license terms and AI provenance disclosure before paid ad or overseas drama release.",
       "official_model_id": "fal-ai/ltx-2/text-to-video/fast",
       "native_resolution": "4k",
       "native_fps": 50,
@@ -165,9 +187,62 @@
       "audio": [true, false],
       "prompt": "{duration}s {ratio} single-pass 4K 50fps open-source DiT (ComfyUI-friendly). {subject}. {bindings} Open on {entry}. {camera}. {beats} End on {exit}. {sound}"
     },
+    "ltx-2.5-fast": {
+      "name": "LTX-2.5 Fast",
+      "lifecycle": "active",
+      "license_tier": "open-weights-community",
+      "provenance_disclosure": "Lightricks LTX-2.5 Community License (open weights); verify revenue-threshold commercial licensing ($10M cap or current terms) and C2PA/AI disclosure before commercial ad or overseas drama delivery.",
+      "official_model_id": "fal-ai/ltx-2.5/text-to-video/fast",
+      "provider_model_ids": {
+        "fal": "fal-ai/ltx-2.5/text-to-video/fast",
+        "muxgate": "ltx-2.5-fast",
+        "comfyui": "comfyui/ltx-2.5"
+      },
+      "native_resolution": "1440p",
+      "supported_resolutions": ["720p", "1080p", "1440p"],
+      "upscale_warning_resolutions": ["4k"],
+      "native_fps": 24,
+      "audio_spec": "native synchronized audiovisual + Audio-to-Video (A2V) timing",
+      "local_open_weights": true,
+      "supports_time_ranges": true,
+      "supports_audio_to_video": true,
+      "duration_s": [2, 20],
+      "aspect_ratios": ["16:9", "9:16", "1:1"],
+      "modes": ["t2v", "first_frame", "first_last_frame", "a2v"],
+      "audio": [true, false],
+      "prompt": "{duration}s {ratio} up to 1440p LTX-2.5 Fast multi-shot native audiovisual DiT (Audio-to-Video ready). {subject}. {bindings} Open on {entry}. {camera}. Multi-shot timeline: {beats} End on {exit}. {sound}"
+    },
+    "ltx-2.5-pro": {
+      "name": "LTX-2.5 Pro",
+      "lifecycle": "active",
+      "license_tier": "open-weights-community",
+      "provenance_disclosure": "Lightricks LTX-2.5 Community License (open weights); verify revenue-threshold commercial licensing ($10M cap or current terms) and C2PA/AI disclosure before commercial ad or overseas drama delivery.",
+      "official_model_id": "fal-ai/ltx-2.5/text-to-video/pro",
+      "provider_model_ids": {
+        "fal": "fal-ai/ltx-2.5/text-to-video/pro",
+        "muxgate": "ltx-2.5-pro",
+        "comfyui": "comfyui/ltx-2.5"
+      },
+      "native_resolution": "1080p",
+      "supported_resolutions": ["720p", "1080p"],
+      "upscale_warning_resolutions": ["1440p", "2k", "4k"],
+      "native_fps": 24,
+      "audio_spec": "native synchronized audiovisual + DFR fine-face & short-text fidelity",
+      "local_open_weights": true,
+      "supports_time_ranges": true,
+      "supports_dfr": true,
+      "supports_audio_to_video": true,
+      "duration_s": [2, 10],
+      "aspect_ratios": ["16:9", "9:16", "1:1"],
+      "modes": ["t2v", "first_frame", "first_last_frame", "a2v"],
+      "audio": [true, false],
+      "prompt": "{duration}s {ratio} 720p/1080p LTX-2.5 Pro DFR fine-face and short-text fidelity audiovisual DiT. {subject}. {bindings} Open on {entry}. {camera}. {beats} Preserve fine facial detail and legible short text through {exit}. {sound}"
+    },
     "happywan": {
       "name": "HappyWan (Wan 4.0)",
       "lifecycle": "active",
+      "license_tier": "commercial-api",
+      "provenance_disclosure": "Commercial hosted API (Alibaba DashScope HappyWan / Wan 4.0); verify commercial ToS, multi-reference clearances, and AI content disclosure labels before commercial release.",
       "official_model_id": "happywan",
       "provider_model_ids": {
         "dashscope": "happywan",

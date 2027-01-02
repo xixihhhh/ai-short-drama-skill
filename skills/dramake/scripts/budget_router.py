@@ -34,6 +34,8 @@ PRICING_DISCLAIMER_ZH = (
 
 DEFAULT_CURRENCY = "USD"
 VALID_STRATEGIES = ("quality", "balanced", "economy")
+COMMERCIAL_SAFE_LICENSE_TIERS = ("commercial-api", "open-weights-apache2")
+VALID_LICENSE_TIERS = ("commercial-api", "open-weights-apache2", "open-weights-community", "local-owned")
 
 # Deprecated models intercepted across baseline, shot preferences, and custom rate files.
 DEPRECATED_MODELS: dict[str, dict[str, Any]] = {
@@ -71,6 +73,15 @@ MODEL_ALIASES: dict[str, str] = {
     "google/veo-3.1": "veo-3.1",
     "vidu/vidu-q3": "vidu-q3",
     "fal-ai/ltx-2/text-to-video/fast": "ltx-2",
+    "ltx-2.5": "ltx-2.5-fast",
+    "ltx2.5": "ltx-2.5-fast",
+    "ltx2.5-fast": "ltx-2.5-fast",
+    "lightricks/ltx-2.5-fast": "ltx-2.5-fast",
+    "fal-ai/ltx-2.5/text-to-video/fast": "ltx-2.5-fast",
+    "comfyui/ltx-2.5": "ltx-2.5-fast",
+    "ltx2.5-pro": "ltx-2.5-pro",
+    "lightricks/ltx-2.5-pro": "ltx-2.5-pro",
+    "fal-ai/ltx-2.5/text-to-video/pro": "ltx-2.5-pro",
     "local/static-stock": "local-static-stock",
     "happy-wan": "happywan",
     "happywan-(wan-4.0)": "happywan",
@@ -86,6 +97,8 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "seedance-2.6": {
         "name": "Seedance 2.6",
         "lifecycle": "active",
+        "license_tier": "commercial-api",
+        "provenance_disclosure": "Commercial hosted API (Volcengine Ark); verify commercial ToS, likeness/voice rights, and platform AI-disclosure/C2PA labels.",
         "official_model_id": "doubao-seedance-2-6-261215",
         "tier": "flagship",
         "native_resolution": "1080p",
@@ -101,6 +114,8 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "seedance-2.6-flash": {
         "name": "Seedance 2.6 Flash",
         "lifecycle": "active",
+        "license_tier": "commercial-api",
+        "provenance_disclosure": "Commercial hosted API (Volcengine Ark); verify commercial ToS, likeness/voice rights, and platform AI-disclosure/C2PA labels.",
         "official_model_id": "doubao-seedance-2-6-flash-261215",
         "tier": "balanced-fast",
         "native_resolution": "1080p",
@@ -116,6 +131,8 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "magi-2": {
         "name": "MAGI-2",
         "lifecycle": "active",
+        "license_tier": "open-weights-apache2",
+        "provenance_disclosure": "Apache-2.0 open-weights model (Sand.ai MAGI-2, hosted or self-hosted); commercial use permitted under Apache-2.0—verify auxiliary encoder terms and AI disclosure labels.",
         "official_model_id": "sand-ai/magi-2/text-to-video",
         "tier": "flagship-moe",
         "native_resolution": "1080p",
@@ -131,6 +148,8 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "magi-2.5": {
         "name": "MAGI-2.5",
         "lifecycle": "active",
+        "license_tier": "commercial-api",
+        "provenance_disclosure": "Commercial hosted API (Sand.ai MAGI-2.5 flagship); confirm commercial ToS, reference asset rights, and AI provenance/C2PA disclosure.",
         "official_model_id": "sand-ai/magi-2.5/text-to-video",
         "tier": "flagship-hosted",
         "native_resolution": "1080p",
@@ -146,6 +165,8 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "muse-video-2": {
         "name": "Meta Muse Video 2",
         "lifecycle": "active",
+        "license_tier": "commercial-api",
+        "provenance_disclosure": "Commercial hosted API (Meta Muse Video 2); verify provider commercial terms, voice/likeness permissions, and platform AI-content disclosures.",
         "official_model_id": "meta/muse-video-2",
         "tier": "dialogue-value",
         "native_resolution": "720p",
@@ -162,6 +183,8 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "veo-3.1": {
         "name": "Veo 3.1",
         "lifecycle": "active",
+        "license_tier": "commercial-api",
+        "provenance_disclosure": "Commercial hosted API (Google Veo 3.1); SynthID watermarking and Google AI commercial terms apply.",
         "official_model_id": "google/veo-3.1",
         "tier": "cinema-flagship",
         "native_resolution": "1080p",
@@ -178,6 +201,8 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "vidu-q3": {
         "name": "Vidu Q3",
         "lifecycle": "active",
+        "license_tier": "commercial-api",
+        "provenance_disclosure": "Commercial hosted API (Shengshu Vidu Q3); verify commercial subscription rights, character reference ownership, and AI disclosure compliance.",
         "official_model_id": "vidu/vidu-q3",
         "tier": "character-lock",
         "native_resolution": "1080p",
@@ -193,6 +218,8 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "wan-3.0": {
         "name": "Wan 3.0",
         "lifecycle": "active",
+        "license_tier": "commercial-api",
+        "provenance_disclosure": "Commercial hosted API (Alibaba DashScope); verify commercial ToS, reference asset rights, and AI provenance disclosures.",
         "official_model_id": "wan3.0-video",
         "tier": "value",
         "native_resolution": "1080p",
@@ -203,11 +230,13 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "retry_factor": 1.2,
         "native_audio": True,
         "best_for": ["narrative_medium", "transition_broll"],
-        "fallbacks": ["seedance-2.6-flash", "ltx-2"],
+        "fallbacks": ["seedance-2.6-flash", "muse-video-2"],
     },
     "happywan": {
         "name": "HappyWan (Wan 4.0)",
         "lifecycle": "active",
+        "license_tier": "commercial-api",
+        "provenance_disclosure": "Commercial hosted API (Alibaba DashScope HappyWan / Wan 4.0); verify commercial ToS, multi-reference clearances, and AI content disclosure labels.",
         "official_model_id": "happywan",
         "clipforge_model_id": "happywan",
         "muxgate_model_id": "happywan",
@@ -234,6 +263,8 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "happywan-prime": {
         "name": "HappyWan Prime (Accelerated)",
         "lifecycle": "active",
+        "license_tier": "commercial-api",
+        "provenance_disclosure": "Commercial hosted API (Alibaba DashScope HappyWan Prime); verify commercial ToS, multi-reference clearances, and AI content disclosure labels.",
         "official_model_id": "happywan-prime",
         "clipforge_model_id": "happywan-prime",
         "muxgate_model_id": "happywan-prime",
@@ -260,6 +291,8 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "kling-4.5": {
         "name": "Kling 4.5",
         "lifecycle": "active",
+        "license_tier": "commercial-api",
+        "provenance_disclosure": "Commercial hosted API (Kling); verify commercial plan rights, likeness clearances, and AI content disclosure requirements.",
         "official_model_id": "kling-v4-5",
         "tier": "action-flagship",
         "native_resolution": "1080p",
@@ -275,6 +308,8 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "minimax-h3": {
         "name": "MiniMax H3",
         "lifecycle": "active",
+        "license_tier": "commercial-api",
+        "provenance_disclosure": "Commercial hosted API (MiniMax); verify commercial API ToS, audio/voice consent, and AI provenance disclosure.",
         "official_model_id": "minimax/video-h3",
         "tier": "hero-insert",
         "native_resolution": "1080p",
@@ -290,10 +325,12 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
     "ltx-2": {
         "name": "LTX-2 (Open Weights / Local)",
         "lifecycle": "active",
+        "license_tier": "open-weights-community",
+        "provenance_disclosure": "Lightricks LTX Community License (open weights); verify revenue-threshold commercial licensing and AI provenance disclosure before commercial ad/overseas distribution.",
         "official_model_id": "fal-ai/ltx-2/text-to-video/fast",
         "tier": "open-local",
         "native_resolution": "4k",
-        "pricing_note": "Local ComfyUI/open-weights default $0.00/s (override via --rates for cloud endpoints, e.g. ~$0.02/s).",
+        "pricing_note": "Local ComfyUI/open-weights default $0.00/s (override via --rates for cloud endpoints, e.g. ~$0.04/s).",
         "min_duration_s": 2.0,
         "generate_min_s": 2.0,
         "max_duration_s": 20.0,
@@ -303,9 +340,63 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "best_for": ["narrative_medium", "transition_broll", "complex_action"],
         "fallbacks": ["wan-3.0", "muse-video-2"],
     },
+    "ltx-2.5-fast": {
+        "name": "LTX-2.5 Fast (1440p Multi-Shot / A2V)",
+        "lifecycle": "active",
+        "license_tier": "open-weights-community",
+        "provenance_disclosure": "Lightricks LTX-2.5 Community License (open weights); verify revenue-threshold commercial licensing ($10M cap or current terms) and C2PA/AI disclosure before commercial ad or overseas drama delivery.",
+        "official_model_id": "fal-ai/ltx-2.5/text-to-video/fast",
+        "clipforge_model_id": "fal-ai/ltx-2.5/text-to-video/fast",
+        "muxgate_model_id": "ltx-2.5-fast",
+        "nodereel_model_id": "fal-ai/ltx-2.5/text-to-video/fast",
+        "provider_model_ids": {
+            "fal": "fal-ai/ltx-2.5/text-to-video/fast",
+            "muxgate": "ltx-2.5-fast",
+            "comfyui": "comfyui/ltx-2.5",
+        },
+        "tier": "open-fast-multishot",
+        "native_resolution": "1440p",
+        "pricing_note": "Configurable cloud reference $0.04/s (override via --rates to $0.00/s for local ComfyUI/open-weights runs).",
+        "min_duration_s": 2.0,
+        "generate_min_s": 2.0,
+        "max_duration_s": 20.0,
+        "unit_price_per_s": 0.04,
+        "retry_factor": 1.15,
+        "native_audio": True,
+        "best_for": ["complex_action", "narrative_medium", "transition_broll"],
+        "fallbacks": ["wan-3.0", "magi-2", "muse-video-2"],
+    },
+    "ltx-2.5-pro": {
+        "name": "LTX-2.5 Pro (DFR Fine-Face & Short-Text)",
+        "lifecycle": "active",
+        "license_tier": "open-weights-community",
+        "provenance_disclosure": "Lightricks LTX-2.5 Community License (open weights); verify revenue-threshold commercial licensing ($10M cap or current terms) and C2PA/AI disclosure before commercial ad or overseas drama delivery.",
+        "official_model_id": "fal-ai/ltx-2.5/text-to-video/pro",
+        "clipforge_model_id": "fal-ai/ltx-2.5/text-to-video/pro",
+        "muxgate_model_id": "ltx-2.5-pro",
+        "nodereel_model_id": "fal-ai/ltx-2.5/text-to-video/pro",
+        "provider_model_ids": {
+            "fal": "fal-ai/ltx-2.5/text-to-video/pro",
+            "muxgate": "ltx-2.5-pro",
+            "comfyui": "comfyui/ltx-2.5",
+        },
+        "tier": "open-pro-dfr",
+        "native_resolution": "1080p",
+        "pricing_note": "Configurable cloud reference $0.06/s (override via --rates to $0.00/s for local ComfyUI/open-weights runs).",
+        "min_duration_s": 2.0,
+        "generate_min_s": 2.0,
+        "max_duration_s": 10.0,
+        "unit_price_per_s": 0.06,
+        "retry_factor": 1.2,
+        "native_audio": True,
+        "best_for": ["hero_dialogue_closeup", "static_insert"],
+        "fallbacks": ["muse-video-2", "vidu-q3", "wan-3.0"],
+    },
     "local-static-stock": {
         "name": "Local Static / Stock Library",
         "lifecycle": "active",
+        "license_tier": "local-owned",
+        "provenance_disclosure": "Studio-owned local static plate or licensed stock library asset; verify underlying stock/font/prop clearances before commercial distribution.",
         "official_model_id": "local/static-stock",
         "tier": "local-zero-api",
         "native_resolution": "source",
@@ -316,7 +407,7 @@ DEFAULT_MODEL_CATALOG: dict[str, dict[str, Any]] = {
         "retry_factor": 1.0,
         "native_audio": False,
         "best_for": ["static_insert", "transition_broll"],
-        "fallbacks": ["ltx-2", "wan-3.0"],
+        "fallbacks": ["seedance-2.6-flash", "wan-3.0"],
     },
 }
 
@@ -665,9 +756,9 @@ def _select_model(
         if shot_type == "hero_dialogue_closeup":
             return "muse-video-2", 1, "economy: high-value native dialogue & voice directing on Meta Muse Video 2 ($0.08/s ref, 720p native)"
         if shot_type == "complex_action":
-            return "ltx-2", 1, "economy: open-source single-pass 4K 50fps LTX-2 local/low-cost action coverage"
+            return "ltx-2.5-fast", 1, "economy: LTX-2.5 Fast (1440p multi-shot + native audio/A2V, configurable $0.04/s cloud ref or $0.00/s local)"
         if shot_type == "narrative_medium":
-            return "ltx-2", 1, "economy: open-source single-pass LTX-2 local/low-cost narrative coverage"
+            return "ltx-2", 1, "economy: open-weights single-pass LTX-2 local/low-cost narrative coverage"
         if shot_type == "transition_broll":
             return "local-static-stock", 1, "economy: stock/local ambient b-roll avoids API spend"
         return "local-static-stock", 1, "economy: local static insert / text plate at zero API cost"
@@ -700,6 +791,41 @@ def _select_model(
             return "seedance-2.6-flash", 1, "balanced: fast transition b-roll on Seedance 2.6 Flash"
         return "wan-3.0", 1, "balanced: longer atmospheric transition on Wan 3.0"
     return "local-static-stock", 1, "balanced: static prop/text insert handled locally without API spend"
+
+
+def _enforce_commercial_safe(
+    model_key: str,
+    shot_type: str,
+    duration_s: float,
+    strategy: str,
+    route_reason: str,
+    catalog: dict[str, dict[str, Any]],
+) -> tuple[str, str]:
+    """Ensure the chosen route belongs strictly to commercial-api or open-weights-apache2."""
+    spec = catalog[model_key]
+    if spec["license_tier"] in COMMERCIAL_SAFE_LICENSE_TIERS:
+        return model_key, route_reason
+
+    orig_tier = spec["license_tier"]
+    if shot_type == "hero_dialogue_closeup":
+        replacement = "muse-video-2"
+    elif shot_type == "complex_action":
+        if strategy == "economy":
+            replacement = "seedance-2.6-flash" if duration_s < 5.0 else "wan-3.0"
+        elif duration_s > 30.0:
+            replacement = "kling-4.5"
+        elif duration_s >= 10.0:
+            replacement = "magi-2"
+        else:
+            replacement = "minimax-h3"
+    else:
+        replacement = "seedance-2.6-flash" if duration_s < 5.0 else "wan-3.0"
+
+    new_tier = catalog[replacement]["license_tier"]
+    return (
+        replacement,
+        f"{route_reason} [commercial-safe-only: replaced {model_key} ({orig_tier}) -> {replacement} ({new_tier})]",
+    )
 
 
 def split_duration_exact(duration_s: float, max_duration_s: float) -> list[float]:
@@ -767,6 +893,7 @@ def _single_model_baseline(
         "model": model_key,
         "official_model_id": spec["official_model_id"],
         "model_name": spec["name"],
+        "license_tier": spec["license_tier"],
         "unit_price_per_s": spec["unit_price_per_s"],
         "execution_units": total_units,
         "total_generate_s": round(total_gen_s, 3),
@@ -782,6 +909,7 @@ def optimize_episode_budget(
     strategy: str = "balanced",
     rates_path: Path | None = None,
     baseline_model: str = "seedance-2.6",
+    commercial_safe_only: bool = False,
 ) -> dict[str, Any]:
     if strategy not in VALID_STRATEGIES:
         raise ValueError(f"Unsupported strategy {strategy!r}; choose from {', '.join(VALID_STRATEGIES)}")
@@ -816,6 +944,10 @@ def optimize_episode_budget(
         shot_type, class_reason = classify_shot(sh, idx, total_shots)
         is_anchor = idx == 0 or idx == total_shots - 1 or (total_shots >= 8 and idx == int(total_shots * 0.75))
         model_key, candidates, route_reason = _select_model(shot_type, sh["duration_s"], strategy, is_anchor, sh)
+        if commercial_safe_only:
+            model_key, route_reason = _enforce_commercial_safe(
+                model_key, shot_type, sh["duration_s"], strategy, route_reason, catalog
+            )
         spec = catalog[model_key]
         rate = Decimal(str(spec["unit_price_per_s"]))
         retry = Decimal(str(spec["retry_factor"]))
@@ -865,6 +997,8 @@ def optimize_episode_budget(
                 "model": model_key,
                 "official_model_id": spec["official_model_id"],
                 "model_name": spec["name"],
+                "license_tier": spec["license_tier"],
+                "provenance_disclosure": spec["provenance_disclosure"],
                 "timeline_in_s": sub_in,
                 "timeline_out_s": sub_out,
                 "duration_s": part_dur,
@@ -916,6 +1050,8 @@ def optimize_episode_budget(
             "model": model_key,
             "official_model_id": spec["official_model_id"],
             "model_name": spec["name"],
+            "license_tier": spec["license_tier"],
+            "provenance_disclosure": spec["provenance_disclosure"],
             "tier": spec["tier"],
             "routing_reason": route_reason,
             "was_split": was_split,
@@ -948,6 +1084,8 @@ def optimize_episode_budget(
             "model": mkey,
             "official_model_id": spec["official_model_id"],
             "model_name": spec["name"],
+            "license_tier": spec["license_tier"],
+            "provenance_disclosure": spec["provenance_disclosure"],
             "tier": spec["tier"],
             "native_resolution": spec["native_resolution"],
             "unit_price_per_s": spec["unit_price_per_s"],
@@ -962,7 +1100,17 @@ def optimize_episode_budget(
             "share_of_shots_pct": round((st["shot_count"] / total_shots) * 100.0, 1),
         })
 
-    production_exports = _build_production_exports(meta, strategy, currency, catalog, execution_units, routed_expected)
+    license_tiers_used = sorted({row["license_tier"] for row in model_breakdown})
+    production_exports = _build_production_exports(
+        meta,
+        strategy,
+        currency,
+        catalog,
+        execution_units,
+        routed_expected,
+        commercial_safe_only=commercial_safe_only,
+        license_tiers_used=license_tiers_used,
+    )
 
     return {
         "schema": "dramake.budget-plan.v1",
@@ -970,6 +1118,8 @@ def optimize_episode_budget(
         "episode_id": meta["episode_id"],
         "title": meta["title"],
         "strategy": strategy,
+        "commercial_safe_only": commercial_safe_only,
+        "allowed_license_tiers": list(COMMERCIAL_SAFE_LICENSE_TIERS if commercial_safe_only else VALID_LICENSE_TIERS),
         "currency": currency,
         "rates_source": rates_source,
         "rates_label": rates_label,
@@ -987,6 +1137,8 @@ def optimize_episode_budget(
             "baseline_expected_cost": primary_baseline["expected_cost"],
             "savings_amount": savings_amount,
             "savings_pct": savings_pct,
+            "commercial_safe_only": commercial_safe_only,
+            "license_tiers_used": license_tiers_used,
         },
         "baselines": baselines,
         "model_breakdown": model_breakdown,
@@ -1003,10 +1155,14 @@ def _build_production_exports(
     catalog: dict[str, dict[str, Any]],
     units: list[dict[str, Any]],
     routed_expected: float,
+    *,
+    commercial_safe_only: bool = False,
+    license_tiers_used: list[str] | None = None,
 ) -> dict[str, Any]:
     total_dur = round(max((u["timeline_out_s"] for u in units), default=0.0), 6)
+    tiers_used = license_tiers_used if license_tiers_used is not None else sorted({u["license_tier"] for u in units})
 
-    # 1. ClipForge-compatible shot-manifest v1.0 (uses aligned official model IDs)
+    # 1. ClipForge-compatible shot-manifest v1.0 (uses aligned official model IDs + license_tier)
     clipforge_shots = []
     for u in units:
         spec = catalog[u["model"]]
@@ -1027,6 +1183,8 @@ def _build_production_exports(
             "prompt": u["prompt"],
             "model_route": spec.get("clipforge_model_id", spec["official_model_id"]),
             "model_preset": u["model"],
+            "license_tier": spec["license_tier"],
+            "provenance_disclosure": spec["provenance_disclosure"],
             "generate_s": u["generate_s"],
             "subtitles": [],
         }
@@ -1056,6 +1214,8 @@ def _build_production_exports(
             "dramake": {
                 "schema_profile": "budget-routed-handoff-v1",
                 "strategy": strategy,
+                "commercial_safe_only": commercial_safe_only,
+                "license_tiers_used": tiers_used,
                 "currency": currency,
                 "estimated_reference_cost": routed_expected,
                 "pricing_disclaimer": PRICING_DISCLAIMER_EN,
@@ -1063,10 +1223,16 @@ def _build_production_exports(
         },
     }
 
-    # 2. MuxGate batch routing manifest (aligned official model IDs)
+    # 2. MuxGate batch routing manifest (aligned official model IDs + license_tier)
     muxgate_jobs = []
     for idx, u in enumerate(units, 1):
         spec = catalog[u["model"]]
+        fb_list = [
+            catalog[fb].get("muxgate_model_id", catalog[fb]["official_model_id"])
+            for fb in spec["fallbacks"]
+            if fb in catalog
+            and (not commercial_safe_only or catalog[fb]["license_tier"] in COMMERCIAL_SAFE_LICENSE_TIERS)
+        ]
         mg_job: dict[str, Any] = {
             "job_id": f"MG-{idx:03d}",
             "shot_id": u["unit_id"],
@@ -1074,6 +1240,8 @@ def _build_production_exports(
             "provider_model": spec.get("muxgate_model_id", spec["official_model_id"]),
             "model_preset": u["model"],
             "model_name": u["model_name"],
+            "license_tier": spec["license_tier"],
+            "provenance_disclosure": spec["provenance_disclosure"],
             "tier": spec["tier"],
             "execution_mode": "local_asset" if u["model"] == "local-static-stock" else "video_generation",
             "duration_s": u["duration_s"],
@@ -1081,10 +1249,7 @@ def _build_production_exports(
             "aspect_ratio": u["aspect_ratio"],
             "candidates": u["candidates"],
             "retry_factor": u["retry_factor"],
-            "fallback_models": [
-                catalog[fb].get("muxgate_model_id", catalog[fb]["official_model_id"])
-                for fb in spec["fallbacks"] if fb in catalog
-            ],
+            "fallback_models": fb_list,
             "depends_on": [u["carry_exit_state_from"]] if u["carry_exit_state_from"] else [],
             "idempotency_key": u["idempotency_key"],
             "estimated_reference_cost": u["expected_cost"],
@@ -1099,18 +1264,25 @@ def _build_production_exports(
         "project_id": meta["project_id"],
         "episode_id": meta["episode_id"],
         "strategy": strategy,
+        "commercial_safe_only": commercial_safe_only,
+        "license_tiers_used": tiers_used,
         "currency": currency,
         "pricing_disclaimer": PRICING_DISCLAIMER_EN,
         "jobs": muxgate_jobs,
     }
 
-    # 3. NodeReel graph pipeline manifest (aligned official model IDs)
+    # 3. NodeReel graph pipeline manifest (aligned official model IDs + license_tier)
     nr_nodes: list[dict[str, Any]] = [
         {
             "id": "input.episode",
             "kind": "episode_input",
             "label": meta["title"],
-            "config": {"project_id": meta["project_id"], "episode_id": meta["episode_id"], "strategy": strategy},
+            "config": {
+                "project_id": meta["project_id"],
+                "episode_id": meta["episode_id"],
+                "strategy": strategy,
+                "commercial_safe_only": commercial_safe_only,
+            },
         }
     ]
     nr_edges: list[dict[str, Any]] = []
@@ -1120,6 +1292,8 @@ def _build_production_exports(
         nr_cfg: dict[str, Any] = {
             "model": spec.get("nodereel_model_id", spec["official_model_id"]),
             "model_preset": u["model"],
+            "license_tier": spec["license_tier"],
+            "provenance_disclosure": spec["provenance_disclosure"],
             "shot_type": u["shot_type"],
             "duration_s": u["duration_s"],
             "generate_s": u["generate_s"],
@@ -1155,6 +1329,8 @@ def _build_production_exports(
         "source_tool": "dramake",
         "project_id": meta["project_id"],
         "episode_id": meta["episode_id"],
+        "commercial_safe_only": commercial_safe_only,
+        "license_tiers_used": tiers_used,
         "pricing_disclaimer": PRICING_DISCLAIMER_EN,
         "nodes": nr_nodes,
         "edges": nr_edges,
@@ -1169,6 +1345,7 @@ def _build_production_exports(
 
 def render_budget_markdown(plan: dict[str, Any]) -> str:
     s = plan["summary"]
+    safe_label = "ON (commercial-api & open-weights-apache2 only)" if plan.get("commercial_safe_only") else "OFF (all active tiers)"
     lines = [
         f"# Dramake Episode Budget & Model Routing · {plan['title']} ({plan['strategy']})",
         "",
@@ -1176,6 +1353,8 @@ def render_budget_markdown(plan: dict[str, Any]) -> str:
         f"> **费率说明**: {plan['pricing_disclaimer_zh']}",
         "",
         f"- **Rates source**: `{plan['rates_source']}` ({plan['rates_label']})",
+        f"- **Commercial-safe license guard**: {safe_label}",
+        f"- **License tiers used**: {', '.join(s.get('license_tiers_used', []))}",
         f"- **Shots**: {s['original_shots']} original → {s['execution_units']} execution units ({s['split_shot_count']} auto-split)",
         f"- **Total runtime / billable generation**: {s['total_timeline_s']:.2f}s / {s['total_generate_s']:.2f}s",
         f"- **Tiered routed cost (expected / cap)**: {s['routed_expected_cost']:.4f} / {s['routed_cap_cost']:.4f} {plan['currency']}",
@@ -1184,12 +1363,12 @@ def render_budget_markdown(plan: dict[str, Any]) -> str:
         "",
         "## Model Allocation (Configurable Reference Rates)",
         "",
-        "| Model | Official ID | Tier | Ref Rate / s | Shots | Units | Timeline s | Billable s | Expected Cost | Cap Cost |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Model | Official ID | License Tier | Tier | Ref Rate / s | Shots | Units | Timeline s | Billable s | Expected Cost | Cap Cost |",
+        "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in plan["model_breakdown"]:
         lines.append(
-            f"| {row['model_name']} (`{row['model']}`) | `{row['official_model_id']}` | {row['tier']} | {row['unit_price_per_s']:.4f} {plan['currency']} | "
+            f"| {row['model_name']} (`{row['model']}`) | `{row['official_model_id']}` | `{row['license_tier']}` | {row['tier']} | {row['unit_price_per_s']:.4f} {plan['currency']} | "
             f"{row['shot_count']} ({row['share_of_shots_pct']}%) | {row['execution_units']} | "
             f"{row['timeline_s']:.2f} | {row['generate_s']:.2f} | "
             f"{row['expected_cost']:.4f} | {row['cap_cost']:.4f} |"
@@ -1235,6 +1414,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--strategy", choices=VALID_STRATEGIES, default="balanced", help="Routing strategy (default: balanced)")
     parser.add_argument("--rates", type=Path, help="Optional custom rates JSON overriding configurable reference prices")
     parser.add_argument("--baseline-model", default="seedance-2.6", help="Single-model comparison baseline (default: seedance-2.6)")
+    parser.add_argument(
+        "--commercial-safe-only",
+        action="store_true",
+        help="Route strictly to commercial-api or open-weights-apache2 models (excludes open-weights-community and local-owned routes).",
+    )
     parser.add_argument("--output-json", help="Write full budget plan JSON to path (use '-' for stdout)")
     parser.add_argument("--output-bundle-dir", type=Path, help="Export ClipForge/MuxGate/NodeReel production bundle files into directory")
     args = parser.parse_args(argv)
@@ -1249,6 +1433,7 @@ def main(argv: list[str] | None = None) -> int:
             strategy=args.strategy,
             rates_path=args.rates,
             baseline_model=args.baseline_model,
+            commercial_safe_only=args.commercial_safe_only,
         )
         bundle_files = write_production_bundle(plan, args.output_bundle_dir) if args.output_bundle_dir else {}
     except (OSError, ValueError) as exc:

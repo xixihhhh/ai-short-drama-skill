@@ -303,7 +303,9 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px;
               <option value="wan-3.0">Wan 3.0 · wan3.0-video (5–30s · 1080p · R2V)</option>
               <option value="kling-4.5">Kling 4.5 · kling-v4-5 (10–45s · long action trajectory)</option>
               <option value="minimax-h3">MiniMax H3 · minimax/video-h3 (2–15s · 4s min gen)</option>
-              <option value="ltx-2">LTX-2 · fal-ai/ltx-2/text-to-video/fast (2–20s · 4K 50fps open DiT)</option>
+              <option value="ltx-2.5-fast">LTX-2.5 Fast · fal-ai/ltx-2.5/text-to-video/fast (2–20s · 1440p · multi-shot + A2V · open-weights-community)</option>
+              <option value="ltx-2.5-pro">LTX-2.5 Pro · fal-ai/ltx-2.5/text-to-video/pro (2–10s · 720p/1080p · DFR face/text · open-weights-community)</option>
+              <option value="ltx-2">LTX-2 · fal-ai/ltx-2/text-to-video/fast (2–20s · 4K 50fps open DiT · open-weights-community)</option>
               <option value="local-static-stock">Local Static / Stock · local/static-stock ($0.00/s local)</option>
             </select>
             <small id="f-model-hint" style="font-size:.75rem;color:var(--dim);overflow-wrap:anywhere"></small>
@@ -338,13 +340,13 @@ footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px;
       </div>
     </div>
     <pre id="cli-cmd">python3 scripts/animatic_builder.py output/shot-manifest.json --dialogues output/dialogues.v1.json --continuity-bible docs/continuity/continuity-bible.json --output output/animatic.html
-python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --output-bundle-dir output/budget-bundle</pre>
+python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strategy balanced --commercial-safe-only --output-bundle-dir output/budget-bundle</pre>
   </section>
 </main>
 
 <footer>
-  <span data-zh="纯浏览器离线运行，零外链导出单文件 HTML5 故事板；参考单价可通过 --rates 覆盖，已退役的 Sora API 将被自动拦截。">Runs 100% locally with zero external assets. Reference rates are user-configurable via --rates; retired Sora API IDs are blocked automatically.</span>
-  <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.6.1/skills/dramake/scripts/animatic_builder.py" data-zh="查看 Dramake v1.6.1 源码">Dramake v1.6.1 animatic_builder.py</a>
+  <span data-zh="纯浏览器离线运行，零外链导出单文件 HTML5 故事板；参考单价可通过 --rates 覆盖，商用广告/出海短剧可用 --commercial-safe-only 仅选商用安全许可，已退役的 Sora API 将被自动拦截。">Runs 100% locally with zero external assets. Reference rates are user-configurable via --rates; use --commercial-safe-only for commercial-api / Apache-2.0 routes; retired Sora API IDs are blocked automatically.</span>
+  <a href="https://github.com/xixihhhh/ai-short-drama-skill/blob/v1.7.0/skills/dramake/scripts/animatic_builder.py" data-zh="查看 Dramake v1.7.0 源码">Dramake v1.7.0 animatic_builder.py</a>
 </footer>
 
 <script id="samples" type="application/json">
@@ -421,8 +423,10 @@ python3 scripts/budget_router.py examples/live-action-90s/shot-plan.csv --strate
     'vidu-q3': { id: 'vidu/vidu-q3', label: 'Vidu Q3', en: '1–16s · 7-image cast lock · zh/en/ja native audiovisual · ref $0.07/s', zh: '1–16s · 7 图强角色锁 · 中英日三语原生音画 · 参考 $0.07/s' },
     'wan-3.0': { id: 'wan3.0-video', label: 'Wan 3.0', en: '5–30s · 1080p · R2V & frame lock separate · ref $0.04/s', zh: '5–30s · 1080p · R2V 与首尾帧互斥 · 参考 $0.04/s' },
     'kling-4.5': { id: 'kling-v4-5', label: 'Kling 4.5', en: '10–45s · extended action trajectory & dual keyframes · ref $0.11/s', zh: '10–45s · 超长连续动作与双关键帧 · 参考 $0.11/s' },
-    'minimax-h3': { id: 'minimax/video-h3', label: 'MiniMax H3', en: '2–15s (4s min gen) · 16:9 / 9:16 high-motion hero insert · ref $0.09/s', zh: '2–15s（标准 4s 起生）· 16:9 / 9:16 冲击插镜 · 参考 $0.09/s' },
-    'ltx-2': { id: 'fal-ai/ltx-2/text-to-video/fast', label: 'LTX-2', en: '2–20s · 4K 50fps open-source DiT · ComfyUI-friendly · $0.00/s local ref', zh: '2–20s · 4K 50fps 开源单 pass DiT · ComfyUI 友好 · 本地参考 $0.00/s' },
+    'minimax-h3': { id: 'minimax/video-h3', label: 'MiniMax H3', en: '2–15s (4s min gen) · 16:9 / 9:16 high-motion hero insert · commercial-api · ref $0.09/s', zh: '2–15s（标准 4s 起生）· 16:9 / 9:16 冲击插镜 · commercial-api · 参考 $0.09/s' },
+    'ltx-2.5-fast': { id: 'fal-ai/ltx-2.5/text-to-video/fast', label: 'LTX-2.5 Fast', en: '2–20s · up to 1440p · multi-shot cuts + sync audio + Audio-to-Video (a2v) · open-weights-community · ref $0.04/s (cloud) / $0.00/s local', zh: '2–20s · 最高 1440p · 原生多镜切镜 + 音画同步 + Audio-to-Video (a2v) · open-weights-community · 参考 $0.04/s（本地可 --rates 设为 $0）' },
+    'ltx-2.5-pro': { id: 'fal-ai/ltx-2.5/text-to-video/pro', label: 'LTX-2.5 Pro', en: '2–10s · 720p/1080p · DFR fine-face & short-text fidelity + sync audio · open-weights-community · ref $0.06/s (cloud) / $0.00/s local', zh: '2–10s · 720p/1080p · DFR 精细人脸与短文字保真 + 音画同步 · open-weights-community · 参考 $0.06/s（本地可 --rates 设为 $0）' },
+    'ltx-2': { id: 'fal-ai/ltx-2/text-to-video/fast', label: 'LTX-2', en: '2–20s · 4K 50fps open-source DiT · open-weights-community · ComfyUI-friendly · $0.00/s local ref', zh: '2–20s · 4K 50fps 开源单 pass DiT · open-weights-community · ComfyUI 友好 · 本地参考 $0.00/s' },
     'local-static-stock': { id: 'local/static-stock', label: 'Local Static', en: 'Local static plate or stock B-roll · $0.00/s zero API spend', zh: '本地静物图板或库存空镜 · $0.00/s 零接口消耗' }
   };
 
